@@ -1,0 +1,14 @@
+---
+import Base from '../../layouts/Base.astro';
+import { REVIEW } from '../../lib/content';
+---
+<Base title="About" focus="booth" current="about">
+  <p class="kicker">Vocal booth · personal archive</p>
+  <h1>About Fynn</h1>
+  <p class="lede">I build software, work with data and analyze businesses, and music runs through all of it. This booth holds the story behind the work.</p>
+  {REVIEW ? (
+    <div class="notebook">
+      {['The story so far', 'Education', 'Athletics', 'Music & production', 'Why I build'].map((t) => <section><h3>{t}</h3><p class="ph">To be written with Fynn from approved material.</p></section>)}
+    </div>
+  ) : <p class="empty-state">More of the story is coming soon.</p>}
+</Base>

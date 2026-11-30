@@ -1,0 +1,73 @@
+# Wall of Records. Sources: Avion handoff PROJECT_EVIDENCE.md (2026-11-30). All drafts until Fynn approves.
+# Credentials are user-reported (no issuer verification): no dates, IDs or badge links.
+- id: umd
+  order: 1
+  kind: education
+  frame: vinyl
+  label: "#c8102e"
+  title: Information Science
+  org: University of Maryland
+  summary: Information Science degree with an Astronomy minor.
+  channels: [ba, data]
+  evidence: [P1, P4]
+  caveat: Degree wording is user-reported; confirm institution name and dates before publishing.
+- id: aws
+  order: 2
+  kind: certification
+  frame: vinyl
+  label: "#f2a74b"
+  title: AWS Certified Developer – Associate
+  summary: Earned AWS Certified Developer – Associate.
+  channels: [cloud, swe]
+  evidence: [P1, P4]
+  caveat: User-reported; not issuer-verified. No badge link or date until Fynn supplies one.
+- id: secplus
+  order: 3
+  kind: certification
+  frame: vinyl
+  label: "#c24ad9"
+  title: CompTIA Security+
+  summary: Earned CompTIA Security+ (SY0-701).
+  channels: [cloud]
+  evidence: [P1, P4]
+  caveat: User-reported; not issuer-verified.
+- id: d1
+  order: 4
+  kind: athletics
+  frame: vinyl
+  label: "#8fc27a"
+  title: Division I Track & Field
+  summary: Story to be written with Fynn.
+  channels: []
+  evidence: []
+  caveat: No evidence in the handoff yet. Needs Fynn's own account (event, years, school).
+- id: ta
+  order: 5
+  kind: experience
+  frame: plaque
+  title: Technical Teaching Assistant
+  period: Sep 2025 – May 2026
+  summary: Supported students in networking and cloud-related courses.
+  channels: [cloud, ba]
+  evidence: [P1]
+  caveat: Resume-reported. Student and assignment counts omitted until confirmed.
+- id: secu-case
+  order: 6
+  kind: award
+  frame: plaque
+  title: SECU × UMD Smith Case Competition — 1st place
+  period: Apr 2024
+  summary: Five-person team. Market and competitor analysis and an advertising-budget recommendation.
+  channels: [ba, data]
+  evidence: [P1]
+  caveat: Projections in the original deck were models, not achieved client results; they are omitted.
+- id: vestas-case
+  order: 7
+  kind: award
+  frame: plaque
+  title: Vestas Power-to-X Case Competition — 1st place
+  period: Mar 2024
+  summary: Six-person team. Modeled wind-energy economics and hydrogen/ammonia transport trade-offs.
+  channels: [ba, data]
+  evidence: [P1]
+  caveat: Revenue and cost figures were projections and are omitted.

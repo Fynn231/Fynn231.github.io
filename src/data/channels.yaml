@@ -1,0 +1,35 @@
+- id: swe
+  order: 1
+  short: SWE
+  label: Software engineering
+  blurb: Full-stack product work in TypeScript and Python.
+- id: data
+  order: 2
+  short: DATA
+  label: Data analytics
+  blurb: Turning messy data into structured, usable formats and findings.
+- id: ba
+  order: 3
+  short: BIZ
+  label: Business analysis
+  blurb: Research, synthesis and recommendations for real stakeholders.
+- id: cloud
+  order: 4
+  short: CLOUD
+  label: Cloud infrastructure
+  blurb: Cloud, networking and security foundations.
+- id: ai
+  order: 5
+  short: AI
+  label: AI orchestration
+  blurb: Coordinating AI agents with context, tools and verification.
+- id: auto
+  order: 6
+  short: AUTO
+  label: Automation
+  blurb: Removing manual steps from repeatable workflows.
+- id: product
+  order: 7
+  short: PROD
+  label: Product development
+  blurb: Shaping what to build and how it should feel.

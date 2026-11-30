@@ -15,12 +15,15 @@
 - Media Session API metadata (title, artist, artwork) for lock-screen controls on mobile.
 
 ## Asset deliverables (Avion or other approved source)
-Directory: `public/audio/<station-id>/<track-slug>.{m4a,ogg}` (AAC 192 kbps + Opus 128 kbps fallback),
-loudness **-16 LUFS integrated, -1 dBTP**, 44.1 kHz, seamless loop points optional.
+Directory: `public/audio/<station-id>/<asset_id>.mp3` (+ `<asset_id>.json` metadata per Avion's schema).
+MP3 ≤ 160 kbps, 44.1 kHz stereo, ≤ 150 s; starting loudness about **−20 LUFS integrated, true peak ≤ −2 dBTP**
+measured on the delivered file; loop points as frame counts. Opus only with measured benefit.
+Engine: fetch after first Play → `decodeAudioData` → `AudioBufferSourceNode` (loopStart/loopEnd), ≤ 2 decoded
+buffers held. Agreed with Avion on 2026-11-30 (`handoffs/outbox/2026-11-30-audio-contract-ack.md`).
 
-Manifest: `src/content/stations/<station-id>.yaml`
+Manifest (planned; today `src/data/stations.yaml` holds station metadata only):
 ```yaml
-id: lounge                 # lounge | after-hours | archives | deep-focus
+id: lounge                 # lounge | after | archives | focus
 name: The Lounge
 description: Melodic instrumental hip-hop.
 tracks:
@@ -29,8 +32,7 @@ tracks:
     artist: Fynn Anderson & Avion   # truthful credit
     duration: 142.6                 # seconds
     sources:
-      - { src: audio/lounge/walnut-hours.m4a, type: audio/mp4 }
-      - { src: audio/lounge/walnut-hours.ogg, type: audio/ogg }
+      - { src: audio/lounge/studio-lounge-walnut-hours-v1.mp3, type: audio/mpeg }
     artwork: art/radio/lounge.webp  # optional
     clearance:
       origin: original | licensed | public-domain | cc
@@ -38,7 +40,8 @@ tracks:
       evidence: EV-0101
       approvedBy: fynn
 ```
-Build-time check rejects any track without `clearance.approvedBy` and an allowed `origin`.
+Build-time check rejects any track without `clearance.approvedBy` and an allowed `origin`, or whose Avion
+metadata lacks `public_hosting_approved: true` and `human_listening_approved: true`.
 
 ## External listening (e.g. "Skittles" by JK Beats)
 Commercial tracks are **never** hosted. They may appear only as an outbound link or an official embed

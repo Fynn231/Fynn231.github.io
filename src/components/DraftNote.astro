@@ -1,0 +1,11 @@
+---
+import { REVIEW } from '../lib/content';
+const { visibility, gates = [], evidence = [] } = Astro.props as { visibility: string; gates?: string[]; evidence?: string[] };
+---
+{REVIEW && visibility === 'draft' && (
+  <aside class="draft-box" aria-label="Review note">
+    <b>Draft · not approved for public release</b>
+    {evidence.length ? <p style="margin:6px 0 0">Evidence: {evidence.join(', ')} (Avion handoff, 2026-11-30)</p> : <p style="margin:6px 0 0">No evidence on file yet.</p>}
+    {gates.length > 0 && <ul>{gates.map((g) => <li>{g}</li>)}</ul>}
+  </aside>
+)}

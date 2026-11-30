@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import DraftNote from '../../components/DraftNote.astro';
+import { getProjects, url, STATUS_LABEL } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+const d = p.data;
+---
+<Base title={d.title} description={d.tagline} focus={`album:${p.id}`} current="projects">
+  <a class="back" href={url('projects/')}>← Discography</a>
+  <div class="album-hero">
+    <div class="sleeve-lg"><Cover slug={p.id} alt={d.cover.alt} /></div>
+    <div class="lp" aria-hidden="true"></div>
+  </div>
+  <p class="kicker">{d.catalog} · {d.collection === 'personal' ? 'B-side' : 'LP'}</p>
+  <h1>{d.title}</h1>
+  <p class="lede">{d.tagline}</p>
+  <div class="tags">
+    {d.genre.map((g) => <span class="tag">{g}</span>)}
+    <span class="pill status" data-s={d.status}>{d.statusNote || STATUS_LABEL[d.status]}</span>
+  </div>
+  <DraftNote visibility={d.visibility} gates={d.openGates} evidence={d.evidence} />
+  <div class="tracks"><Content /></div>
+  <section class="liner">
+    <h2>Liner notes</h2>
+    <dl>
+      {d.role && <><dt>Role</dt><dd>{d.role}</dd></>}
+      {d.period && <><dt>Period</dt><dd>{d.period}</dd></>}
+      {d.stack.length > 0 && <><dt>Stack</dt><dd>{d.stack.join(' · ')}</dd></>}
+      <dt>Status</dt><dd>{d.statusNote}</dd>
+      <dt>Links</dt><dd>{d.links.length ? d.links.map((l) => <a href={l.href} rel="noopener">{l.label}</a>) : 'Not published yet'}</dd>
+      <dt>Cover</dt><dd>{d.cover.credit}</dd>
+    </dl>
+    <p class="attribution">{d.attribution}</p>
+  </section>
+</Base>

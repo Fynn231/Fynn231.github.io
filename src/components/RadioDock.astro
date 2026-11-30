@@ -1,0 +1,121 @@
+---
+import { getStations } from '../lib/content';
+const stations = await getStations();
+---
+<section class="dock" id="studio-radio" transition:persist="radio" aria-label="Studio radio">
+  <div class="dock-bar">
+    <button class="dock-play mini" type="button" aria-label="Play"><i aria-hidden="true"></i></button>
+    <div class="dock-now"><span class="dock-state">Standby</span><span class="dock-title">The Lounge</span></div>
+    <button class="dock-expand" type="button" aria-expanded="false" aria-controls="dock-full">Stations</button>
+  </div>
+  <div class="dock-full" id="dock-full">
+    <header><span>STUDIO FM</span><button class="dock-close" type="button" aria-label="Close radio controls">Close ✕</button></header>
+    <div class="dock-screen">
+      <div class="ds-top"><span class="dock-ch">CH. 01</span><span class="dock-state" aria-hidden="true">Standby</span></div>
+      <p class="dock-title big">The Lounge</p>
+      <p class="dock-artist">Press play. Nothing plays until you do.</p>
+      <canvas class="viz" width="300" height="70" aria-hidden="true"></canvas>
+      <div class="dock-prog" role="progressbar" aria-label="Sketch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b></b></div>
+      <div class="dock-time">—:— / —:—</div>
+    </div>
+    <div class="transport">
+      <button class="dock-prev" type="button" aria-label="Previous sketch">⏮</button>
+      <button class="dock-play big" type="button" aria-label="Play"><i aria-hidden="true"></i></button>
+      <button class="dock-next" type="button" aria-label="Next sketch">⏭</button>
+    </div>
+    <fieldset class="stations">
+      <legend class="sr">Station</legend>
+      {stations.map((s, i) => (
+        <label class={s.data.source === 'coming-soon' ? 'soon' : undefined}>
+          <input type="radio" name="station" value={s.id} checked={i === 0} data-note={s.data.note} />
+          <span class="dot"></span><span>{s.data.n} — {s.data.name}</span>
+        </label>
+      ))}
+    </fieldset>
+    <p class="dock-msg" role="status"></p>
+    <div class="volrow">
+      <button class="dock-mute" type="button" aria-pressed="false" aria-label="Mute">🔈</button>
+      <input class="dock-vol" type="range" min="0" max="100" value="65" aria-label="Volume" />
+      <span class="dock-volv">65%</span>
+    </div>
+    <p class="dock-fine">Dev signal: generated live in your browser. Original tracks are on the way.</p>
+  </div>
+</section>
+<script>
+  import { radio } from '../scripts/radio/engine';
+  const dock = document.getElementById('studio-radio')!;
+  const q = <T extends Element = HTMLElement>(s: string) => dock.querySelector<T>(s)!;
+  const qa = <T extends Element = HTMLElement>(s: string) => [...dock.querySelectorAll<T>(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setOpen(open: boolean, focusInside = true) {
+    dock.classList.toggle('open', open);
+    q('.dock-expand').setAttribute('aria-expanded', String(open));
+    if (open && focusInside) q<HTMLButtonElement>('.dock-full .dock-play').focus({ preventScroll: true });
+    if (!open && dock.contains(document.activeElement)) q<HTMLButtonElement>('.dock-expand').focus({ preventScroll: true });
+  }
+  q('.dock-expand').addEventListener('click', () => setOpen(true));
+  q('.dock-close').addEventListener('click', () => setOpen(false));
+  document.addEventListener('radio:open', () => setOpen(true));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dock.classList.contains('open')) { e.preventDefault(); setOpen(false); } });
+  document.addEventListener('pointerdown', (e) => {
+    if (!dock.classList.contains('open') || dock.contains(e.target as Node)) return;
+    if ((e.target as Element).closest('.radio-link')) return;
+    setOpen(false, false);
+  });
+
+  qa('.dock-play').forEach((b) => b.addEventListener('click', () => radio.toggle()));
+  q('.dock-next').addEventListener('click', () => radio.next());
+  q('.dock-prev').addEventListener('click', () => radio.prev());
+  q('.dock-mute').addEventListener('click', () => radio.toggleMute());
+  const vol = q<HTMLInputElement>('.dock-vol');
+  vol.addEventListener('input', () => radio.setVolume(Number(vol.value) / 100));
+  qa<HTMLInputElement>('.stations input').forEach((i) => i.addEventListener('change', () => radio.setStation(i.value)));
+
+  const names: Record<string, { n: string; name: string }> = {};
+  qa<HTMLInputElement>('.stations input').forEach((i) => (names[i.value] = { n: i.parentElement!.textContent!.trim().slice(0, 2), name: i.parentElement!.textContent!.trim().replace(/^\d+ — /, '') }));
+  const LABEL: Record<string, string> = { idle: 'Standby', loading: 'Tuning…', playing: 'On air · dev signal', paused: 'Paused', unavailable: 'Coming soon', error: 'Error' };
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function paintProgress(st: ReturnType<typeof radio.snapshot>) {
+    q<HTMLElement>('.dock-prog b').style.width = (st.progress * 100).toFixed(1) + '%';
+    q('.dock-prog').setAttribute('aria-valuenow', String(Math.round(st.progress * 100)));
+    q('.dock-time').textContent = st.durationSec ? `${fmt(st.progress * st.durationSec)} / ${fmt(st.durationSec)}` : '—:— / —:—';
+  }
+  const canvas = q<HTMLCanvasElement>('.viz'), ctx = canvas.getContext('2d')!, bins = new Uint8Array(radio.bins);
+  let vizRaf = 0;
+  function viz() {
+    const live = radio.levels(bins);
+    const w = canvas.width, h = canvas.height, n = 40, bw = w / n;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) {
+      const v = live && !reduce.matches ? bins[Math.floor(i * 1.6)] / 255 : live ? 0.3 : 0.04;
+      const bh = Math.max(2, v * (h - 4));
+      ctx.fillStyle = i > n * 0.78 ? `rgba(242,167,75,${0.45 + v * 0.55})` : `rgba(143,194,122,${0.35 + v * 0.65})`;
+      ctx.fillRect(i * bw + 1, h - bh, bw - 3, bh);
+    }
+    vizRaf = live && !reduce.matches ? requestAnimationFrame(viz) : 0;
+  }
+  radio.subscribe((st) => {
+    const stn = names[st.station] || { n: '--', name: st.station };
+    qa('.dock-state').forEach((e) => { e.textContent = LABEL[st.state]; e.dataset.state = st.state; });
+    q('.dock-ch').textContent = 'CH. ' + stn.n;
+    qa('.dock-title').forEach((e) => (e.textContent = st.track ? st.track.title : stn.name));
+    q('.dock-artist').textContent = st.track ? st.track.artist : '';
+    q('.dock-msg').textContent = st.error || '';
+    qa<HTMLButtonElement>('.dock-play').forEach((b) => { b.setAttribute('aria-label', st.state === 'playing' ? 'Pause' : 'Play'); b.classList.toggle('is-playing', st.state === 'playing'); b.disabled = st.empty; });
+    q<HTMLButtonElement>('.dock-next').disabled = q<HTMLButtonElement>('.dock-prev').disabled = st.empty;
+    const m = q('.dock-mute'); m.setAttribute('aria-pressed', String(st.muted)); m.setAttribute('aria-label', st.muted ? 'Unmute' : 'Mute');
+    vol.value = String(Math.round(st.volume * 100)); q('.dock-volv').textContent = st.muted ? 'MUTE' : Math.round(st.volume * 100) + '%';
+    paintProgress(st);
+    if ('mediaSession' in navigator && st.track) navigator.mediaSession.metadata = new MediaMetadata({ title: st.track.title, artist: st.track.artist, album: 'Studio FM — ' + stn.name });
+    if (st.state === 'playing' && !vizRaf) vizRaf = requestAnimationFrame(viz); else if (st.state !== 'playing') viz();
+  });
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', () => radio.play());
+    navigator.mediaSession.setActionHandler('pause', () => radio.pause());
+    navigator.mediaSession.setActionHandler('nexttrack', () => radio.next());
+    navigator.mediaSession.setActionHandler('previoustrack', () => radio.prev());
+  }
+  setInterval(() => { const st = radio.snapshot(); if (st.state === 'playing') paintProgress(st); }, 500);
+
+</script>

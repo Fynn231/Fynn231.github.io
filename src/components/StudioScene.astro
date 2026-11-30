@@ -1,0 +1,21 @@
+---
+import { getProjects, getRecords, getChannels, url } from '../lib/content';
+import { studioHTML } from '../lib/scene';
+const [projects, records, channels] = await Promise.all([getProjects(), getRecords(), getChannels()]);
+const html = studioHTML({
+  href: url,
+  channels: channels.map((c) => ({ id: c.id, short: c.data.short })),
+  albums: projects.map((p) => ({ slug: p.id, title: p.data.title, channels: p.data.channels, collection: p.data.collection })),
+  records: records.map((r) => ({ id: r.id, title: r.data.title, frame: r.data.frame, label: r.data.label, channels: r.data.channels })),
+});
+---
+<section id="stage" class="stage" transition:persist="studio" aria-label="Interactive recording studio. Each object is a link: Tab to move between them, Enter to open.">
+  <div class="camera"><nav class="world" aria-label="Studio objects" set:html={html} /></div>
+  <div class="glow-vignette" aria-hidden="true"></div>
+  <div class="tip" hidden aria-hidden="true"></div>
+  <p class="hint intro-hint" aria-hidden="true">Explore the studio — or use the menu above</p>
+</section>
+<script>
+  import { initStudio } from '../scripts/studio/controller';
+  initStudio();
+</script>

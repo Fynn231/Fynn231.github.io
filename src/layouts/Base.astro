@@ -1,0 +1,47 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import ProBar from '../components/ProBar.astro';
+import StudioScene from '../components/StudioScene.astro';
+import RadioDock from '../components/RadioDock.astro';
+import { url } from '../lib/content';
+import '../styles/global.css';
+import '../styles/pages.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Scene object to frame, e.g. "desk", "album:avion". Omit on the home page. */
+  focus?: string;
+  home?: boolean;
+  current?: string;
+}
+const { title, description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.', focus, home = false, current } = Astro.props;
+const fullTitle = home ? title : `${title} — Fynn Anderson`;
+---
+<!doctype html>
+<html lang="en" data-home={home ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta name="color-scheme" content="dark" />
+    <script is:inline>
+      // Apply the classic-view preference before paint (and again after each client-side swap).
+      (function () { try { if (localStorage.getItem('studio-view') === 'classic') document.documentElement.classList.add('classic'); } catch (e) {} })();
+      document.addEventListener('astro:after-swap', function () { try { document.documentElement.classList.toggle('classic', localStorage.getItem('studio-view') === 'classic'); } catch (e) {} });
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <ProBar current={current} />
+    <StudioScene />
+    <main id="content" class={home ? 'intro' : 'page'} data-studio-focus={focus || ''} tabindex="-1">
+      {!home && <a class="page-close" href={url('')} aria-label="Close and return to the studio">Esc</a>}
+      <slot />
+    </main>
+    <RadioDock />
+  </body>
+</html>

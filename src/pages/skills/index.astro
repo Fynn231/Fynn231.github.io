@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getChannels, getProjects, getRecords, url } from '../../lib/content';
+const [channels, projects, records] = await Promise.all([getChannels(), getProjects(), getRecords()]);
+---
+<Base title="Skills" focus="desk" current="skills">
+  <p class="kicker">Mixing desk</p>
+  <h1>Capabilities</h1>
+  <p class="lede">Solo a channel to see where it shows up. The matching albums and records light up in the studio.</p>
+  <div class="mini-console" role="group" aria-label="Capability channels">
+    {channels.map((c) => (
+      <div class="mc-strip">
+        <span class="mc-led"></span>
+        <button class="solo" type="button" data-ch={c.id} aria-pressed="false" aria-label={`Solo ${c.data.label}`}>S</button>
+        <span class="mc-fader"><b></b></span>
+        <span class="mc-name">{c.data.short}</span>
+      </div>
+    ))}
+  </div>
+  <ul class="skills-list" aria-live="polite">
+    {channels.map((c) => {
+      const ps = projects.filter((p) => (p.data.channels as string[]).includes(c.id));
+      const rs = records.filter((r) => (r.data.channels as string[]).includes(c.id));
+      return (
+        <li data-ch={c.id}>
+          <h3>{c.data.label}</h3>
+          <p>{c.data.blurb}</p>
+          {(ps.length > 0 || rs.length > 0) && (
+            <div class="links">
+              {ps.map((p) => <a class="tag" href={url(`projects/${p.id}/`)}>{p.data.title}</a>)}
+              {rs.map((r) => <a class="tag" href={url(`experience/#rec-${r.id}`)}>{r.data.title}</a>)}
+            </div>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+  <p class="note">No proficiency percentages, by design. Each channel points to the work that shows it.</p>
+</Base>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const list = document.querySelector('.skills-list');
+    if (!list) return;
+    let soloed: string | null = null;
+    document.querySelectorAll<HTMLButtonElement>('.solo').forEach((b) => b.addEventListener('click', () => {
+      soloed = soloed === b.dataset.ch ? null : b.dataset.ch!;
+      document.querySelectorAll('.solo').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.ch === soloed)));
+      list.classList.toggle('soloing', !!soloed);
+      list.querySelectorAll<HTMLElement>(':scope > li').forEach((li) => li.classList.toggle('on', li.dataset.ch === soloed));
+      document.dispatchEvent(new CustomEvent('studio:solo', { detail: soloed }));
+    }));
+  });
+</script>

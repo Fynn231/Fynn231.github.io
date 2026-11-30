@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/content';
+import { profile } from '../data/profile';
+---
+<Base title={`${profile.name} — Studio`} home>
+  <p class="kicker">Portfolio · Studio session</p>
+  <h1>{profile.name}</h1>
+  <p>{profile.headline} Every project here is an album. Walk around the studio, or go straight to what you need.</p>
+  <div class="cta-row">
+    <a class="btn" href={url('resume/')}>Résumé</a>
+    <a class="btn ghost" href={url('projects/')}>Projects</a>
+  </div>
+</Base>

@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getRecords, REVIEW } from '../../lib/content';
+const records = await getRecords();
+---
+<Base title="Experience" focus="records" current="experience">
+  <p class="kicker">Wall of Records</p>
+  <h1>Experience & milestones</h1>
+  <p class="lede">The framed records are just a visual metaphor for real milestones. They aren't music-industry awards.</p>
+  {records.length === 0 && <p class="empty-state">Experience entries are being confirmed and will appear here once approved.</p>}
+  <ul class="record-list">
+    {records.map((r) => (
+      <li id={`rec-${r.id}`}>
+        <span class:list={['rd', r.data.frame]} style={`--label:${r.data.label}`} aria-hidden="true"></span>
+        <div>
+          <b>{r.data.title}</b>
+          <small>{[r.data.org, r.data.period].filter(Boolean).join(' · ') || r.data.kind}</small>
+          <p>{r.data.summary}</p>
+          {REVIEW && r.data.visibility === 'draft' && <span class="caveat">Draft. {r.data.caveat}</span>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>

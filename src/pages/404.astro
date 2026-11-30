@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/content';
+---
+<Base title="Not found" focus="room">
+  <p class="kicker">Dead air</p>
+  <h1>There's nothing on this channel</h1>
+  <p class="lede">That page doesn't exist. <a href={url('')}>Back to the studio</a>.</p>
+</Base>

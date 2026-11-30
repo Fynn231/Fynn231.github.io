@@ -1,0 +1,28 @@
+- id: lounge
+  n: "01"
+  order: 1
+  name: The Lounge
+  description: Melodic instrumental hip-hop
+  source: synth
+  program: lounge
+- id: after
+  n: "02"
+  order: 2
+  name: After Hours
+  description: Late-night jazz-influenced instrumentals
+  source: synth
+  program: after
+- id: archives
+  n: "03"
+  order: 3
+  name: The Archives
+  description: Original music from my projects
+  source: coming-soon
+  note: Original tracks are being composed. This station opens when they are approved.
+- id: focus
+  n: "04"
+  order: 4
+  name: Deep Focus
+  description: Ambient and instrumental focus
+  source: synth
+  program: focus

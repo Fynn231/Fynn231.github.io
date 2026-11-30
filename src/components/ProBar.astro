@@ -1,0 +1,39 @@
+---
+import { url, REVIEW } from '../lib/content';
+import { profile } from '../data/profile';
+const { current } = Astro.props as { current?: string };
+const nav = [['about', 'About'], ['experience', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'], ['resume', 'Résumé'], ['contact', 'Contact']];
+---
+<header class="probar">
+  <a class="brand" href={url('')} aria-label={`${profile.name} — studio home`}><span class="mark" aria-hidden="true"></span><span>{profile.name}</span></a>
+  {REVIEW && <span class="review-flag" title="This build includes unapproved draft content for review.">Review build · drafts</span>}
+  <nav aria-label="Professional">
+    {nav.map(([k, label]) => (
+      <a href={url(k + '/')} class={k === 'resume' ? 'hl' : undefined} aria-current={current === k ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+  <div class="ext">
+    {profile.github ? <a href={profile.github} rel="me noopener">GitHub</a> : <span class="ext-link" title="GitHub URL not added yet">GitHub</span>}
+    {profile.linkedin ? <a href={profile.linkedin} rel="me noopener">LinkedIn</a> : <span class="ext-link" title="LinkedIn URL not added yet">LinkedIn</span>}
+    <button class="view-toggle" type="button" aria-pressed="false" data-view-toggle><span>Classic view</span></button>
+  </div>
+</header>
+<script>
+  function sync() {
+    const on = document.documentElement.classList.contains('classic');
+    document.querySelectorAll<HTMLButtonElement>('[data-view-toggle]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.querySelector('span')!.textContent = on ? 'Studio view' : 'Classic view';
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('[data-view-toggle]');
+    if (!b) return;
+    const on = !document.documentElement.classList.contains('classic');
+    document.documentElement.classList.toggle('classic', on);
+    try { localStorage.setItem('studio-view', on ? 'classic' : 'studio'); } catch {}
+    sync();
+    document.dispatchEvent(new CustomEvent('studio:view', { detail: { classic: on } }));
+  });
+  document.addEventListener('astro:page-load', sync);
+</script>

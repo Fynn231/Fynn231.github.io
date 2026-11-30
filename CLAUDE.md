@@ -38,5 +38,16 @@ Astro 7 (static output) · TypeScript · content collections with Zod schemas ·
 - One agent per branch/file set at a time (see `AGENTS.md`).
 
 ## Current state
-Phase 0 (preproduction). The concept prototype lives in `prototype/` (static HTML/CSS/JS, open
-`prototype/index.html` directly). It is a design artefact, not the production app.
+Phase 1 (professional foundation) + early Phase 2/3: Astro app in `src/`, studio scene rendered at build time
+(`src/lib/scene.ts`), persistent radio (`src/scripts/radio/engine.ts`). `prototype/` is the frozen Phase 0 concept.
+
+## Commands
+```bash
+npm run dev            # review edition (drafts visible) at localhost:4321
+npm run build          # PUBLIC edition: only approved entries
+npm run build:review   # review edition (drafts, clearly marked)
+npm run check          # astro check (types + content schema)
+npm run check:public   # public build + leak scan
+npm test               # Playwright vs production review build under /studio-test/
+```
+Note: Astro 7 allows one `astro preview` per project; tests use `scripts/serve-static.mjs` instead.

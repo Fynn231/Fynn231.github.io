@@ -1,0 +1,5 @@
+---
+import { coverSVG } from '../lib/covers';
+const { slug, alt, size = '' } = Astro.props as { slug: string; alt: string; size?: string };
+---
+<span class:list={['cover', size]} role="img" aria-label={alt} set:html={coverSVG(slug)} />

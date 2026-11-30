@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import { getProjects, url } from '../../lib/content';
+const projects = await getProjects();
+const main = projects.filter((p) => p.data.collection === 'discography');
+const bsides = projects.filter((p) => p.data.collection === 'personal');
+---
+<Base title="Projects" focus="discography" current="projects">
+  <p class="kicker">Discography</p>
+  <h1>Projects</h1>
+  <p class="lede">Each project is an album. Open one to read its case study as a tracklist.</p>
+  {projects.length === 0 && <p class="empty-state">Case studies are being prepared and will appear here once approved.</p>}
+  {main.length > 0 && (
+    <div class="album-grid">
+      {main.map((p) => (
+        <a class="album-tile" href={url(`projects/${p.id}/`)}>
+          <Cover slug={p.id} alt={p.data.cover.alt} />
+          <span class="t">{p.data.title}</span><span class="g">{p.data.genre.join(' · ')}</span>
+        </a>
+      ))}
+    </div>
+  )}
+  {bsides.length > 0 && <>
+    <h2 class="sub">B-sides · personal collection</h2>
+    <div class="album-grid">
+      {bsides.map((p) => (
+        <a class="album-tile" href={url(`projects/${p.id}/`)}>
+          <Cover slug={p.id} alt={p.data.cover.alt} />
+          <span class="t">{p.data.title}</span><span class="g">{p.data.genre.join(' · ')}</span>
+        </a>
+      ))}
+    </div>
+  </>}
+  <p class="note">The covers are concept art drawn in code. Final artwork will follow the art brief.</p>
+</Base>

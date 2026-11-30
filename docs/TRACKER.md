@@ -1,16 +1,61 @@
 # Task & milestone tracker
 
 ## Current checkpoint
-- **Phase:** 0 — Discovery & preproduction (awaiting creative-director approval of visual direction)
-- **Date:** 2026-11-30
-- **Revision:** see `git log -1` (Phase 0 checkpoint commit)
-- **Repo location:** temporary session folder. Recommended permanent home: `~/Developer/portfolio-studio/`
-  (private evidence in `~/Developer/portfolio-studio-private/`, never inside the repo). No remote yet.
+- **Phase:** 1 complete (professional foundation), with early Phase 2 (scene) and Phase 3 (radio) ported.
+- **Date:** 2026-11-30 · **Revision:** see `git log -1` (Phase 1 checkpoint commit) · no remote yet.
+- **Visual direction:** APPROVED by Fynn on 2026-11-30. Feedback applied: albums moved to the right wall,
+  radio station panel closable, The Archives clearly labelled "Coming soon".
+- **Repo location:** still the temporary session folder. Needs a permanent home before more work (suggested
+  `~/Developer/portfolio-studio/`). Avion support workspace: `~/Developer/StudioPortfolio-Support/` (read `handoff/` only).
 
 ## Active work (one writer per branch)
 | Branch | Owner | Scope |
 |---|---|---|
-| `main` | Claude Code | Phase 0 docs + prototype |
+| `main` | Claude Code | Phase 1 |
+
+## Phase 1 — done
+- [x] Astro 7.4.13 static app, TS strict, `trailingSlash: always`, env-driven `SITE_URL` / `BASE_PATH` / `OUT_DIR`.
+- [x] Content collections with an evidence gate: public entries need evidence IDs + `approvedBy: fynn` + date or
+      the build fails. Two editions: **public** (`npm run build`, approved only; currently none) and **review**
+      (`build:review`, drafts with banner, open gates and evidence IDs).
+- [x] Draft content from Avion's handoff (validated 9 files / 19 routing rows / 17 IDs): 6 albums (StudyRoom, Avion,
+      CareerOS substantial; ESG and Municipal minimal and gated; Beyond the Track placeholder) and 7 records.
+      Status vocabulary preserved (implemented / verified historically / experimental). Excluded claims honoured.
+- [x] Routes: `/`, `/projects/`, `/projects/<slug>/`, `/experience/`, `/skills/`, `/about/`, `/resume/`, `/contact/`, 404.
+- [x] Scene rendered to static HTML at build time; every hotspot is a real link (works without JS).
+      JS adds camera dolly, parallax, tooltips, SOLO highlighting and audio-reactive details.
+- [x] Persistent scene + radio across client-side navigation (`<ClientRouter>` + `transition:persist` on the elements).
+- [x] Classic view toggle (same pages, no scene), remembered.
+- [x] Playwright: 43 tests (desktop + Pixel 7) on the production review build under `/studio-test/`.
+- [x] CI workflow: check → public build + leak scan → tests. Deploy job present but OFF (`vars.PAGES_ENABLED`).
+- [x] Audio contract acknowledged for Avion (`handoffs/outbox/2026-11-30-audio-contract-ack.md`).
+
+## Phase 1 — verification evidence
+| Check | Implemented | Automated | Visual (screenshots inspected) | Deployed | Live |
+|---|---|---|---|---|---|
+| Routes, pro bar, base-path links, 404, link resolution | ✅ | ✅ | ✅ | — | — |
+| Scene links named; click → camera + case study; keyboard; Esc | ✅ | ✅ | ✅ 1440×900 | — | — |
+| Solo highlights scene | ✅ | ✅ | ✅ | — | — |
+| Radio: silent start, real progress, persists across 2 navigations | ✅ | ✅ | ✅ | — | — |
+| Dock closes (✕ / Esc / outside click); Archives "Coming soon" | ✅ | ✅ | — | — | — |
+| No-JS rendering; reduced motion → instant camera | ✅ | ✅ | — | — | — |
+| No horizontal overflow at 320/390/768; mobile layout | ✅ | ✅ | ✅ 375×812 | — | — |
+| Public build leaks no drafts | ✅ | ✅ (`check:public`) | — | — | — |
+| Not done: axe scan, Lighthouse/perf, real iOS Safari, listening on speakers | | | | | |
+
+## Blockers / needs Fynn
+1. **Pick a permanent folder for the repo.**
+2. Approve content per entry (see open gates on each review page). Until then the public build has no case studies.
+3. Public email, GitHub and LinkedIn URLs; approved résumé PDF.
+4. User site vs project site → `BASE_PATH`; create the GitHub repo (private first) when ready.
+5. Beyond the Track story; Division I details.
+6. Final cover artwork source (code-drawn concept covers in use).
+
+## Next actionable tasks
+1. Move repo → create private GitHub repo → push → confirm CI green.
+2. Add `@axe-core/playwright` scan (A19) and a perf budget check (A18).
+3. File-based radio stations per the agreed audio contract (ready for Avion's first approved track).
+4. Personal archive content with Fynn; résumé PDF pipeline.
 
 ## Phase 0 — done
 - [x] Inspected environment: Node 24.22, npm 11.19, git 2.50, gh 2.104, Python 3.9. Astro latest 7.4.13,
