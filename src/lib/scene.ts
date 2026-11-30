@@ -108,7 +108,7 @@ export function studioHTML(d: SceneData): string {
   // ---------- Listening station: cabinet + turntable, radio ----------
   parts.push(obj('cabinet',
     box({ x: 0, y: 60, w: 150, d: 580, h: 150 }, { all: 'walnut', html: { fx: '<div class="cab-front">' + rep(4, () => '<i><b></b></i>') + '</div>' } }) +
-    box({ x: 22, y: 90, z: 150, w: 110, d: 130, h: 22 }, { all: 'walnut-dark', html: { top: '<div class="turntable"><div class="platter"><div class="vinyl"></div></div><i class="arm"></i></div>' } }) +
+    box({ x: 22, y: 90, z: 150, w: 110, d: 130, h: 22 }, { all: 'walnut-dark', html: { top: '<div class="turntable"><div class="platter"><div class="tt-vinyl"></div></div><i class="arm"></i></div>' } }) +
     box({ x: 24, y: 540, z: 150, w: 70, d: 70, h: 8 }, 'black') + box({ x: 30, y: 546, z: 158, w: 58, d: 58, h: 30 }, { all: 'vinyl-stack' })));
   const radioFace = '<div class="radio-face"><div class="dial"><span class="dial-scale">88 92 96 100 104 108</span><b class="dial-needle"></b></div><div class="rk"><i></i><i></i></div><div class="vu-mini"><b></b></div></div>';
   parts.push(obj('radio', box({ x: 24, y: 300, z: 150, w: 104, d: 200, h: 86 }, { all: 'walnut-lit', html: { fx: radioFace } }), { href: '#studio-radio', label: 'Studio radio', cls: 'radio-link' }));

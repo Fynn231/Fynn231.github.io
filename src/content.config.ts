@@ -77,4 +77,9 @@ const stations = defineCollection({
   }),
 });
 
-export const collections = { projects, records, channels, stations };
+const archive = defineCollection({
+  loader: file('src/data/archive.yaml'),
+  schema: z.object({ title: z.string(), body: z.string(), order: z.number(), ...gate }).refine(gated, gateMsg),
+});
+
+export const collections = { projects, records, channels, stations, archive };

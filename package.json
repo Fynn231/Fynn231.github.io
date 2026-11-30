@@ -12,13 +12,14 @@
     "check": "astro check",
     "test": "playwright test",
     "test:install": "playwright install chromium",
-    "check:public": "OUT_DIR=./dist-public astro build && node scripts/check-public.mjs dist-public"
+    "check:public": "OUT_DIR=./dist-public astro build && node scripts/check-public.mjs dist-public && node scripts/check-budget.mjs dist-public"
   },
   "dependencies": {
     "astro": "^7.4.13"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "typescript": "^6.0.3"

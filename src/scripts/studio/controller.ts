@@ -62,16 +62,28 @@ export function initStudio() {
     focused = id;
     $$('.obj.focused').forEach((g) => g.classList.remove('focused'));
     if (id && id !== 'room') world.querySelector(`.obj[data-id="${CSS.escape(id)}"]`)?.classList.add('focused');
-    stage!.classList.toggle('zoomed', !!id);
+    stage!.classList.toggle('zoomed', !!id && id !== 'room');
+    if (id) stage!.dataset.focus = id; else delete stage!.dataset.focus;
     if (base) apply(id ? target(id) : homeCam());
   }
 
   // ---- page sync: each page declares its focus on <main data-studio-focus> ----
-  function syncPage() {
+  function pageFocus(): string | null {
     const main = document.querySelector<HTMLElement>('main[data-studio-focus]');
-    clearSolo();
-    focus(main?.dataset.studioFocus || null);
+    const f = main?.dataset.studioFocus || null;
+    const m = location.hash.match(/^#rec-([\w-]+)$/);
+    if (f === 'records' && m && base?.objs['record:' + m[1]]) return 'record:' + m[1];
+    return f;
   }
+  function syncPage() { clearSolo(); focus(pageFocus()); }
+  // Same-page anchors go through the router's pushState (no hashchange), so also re-sync on clicks and history moves.
+  const refocus = () => setTimeout(() => focus(pageFocus()), 0);
+  addEventListener('hashchange', refocus);
+  addEventListener('popstate', refocus);
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+    if (a && a.pathname === location.pathname && !a.closest('.world')) refocus();
+  });
   document.addEventListener('astro:page-load', () => { if (!base) layout(); syncPage(); });
   document.addEventListener('studio:view', () => requestAnimationFrame(() => { layout(); syncPage(); }));
   new ResizeObserver(() => layout()).observe(stage);
@@ -117,6 +129,18 @@ export function initStudio() {
   world.addEventListener('pointerout', (e) => { const g = (e.target as Element).closest<HTMLElement>('.obj.hot'); if (g && !g.contains(e.relatedTarget as Node)) { g.classList.remove('hover'); tip.hidden = true; } });
   world.addEventListener('focusin', (e) => showTip((e.target as Element).closest<HTMLElement>('.obj.hot')));
   world.addEventListener('focusout', () => (tip.hidden = true));
+
+  // ---- page links that point at scene objects (studio map) ----
+  const objFor = (el: Element | null) => { const t = el?.closest<HTMLElement>('[data-studio-target]')?.dataset.studioTarget; return t ? world.querySelector<HTMLElement>(`.obj[data-id="${CSS.escape(t)}"]`) : null; };
+  const pointAt = (e: Event, on: boolean) => { const g = objFor(e.target as Element); if (!g) return; g.classList.toggle('hover', on); on ? showTip(g) : (tip.hidden = true); };
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLElement>('[data-studio-target="radio"]');
+    if (a) { e.preventDefault(); document.dispatchEvent(new CustomEvent('radio:open')); focus('radio'); }
+  });
+  document.addEventListener('pointerover', (e) => pointAt(e, true));
+  document.addEventListener('pointerout', (e) => pointAt(e, false));
+  document.addEventListener('focusin', (e) => pointAt(e, true));
+  document.addEventListener('focusout', (e) => pointAt(e, false));
 
   // ---- solo (Skills page) ----
   function clearSolo() { $$('.strip.soloed').forEach((s) => s.classList.remove('soloed')); $$('.solo-match, .solo-dim').forEach((el) => el.classList.remove('solo-match', 'solo-dim')); }

@@ -13,7 +13,7 @@ const records = await getRecords();
       <li id={`rec-${r.id}`}>
         <span class:list={['rd', r.data.frame]} style={`--label:${r.data.label}`} aria-hidden="true"></span>
         <div>
-          <b>{r.data.title}</b>
+          <a class="rec-link" href={`#rec-${r.id}`}><b>{r.data.title}</b></a>
           <small>{[r.data.org, r.data.period].filter(Boolean).join(' · ') || r.data.kind}</small>
           <p>{r.data.summary}</p>
           {REVIEW && r.data.visibility === 'draft' && <span class="caveat">Draft. {r.data.caveat}</span>}

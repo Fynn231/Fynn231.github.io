@@ -64,3 +64,33 @@ test('works without JavaScript: scene links and content still render', async ({ 
   await expect(page.getByRole('link', { name: 'Mixing desk — Skills' })).toHaveCount(1);
   await ctx.close();
 });
+
+test('record deep link frames that record and list links re-frame it', async ({ page }) => {
+  await page.goto('experience/#rec-aws');
+  await expect(page.locator('.obj.focused')).toHaveAttribute('data-id', 'record:aws');
+  await page.locator('.rec-link', { hasText: 'CompTIA Security+' }).click();
+  await expect(page.locator('.obj.focused')).toHaveAttribute('data-id', 'record:secplus');
+});
+
+test('album page pulls its sleeve off the ledge', async ({ page }) => {
+  await page.goto('projects/studyroom/');
+  const sleeve = page.locator('.obj.sleeve[data-id="album:studyroom"]');
+  await expect(sleeve).toHaveClass(/focused/);
+  await expect.poll(() => sleeve.evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+});
+
+test('studio map points at scene objects and opens the radio', async ({ page }) => {
+  await page.goto('');
+  const map = page.getByRole('list', { name: 'In this studio' });
+  await map.getByRole('link', { name: /Vocal booth/ }).hover();
+  await expect(page.locator('.obj[data-id="booth"]')).toHaveClass(/hover/);
+  await expect(page.locator('.tip')).toHaveText('Vocal booth — About');
+  await map.getByRole('link', { name: /Studio radio/ }).click();
+  await expect(page.locator('#studio-radio')).toHaveClass(/open/);
+});
+
+test('about page renders the personal archive from content', async ({ page }) => {
+  await page.goto('about/');
+  await expect(page.locator('.notebook h2')).toHaveText(['Music & production', 'What I work on', 'Education', 'Athletics', 'Why I build']);
+  await expect(page.locator('#stage')).toHaveAttribute('data-focus', 'booth');
+});

@@ -2,6 +2,14 @@
 import Base from '../layouts/Base.astro';
 import { url } from '../lib/content';
 import { profile } from '../data/profile';
+const map = [
+  ['discography', 'projects/', 'LP', 'Album wall'],
+  ['records', 'experience/', 'REC', 'Wall of records'],
+  ['desk', 'skills/', 'MIX', 'Mixing desk'],
+  ['booth', 'about/', 'MIC', 'Vocal booth'],
+  ['resume', 'resume/', 'CV', 'Session sheet'],
+  ['radio', '#studio-radio', 'FM', 'Studio radio'],
+] as const;
 ---
 <Base title={`${profile.name} — Studio`} home>
   <p class="kicker">Portfolio · Studio session</p>
@@ -11,4 +19,7 @@ import { profile } from '../data/profile';
     <a class="btn" href={url('resume/')}>Résumé</a>
     <a class="btn ghost" href={url('projects/')}>Projects</a>
   </div>
+  <ul class="studio-map" aria-label="In this studio">
+    {map.map(([target, href, tag, label]) => <li><a href={url(href)} data-studio-target={target}><i>{tag}</i>{label}</a></li>)}
+  </ul>
 </Base>

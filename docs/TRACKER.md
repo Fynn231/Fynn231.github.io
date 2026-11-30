@@ -1,17 +1,32 @@
 # Task & milestone tracker
 
 ## Current checkpoint
-- **Phase:** 1 complete (professional foundation), with early Phase 2 (scene) and Phase 3 (radio) ported.
+- **Phase:** 2 (interactive studio) complete on branch `feat/phase2-studio`; awaiting Fynn's visual review.
 - **Date:** 2026-11-30 · **Revision:** see `git log -1` (Phase 1 checkpoint commit) · no remote yet.
 - **Visual direction:** APPROVED by Fynn on 2026-11-30. Feedback applied: albums moved to the right wall,
   radio station panel closable, The Archives clearly labelled "Coming soon".
-- **Repo location:** still the temporary session folder. Needs a permanent home before more work (suggested
-  `~/Developer/portfolio-studio/`). Avion support workspace: `~/Developer/StudioPortfolio-Support/` (read `handoff/` only).
+- **Repo location:** `~/Developer/portfolio-studio/` (moved 2026-11-30, history intact). No remote yet.
+  Avion support workspace: `~/Developer/StudioPortfolio-Support/` (read `handoff/` only).
 
 ## Active work (one writer per branch)
 | Branch | Owner | Scope |
 |---|---|---|
-| `main` | Claude Code | Phase 1 |
+| `feat/phase2-studio` | Claude Code | Phase 2 scene polish, archive, a11y/budget checks |
+
+## Phase 2 — done (branch `feat/phase2-studio`)
+- [x] Scene polish: hover lift away from each surface, album sleeve pulled off the ledge on its page, spotlight
+      (rest of room dims when an object is framed), booth glass and floor spill warm up on About, desk faders glide.
+- [x] Deep links: `experience/#rec-<id>` frames that record; list titles re-frame without leaving the page
+      (handles the router's pushState, back and forward).
+- [x] Home "studio map": six links that light up and label their object; the radio item opens the dock.
+      On phones it provides large tap targets under the scene.
+- [x] Personal archive as an evidence-gated `archive` collection (music, interests, education, athletics, why).
+- [x] Page slide transition (desktop, motion allowed); scene and radio persist.
+- [x] A19 axe scan on all 10 routes: 0 serious or critical. A18 budget: JS 13.1 KB gz, CSS 8.9 KB gz (limits 60 and 40).
+- [x] Fixed: turntable `.vinyl` class collided with the experience-list record icons.
+- Tests: 57 passed (desktop + Pixel 7). `check:public` OK.
+- Preview: `node scripts/serve-static.mjs dist / 4323` after `npm run build:review` (the in-app preview config still
+  points at the old folder; Astro 7 preview runs as a single background process per project).
 
 ## Phase 1 — done
 - [x] Astro 7.4.13 static app, TS strict, `trailingSlash: always`, env-driven `SITE_URL` / `BASE_PATH` / `OUT_DIR`.

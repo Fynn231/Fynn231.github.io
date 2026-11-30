@@ -8,6 +8,7 @@ const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.or
 export const getProjects = async () => (await getCollection('projects', visible)).sort(byOrder);
 export const getRecords = async () => (await getCollection('records', visible)).sort(byOrder);
 export const getChannels = async () => (await getCollection('channels')).sort(byOrder);
+export const getArchive = async () => (await getCollection('archive', visible)).sort(byOrder);
 export const getStations = async () => (await getCollection('stations')).sort(byOrder);
 
 export type Project = CollectionEntry<'projects'>;
