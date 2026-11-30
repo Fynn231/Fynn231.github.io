@@ -33,7 +33,7 @@ export function initStudio() {
     $$('.obj.hot').forEach((g) => (objs[g.dataset.id!] = union($$('.face', g))));
     base = { all: union($$('.face')), objs };
   }
-  const panelWidth = () => { const p = document.querySelector<HTMLElement>('main.page'); return p && innerWidth > 760 ? p.getBoundingClientRect().width : 0; };
+  const panelWidth = () => { const p = document.querySelector<HTMLElement>('main.page'); return p && getComputedStyle(p).position === 'fixed' ? p.getBoundingClientRect().width : 0; };
   function layout() {
     if (!stage!.offsetWidth) return; // hidden (classic view)
     measure();
@@ -45,7 +45,7 @@ export function initStudio() {
     apply(focused ? target(focused) : homeCam(), true);
   }
   // On the home page, nudge the room right so the intro card doesn't cover it.
-  function homeCam(): Cam { const intro = document.querySelector('main.intro'); return intro && innerWidth > 1100 ? { ...fit, tx: fit.tx + 120 } : fit; }
+  function homeCam(): Cam { const intro = document.querySelector<HTMLElement>('main.intro'); return intro && innerWidth > 1100 && getComputedStyle(intro).position === 'fixed' ? { ...fit, tx: fit.tx + 120 } : fit; }
   function target(id: string): Cam {
     const r = id === 'room' ? base!.all : base!.objs[id]; if (!r) return fit;
     const sr = stage!.getBoundingClientRect();

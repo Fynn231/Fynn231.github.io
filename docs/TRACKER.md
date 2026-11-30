@@ -1,7 +1,8 @@
 # Task & milestone tracker
 
 ## Current checkpoint
-- **Phase:** 3 (artwork + radio integration) complete on branch `feat/phase3-audio-art`. Phases 0–2 are on `main`.
+- **Phase:** 4 (QA) complete on branch `feat/phase4-qa`; see `docs/QA_REPORT.md`. Phases 0–3 are on `main`.
+- **Next phase:** 5 (publication), blocked on Fynn: content approval, profile links, GitHub repo, base path.
 - **Date:** 2026-11-30 · **Revision:** see `git log -1` (Phase 1 checkpoint commit) · no remote yet.
 - **Visual direction:** APPROVED by Fynn on 2026-11-30. Feedback applied: albums moved to the right wall,
   radio station panel closable, The Archives clearly labelled "Coming soon".
@@ -11,9 +12,16 @@
 ## Active work (one writer per branch)
 | Branch | Owner | Scope |
 |---|---|---|
-| `feat/phase3-audio-art` | Claude Code | File-based radio, Avion import, cover images |
+| `feat/phase4-qa` | Claude Code | QA fixes, public-build tests, QA report |
 
-## Phase 3 — done (branch `feat/phase3-audio-art`)
+## Phase 4 — done (branch `feat/phase4-qa`)
+- [x] Screenshot sweep (11 routes × 6 viewports) inspected by eye; 6 findings fixed (Q1–Q6 in `docs/QA_REPORT.md`).
+- [x] New tests: public edition (served under its own base path), 5 responsive sizes incl. landscape with a
+      Résumé-visibility check, stacked layout on short screens, back/forward/refresh camera state. 77/77 pass.
+- [x] Review packet for Avion: `handoffs/outbox/2026-11-30-review-packet-phase4.md`.
+- Note: the machine's disk filled during QA (ENOSPC); build output is regenerated and was cleaned up.
+
+## Phase 3 — done (merged to `main`)
 - [x] Station `tracks` schema mirroring Avion's metadata; build rejects tracks without both approvals or over budget.
 - [x] Engine plays cleared files: lazy fetch after Play, decode, frame-accurate loops, ≤ 2 buffers, fades, honest
       per-track and per-station errors, pause and resume, persists across navigation. Synth stations unchanged.

@@ -94,3 +94,21 @@ test('about page renders the personal archive from content', async ({ page }) =>
   await expect(page.locator('.notebook h2')).toHaveText(['Music & production', 'What I work on', 'Education', 'Athletics', 'Why I build']);
   await expect(page.locator('#stage')).toHaveAttribute('data-focus', 'booth');
 });
+
+test('back / forward and refresh keep the camera on the right object', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('navigation', { name: 'Professional' }).getByRole('link', { name: 'Projects' }).click();
+  await expect(page.locator('.obj.focused')).toHaveAttribute('data-id', 'discography');
+  await page.locator('a.album-tile', { hasText: 'Avion' }).click();
+  await expect(page.locator('.obj.focused')).toHaveAttribute('data-id', 'album:avion');
+  await page.goBack();
+  await expect(page).toHaveURL(/projects\/$/);
+  await expect(page.locator('.obj.focused')).toHaveAttribute('data-id', 'discography');
+  await page.goForward();
+  await expect(page.locator('.obj.focused')).toHaveAttribute('data-id', 'album:avion');
+  await page.reload();
+  await expect(page.locator('.obj.focused')).toHaveAttribute('data-id', 'album:avion');
+  await page.goBack(); await page.goBack();
+  await expect(page.locator('main.intro')).toBeVisible();
+  await expect(page.locator('.obj.focused')).toHaveCount(0);
+});

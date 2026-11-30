@@ -1,15 +1,27 @@
 import { test, expect } from '@playwright/test';
 import { ROUTES } from './helpers';
 
-for (const width of [320, 390, 768]) {
-  test(`no horizontal overflow at ${width}px (A10)`, async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+const SIZES: [string, number, number][] = [['320', 320, 640], ['390', 390, 844], ['tablet', 768, 1024], ['landscape phone', 844, 390], ['laptop', 1280, 720]];
+
+for (const [name, width, height] of SIZES) {
+  test(`${name} (${width}×${height}): no horizontal overflow; Résumé link fully visible (A3, A10)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width, height } });
     const page = await ctx.newPage();
     for (const r of ROUTES) {
       await page.goto(r);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(over, `/${r}`).toBeLessThanOrEqual(0);
+      const box = await page.getByRole('navigation', { name: 'Professional' }).getByRole('link', { name: 'Résumé' }).boundingBox();
+      expect(box && box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height, `Résumé visible on /${r}`).toBeTruthy();
     }
     await ctx.close();
   });
 }
+
+test('short landscape uses the stacked layout (content not hidden behind the scene)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
+  const page = await ctx.newPage();
+  await page.goto('');
+  expect(await page.locator('main').evaluate((el) => getComputedStyle(el).position)).not.toBe('fixed');
+  await ctx.close();
+});
