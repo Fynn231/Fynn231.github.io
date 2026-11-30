@@ -1,0 +1,11 @@
+# Never commit private evidence or local secrets
+private/
+.private/
+*.env
+.env*
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+.DS_Store
