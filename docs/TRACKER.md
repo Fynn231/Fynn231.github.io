@@ -1,24 +1,25 @@
 # Task & milestone tracker
 
 ## Current checkpoint
-- **Phase:** 5 (publication) in progress. Content approved and pushed; the site is NOT public yet.
-- **Remote:** private repo https://github.com/Fynn231/Fynn231.github.io (user site → `BASE_PATH=/`,
-  `SITE_URL=https://fynn231.github.io`). First CI run on `main` (run 46525142786): test ✅, deploy skipped (disabled by design).
+- **Phase:** 5 complete — **LIVE at https://fynn231.github.io/** (published 2026-11-30 with Fynn's go-ahead).
+- **Deployed revision:** `7fea333` via workflow run https://github.com/Fynn231/Fynn231.github.io/actions/runs/46527572737
+  (test ✅, deploy ✅). Later pushes to `main` redeploy automatically after tests pass.
+- **Live verification (2026-11-30):** `LIVE_URL=https://fynn231.github.io/ npx playwright test --project public`
+  → 12/12 passed (all routes 200, only approved entries, no review material, drafts 404, GitHub link, radio plays);
+  home page screenshot inspected.
+- **Repo:** public https://github.com/Fynn231/Fynn231.github.io · Pages source: GitHub Actions · vars
+  `PAGES_ENABLED=true`, `SITE_URL=https://fynn231.github.io`, `BASE_PATH=/`.
 - **Approved by Fynn 2026-11-30:** StudyRoom, Avion, CareerOS; education and certifications; TA role; both case
-  competitions. Still draft: ESG, Municipal, Beyond the Track, Division I record, About notes. GitHub link added.
-- **To go live (needs Fynn's explicit go-ahead):** make the repo public → Settings ▸ Pages ▸ Source "GitHub Actions" →
-  repo variables `PAGES_ENABLED=true`, `SITE_URL=https://fynn231.github.io`, `BASE_PATH=/` → re-run CI on `main`
-  → verify the live site (Playwright smoke against the live URL) → record the deployed revision here.
-- **Date:** 2026-11-30 · **Revision:** see `git log -1` (Phase 1 checkpoint commit) · no remote yet.
-- **Visual direction:** APPROVED by Fynn on 2026-11-30. Feedback applied: albums moved to the right wall,
-  radio station panel closable, The Archives clearly labelled "Coming soon".
-- **Repo location:** `~/Developer/portfolio-studio/` (moved 2026-11-30, history intact). No remote yet.
-  Avion support workspace: `~/Developer/StudioPortfolio-Support/` (read `handoff/` only).
+  competitions; GitHub link. Still draft: ESG, Municipal, Beyond the Track, Division I record, About notes.
+- **Known limitations:** dev-signal radio only (no approved tracks); code-drawn concept covers; no LinkedIn, email
+  or résumé PDF yet; not tested on real iOS/Android devices or with a screen reader; no Lighthouse run yet.
+- **Maintenance:** edit content in `src/content` / `src/data`, set `visibility: public` + `approvedBy` +
+  `approvedOn` only with Fynn's approval, push to `main`. To pause publishing set `PAGES_ENABLED=false`.
 
 ## Active work (one writer per branch)
 | Branch | Owner | Scope |
 |---|---|---|
-| `feat/phase4-qa` | Claude Code | QA fixes, public-build tests, QA report |
+| `main` | Claude Code | Live site; work on short-lived branches |
 
 ## Phase 4 — done (branch `feat/phase4-qa`)
 - [x] Screenshot sweep (11 routes × 6 viewports) inspected by eye; 6 findings fixed (Q1–Q6 in `docs/QA_REPORT.md`).

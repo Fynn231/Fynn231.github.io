@@ -19,7 +19,7 @@ GitHub Pages via GitHub Actions (`actions/upload-pages-artifact` + `actions/depl
 - [ ] `RELEASE_ACCEPTANCE.md` completed.
 
 ## After deploy
-- Run `PLAYWRIGHT_BASE_URL=<live url> npm test -- --grep @live`.
+- Run `LIVE_URL=https://fynn231.github.io/ npx playwright test --project public`.
 - Record in `docs/TRACKER.md`: deployed URL, commit SHA, workflow run URL, date, known limitations.
 
 ## Rollback

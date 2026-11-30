@@ -6,6 +6,10 @@ export const BASE = '/studio-test/';
 export const PUBLIC_BASE = '/studio-public/';
 const PORT = 4400;
 
+// LIVE_URL=https://fynn231.github.io/ npx playwright test --project public  → runs the public-edition checks
+// against the deployed site instead of a local build (no local servers are started).
+const LIVE = process.env.LIVE_URL;
+
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
@@ -17,9 +21,9 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }, testIgnore: /public\.spec/ },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /responsive|smoke/ },
     // The PUBLIC edition (what would deploy today): approved content only, served under its own base path.
-    { name: 'public', use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:4401${PUBLIC_BASE}` }, testMatch: /public\.spec/ },
+    { name: 'public', use: { ...devices['Desktop Chrome'], baseURL: LIVE || `http://127.0.0.1:4401${PUBLIC_BASE}` }, testMatch: /public\.spec/ },
   ],
-  webServer: [{
+  webServer: LIVE ? undefined : [{
     command: `PUBLIC_REVIEW_BUILD=true PUBLIC_AUDIO_FIXTURE=true BASE_PATH=${BASE} OUT_DIR=./dist-test npx astro build && node scripts/serve-static.mjs dist-test ${BASE} ${PORT}`,
     url: `http://127.0.0.1:${PORT}${BASE}`,
     reuseExistingServer: !process.env.CI,
