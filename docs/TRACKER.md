@@ -1,8 +1,14 @@
 # Task & milestone tracker
 
 ## Current checkpoint
-- **Phase:** 4 (QA) complete on branch `feat/phase4-qa`; see `docs/QA_REPORT.md`. Phases 0–3 are on `main`.
-- **Next phase:** 5 (publication), blocked on Fynn: content approval, profile links, GitHub repo, base path.
+- **Phase:** 5 (publication) in progress. Content approved and pushed; the site is NOT public yet.
+- **Remote:** private repo https://github.com/Fynn231/Fynn231.github.io (user site → `BASE_PATH=/`,
+  `SITE_URL=https://fynn231.github.io`). First CI run on `main` (run 46525142786): test ✅, deploy skipped (disabled by design).
+- **Approved by Fynn 2026-11-30:** StudyRoom, Avion, CareerOS; education and certifications; TA role; both case
+  competitions. Still draft: ESG, Municipal, Beyond the Track, Division I record, About notes. GitHub link added.
+- **To go live (needs Fynn's explicit go-ahead):** make the repo public → Settings ▸ Pages ▸ Source "GitHub Actions" →
+  repo variables `PAGES_ENABLED=true`, `SITE_URL=https://fynn231.github.io`, `BASE_PATH=/` → re-run CI on `main`
+  → verify the live site (Playwright smoke against the live URL) → record the deployed revision here.
 - **Date:** 2026-11-30 · **Revision:** see `git log -1` (Phase 1 checkpoint commit) · no remote yet.
 - **Visual direction:** APPROVED by Fynn on 2026-11-30. Feedback applied: albums moved to the right wall,
   radio station panel closable, The Archives clearly labelled "Coming soon".
