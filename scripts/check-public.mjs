@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const dir = process.argv[2] || 'dist';
-const markers = [/Review build/i, /class="draft-box"/, /not approved for public release/i, /To be written with Fynn/i];
+const markers = [/Review build/i, /Test Fixture/, /audio\/fixture\//, /class="draft-box"/, /not approved for public release/i, /To be written with Fynn/i];
 const bad = [];
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => {
   const p = path.join(d, e.name);

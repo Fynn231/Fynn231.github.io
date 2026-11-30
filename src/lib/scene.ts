@@ -46,7 +46,7 @@ const rep = (n: number, fn: (i: number) => string) => Array.from({ length: n }, 
 
 export interface SceneData {
   channels: { id: string; short: string }[];
-  albums: { slug: string; title: string; channels: string[]; collection: string }[];
+  albums: { slug: string; title: string; channels: string[]; collection: string; image?: string }[];
   records: { id: string; title: string; frame: 'vinyl' | 'plaque'; label: string; channels: string[] }[];
   href: (p: string) => string;
 }
@@ -79,7 +79,7 @@ export function studioHTML(d: SceneData): string {
   parts.push(obj('discography', wall, { href: d.href('projects/'), label: 'Album wall — Projects' }));
   d.albums.forEach((a, k) => {
     const x = 128 + k * 124 + (a.collection === 'personal' ? 10 : 0);
-    let g = box({ x, y: 2, z: 388, w: 100, d: 7, h: 100 }, { all: 'sleeve-edge', html: { fy: `<div class="cover">${coverSVG(a.slug)}</div>` } });
+    let g = box({ x, y: 2, z: 388, w: 100, d: 7, h: 100 }, { all: 'sleeve-edge', html: { fy: `<div class="cover">${a.image ? `<img src="${d.href(a.image)}" alt="" width="100" height="100" decoding="async">` : coverSVG(a.slug)}</div>` } });
     g += box({ x: x + 30, y: 0, z: 512, w: 40, d: 12, h: 6 }, 'brass picture-light');
     g += rightWall(x - 22, 372, 144, 140, 'wash picture-wash');
     parts.push(obj('album:' + a.slug, g, { href: d.href(`projects/${a.slug}/`), label: `${a.title} — album`, channels: a.channels, cls: 'sleeve' }));

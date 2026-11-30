@@ -50,3 +50,17 @@ Commercial tracks are **never** hosted. They may appear only as an outbound link
 ## Development audio
 Until cleared assets exist, the prototype and dev builds use a **procedural Web Audio synth** (original,
 generated in-browser) labelled "Dev signal — synthesized". It is clearly distinguished from real tracks.
+
+## Integration — implemented (Phase 3, 2026-11-30)
+1. Avion delivers `<asset_id>.mp3` + `<asset_id>.json` (Avion's metadata schema) into a folder.
+2. `npm run audio:import -- <folder> <station> --dry-run` validates fields, size (≤ 3 MB), duration (≤ 150 s),
+   checksum, licence IDs, and **refuses** anything without `public_hosting_approved` and `human_listening_approved`.
+   Without `--dry-run` it copies the MP3 to `public/audio/<station>/` and prints the YAML for `src/data/stations.yaml`.
+3. Paste the YAML under the station's `tracks:` and set `source: files`. The content schema rejects unapproved or
+   over-budget tracks at build; `check:public` (`scripts/check-audio.mjs`) re-verifies size and checksum and fails if
+   any unlisted file sits in `public/audio/`.
+4. Engine: fetched after Play → decoded → `AudioBufferSourceNode` loop (frame-accurate loop points) → master; ≤ 2
+   decoded buffers; 250 ms fade-in, 120 ms fade-out on changes; vinyl crackle muted for real tracks.
+   Failed track → visible message and skip; whole station failing → "couldn't load right now".
+5. Tests use a fixture station (`PUBLIC_AUDIO_FIXTURE=true`, test builds only) served by Playwright with a generated
+   WAV. No fixture audio exists in the repo, and `check:public` fails if the fixture leaks.

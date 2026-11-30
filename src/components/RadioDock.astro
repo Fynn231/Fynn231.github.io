@@ -1,6 +1,6 @@
 ---
-import { getStations } from '../lib/content';
-const stations = await getStations();
+import { getRadioConfig } from '../lib/content';
+const stations = await getRadioConfig();
 ---
 <section class="dock" id="studio-radio" transition:persist="radio" aria-label="Studio radio">
   <div class="dock-bar">
@@ -26,9 +26,9 @@ const stations = await getStations();
     <fieldset class="stations">
       <legend class="sr">Station</legend>
       {stations.map((s, i) => (
-        <label class={s.data.source === 'coming-soon' ? 'soon' : undefined}>
-          <input type="radio" name="station" value={s.id} checked={i === 0} data-note={s.data.note} />
-          <span class="dot"></span><span>{s.data.n} — {s.data.name}</span>
+        <label class={s.source === 'coming-soon' ? 'soon' : undefined}>
+          <input type="radio" name="station" value={s.id} checked={i === 0} />
+          <span class="dot"></span><span>{s.n} — {s.name}</span>
         </label>
       ))}
     </fieldset>
@@ -40,10 +40,12 @@ const stations = await getStations();
     </div>
     <p class="dock-fine">Dev signal: generated live in your browser. Original tracks are on the way.</p>
   </div>
+  <script type="application/json" id="radio-config" set:html={JSON.stringify(stations)} />
 </section>
 <script>
   import { radio } from '../scripts/radio/engine';
   const dock = document.getElementById('studio-radio')!;
+  radio.configure(JSON.parse(document.getElementById('radio-config')!.textContent || '[]'));
   const q = <T extends Element = HTMLElement>(s: string) => dock.querySelector<T>(s)!;
   const qa = <T extends Element = HTMLElement>(s: string) => [...dock.querySelectorAll<T>(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,8 +75,9 @@ const stations = await getStations();
   qa<HTMLInputElement>('.stations input').forEach((i) => i.addEventListener('change', () => radio.setStation(i.value)));
 
   const names: Record<string, { n: string; name: string }> = {};
-  qa<HTMLInputElement>('.stations input').forEach((i) => (names[i.value] = { n: i.parentElement!.textContent!.trim().slice(0, 2), name: i.parentElement!.textContent!.trim().replace(/^\d+ — /, '') }));
-  const LABEL: Record<string, string> = { idle: 'Standby', loading: 'Tuning…', playing: 'On air · dev signal', paused: 'Paused', unavailable: 'Coming soon', error: 'Error' };
+  for (const st of JSON.parse(document.getElementById('radio-config')!.textContent || '[]')) names[st.id] = { n: st.n, name: st.name };
+  const FINE: Record<string, string> = { synth: 'Dev signal: generated live in your browser. Original tracks are on the way.', files: 'Original music, cleared for this site.', none: '' };
+  const LABEL: Record<string, string> = { idle: 'Standby', loading: 'Tuning…', playing: 'On air', paused: 'Paused', unavailable: 'Coming soon', error: 'Error' };
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function paintProgress(st: ReturnType<typeof radio.snapshot>) {
     q<HTMLElement>('.dock-prog b').style.width = (st.progress * 100).toFixed(1) + '%';
@@ -102,6 +105,8 @@ const stations = await getStations();
     qa('.dock-title').forEach((e) => (e.textContent = st.track ? st.track.title : stn.name));
     q('.dock-artist').textContent = st.track ? st.track.artist : '';
     q('.dock-msg').textContent = st.error || '';
+    q('.dock-fine').textContent = FINE[st.kind] ?? '';
+    qa('.dock-state').forEach((e) => { if (st.state === 'playing' && st.kind === 'synth') e.textContent = 'On air · dev signal'; });
     qa<HTMLButtonElement>('.dock-play').forEach((b) => { b.setAttribute('aria-label', st.state === 'playing' ? 'Pause' : 'Play'); b.classList.toggle('is-playing', st.state === 'playing'); b.disabled = st.empty; });
     q<HTMLButtonElement>('.dock-next').disabled = q<HTMLButtonElement>('.dock-prev').disabled = st.empty;
     const m = q('.dock-mute'); m.setAttribute('aria-pressed', String(st.muted)); m.setAttribute('aria-label', st.muted ? 'Unmute' : 'Mute');

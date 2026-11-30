@@ -1,7 +1,7 @@
 # Task & milestone tracker
 
 ## Current checkpoint
-- **Phase:** 2 (interactive studio) complete on branch `feat/phase2-studio`; awaiting Fynn's visual review.
+- **Phase:** 3 (artwork + radio integration) complete on branch `feat/phase3-audio-art`. Phases 0–2 are on `main`.
 - **Date:** 2026-11-30 · **Revision:** see `git log -1` (Phase 1 checkpoint commit) · no remote yet.
 - **Visual direction:** APPROVED by Fynn on 2026-11-30. Feedback applied: albums moved to the right wall,
   radio station panel closable, The Archives clearly labelled "Coming soon".
@@ -11,9 +11,23 @@
 ## Active work (one writer per branch)
 | Branch | Owner | Scope |
 |---|---|---|
-| `feat/phase2-studio` | Claude Code | Phase 2 scene polish, archive, a11y/budget checks |
+| `feat/phase3-audio-art` | Claude Code | File-based radio, Avion import, cover images |
 
-## Phase 2 — done (branch `feat/phase2-studio`)
+## Phase 3 — done (branch `feat/phase3-audio-art`)
+- [x] Station `tracks` schema mirroring Avion's metadata; build rejects tracks without both approvals or over budget.
+- [x] Engine plays cleared files: lazy fetch after Play, decode, frame-accurate loops, ≤ 2 buffers, fades, honest
+      per-track and per-station errors, pause and resume, persists across navigation. Synth stations unchanged.
+- [x] `npm run audio:import` for Avion deliveries (dry-run tested: unapproved track refused, approved one produces YAML).
+- [x] `scripts/check-audio.mjs` in `check:public`: size and checksum match, no unlisted audio in `public/`,
+      cover images exist.
+- [x] Optional approved cover images (`cover.image`) with code-drawn fallback, on pages and wall sleeves.
+- [x] Tests: 61 passed (4 new file-playback tests using a generated WAV via route interception).
+- Budget: JS 14.1 KB gz, CSS 9.0 KB gz.
+- Not done (blocked on deliveries): real tracks (none approved), final cover art (none approved).
+  Environmental room tone is not added: the dev signal's vinyl crackle already covers it, and more ambient sound
+  would compete with the music.
+
+## Phase 2 — done (merged to `main`)
 - [x] Scene polish: hover lift away from each surface, album sleeve pulled off the ledge on its page, spotlight
       (rest of room dims when an object is framed), booth glass and floor spill warm up on About, desk faders glide.
 - [x] Deep links: `experience/#rec-<id>` frames that record; list titles re-frame without leaving the page

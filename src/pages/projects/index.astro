@@ -15,7 +15,7 @@ const bsides = projects.filter((p) => p.data.collection === 'personal');
     <div class="album-grid">
       {main.map((p) => (
         <a class="album-tile" href={url(`projects/${p.id}/`)}>
-          <Cover slug={p.id} alt={p.data.cover.alt} />
+          <Cover slug={p.id} alt={p.data.cover.alt} image={p.data.cover.image} />
           <span class="t">{p.data.title}</span><span class="g">{p.data.genre.join(' · ')}</span>
         </a>
       ))}
@@ -26,7 +26,7 @@ const bsides = projects.filter((p) => p.data.collection === 'personal');
     <div class="album-grid">
       {bsides.map((p) => (
         <a class="album-tile" href={url(`projects/${p.id}/`)}>
-          <Cover slug={p.id} alt={p.data.cover.alt} />
+          <Cover slug={p.id} alt={p.data.cover.alt} image={p.data.cover.image} />
           <span class="t">{p.data.title}</span><span class="g">{p.data.genre.join(' · ')}</span>
         </a>
       ))}

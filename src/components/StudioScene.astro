@@ -5,7 +5,7 @@ const [projects, records, channels] = await Promise.all([getProjects(), getRecor
 const html = studioHTML({
   href: url,
   channels: channels.map((c) => ({ id: c.id, short: c.data.short })),
-  albums: projects.map((p) => ({ slug: p.id, title: p.data.title, channels: p.data.channels, collection: p.data.collection })),
+  albums: projects.map((p) => ({ slug: p.id, title: p.data.title, channels: p.data.channels, collection: p.data.collection, image: p.data.cover.image })),
   records: records.map((r) => ({ id: r.id, title: r.data.title, frame: r.data.frame, label: r.data.label, channels: r.data.channels })),
 });
 ---

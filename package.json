@@ -12,7 +12,8 @@
     "check": "astro check",
     "test": "playwright test",
     "test:install": "playwright install chromium",
-    "check:public": "OUT_DIR=./dist-public astro build && node scripts/check-public.mjs dist-public && node scripts/check-budget.mjs dist-public"
+    "check:public": "node scripts/check-audio.mjs && OUT_DIR=./dist-public astro build && node scripts/check-public.mjs dist-public && node scripts/check-budget.mjs dist-public",
+    "audio:import": "node scripts/import-audio.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13"
@@ -22,6 +23,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }

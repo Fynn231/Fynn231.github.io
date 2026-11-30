@@ -34,7 +34,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     channels: z.array(channel).default([]),
     attribution: z.string(),
-    cover: z.object({ alt: z.string(), credit: z.string(), licence: z.string() }),
+    /** image: approved final artwork under public/ (e.g. art/covers/avion.webp, 1200² WebP). Omit to use the code-drawn concept cover. */
+    cover: z.object({ alt: z.string(), credit: z.string(), licence: z.string(), image: z.string().regex(/^art\/covers\/[a-z0-9-]+\.(webp|avif|jpg|png)$/).optional() }),
     links: z.array(z.object({ label: z.string(), href: z.url(), kind: z.enum(['repo', 'demo', 'doc', 'video']) })).default([]),
     openGates: z.array(z.string()).default([]),
     ...gate,
@@ -63,6 +64,26 @@ const channels = defineCollection({
   schema: z.object({ short: z.string().max(6), label: z.string(), blurb: z.string(), order: z.number() }),
 });
 
+/* A cleared audio asset (Avion delivery metadata, docs/AUDIO_CONTRACT.md). The build refuses any track that is
+   not approved for public hosting AND listening-approved by Fynn, or that breaks the agreed size limits. */
+const track = z.object({
+  assetId: z.string().regex(/^studio-[a-z]+-[a-z0-9-]+-v\d+$/),
+  title: z.string(),
+  artist: z.string(),                       // composer_credit, truthful (e.g. "Fynn Anderson & Avion")
+  file: z.string().regex(/^audio\/[a-z]+\/[a-z0-9-]+\.mp3$/), // path under public/
+  durationSeconds: z.number().positive().max(150),
+  sampleRate: z.number().int(),
+  loopStartFrame: z.number().int().nonnegative().nullable().default(null),
+  loopEndFrameExclusive: z.number().int().positive().nullable().default(null),
+  loudnessLufs: z.number().nullable().default(null),
+  truePeakDbtp: z.number().nullable().default(null),
+  byteSize: z.number().int().positive().max(3 * 1024 * 1024),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  licenseRecordIds: z.array(z.string()).min(1),
+  publicHostingApproved: z.literal(true, { message: 'Track not approved for public hosting.' }),
+  humanListeningApproved: z.literal(true, { message: 'Track not listening-approved by Fynn.' }),
+});
+
 const stations = defineCollection({
   loader: file('src/data/stations.yaml'),
   schema: z.object({
@@ -70,11 +91,12 @@ const stations = defineCollection({
     name: z.string(),
     description: z.string(),
     order: z.number(),
-    /** "synth" = in-browser procedural dev signal; "files" = cleared audio assets (docs/AUDIO_CONTRACT.md); "coming-soon" = nothing playable yet. */
+    /** "synth" = in-browser procedural dev signal; "files" = cleared audio assets; "coming-soon" = nothing playable yet. */
     source: z.enum(['synth', 'files', 'coming-soon']),
     program: z.string().optional(),
     note: z.string().optional(),
-  }),
+    tracks: z.array(track).default([]),
+  }).refine((st) => st.source !== 'files' || st.tracks.length > 0, { message: 'A "files" station needs at least one approved track.' }),
 });
 
 const archive = defineCollection({

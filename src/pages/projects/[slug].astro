@@ -16,7 +16,7 @@ const d = p.data;
 <Base title={d.title} description={d.tagline} focus={`album:${p.id}`} current="projects">
   <a class="back" href={url('projects/')}>← Discography</a>
   <div class="album-hero">
-    <div class="sleeve-lg"><Cover slug={p.id} alt={d.cover.alt} /></div>
+    <div class="sleeve-lg"><Cover slug={p.id} alt={d.cover.alt} image={d.cover.image} /></div>
     <div class="lp" aria-hidden="true"></div>
   </div>
   <p class="kicker">{d.catalog} · {d.collection === 'personal' ? 'B-side' : 'LP'}</p>

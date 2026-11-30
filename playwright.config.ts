@@ -17,7 +17,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /responsive|smoke/ },
   ],
   webServer: {
-    command: `PUBLIC_REVIEW_BUILD=true BASE_PATH=${BASE} OUT_DIR=./dist-test npx astro build && node scripts/serve-static.mjs dist-test ${BASE} ${PORT}`,
+    command: `PUBLIC_REVIEW_BUILD=true PUBLIC_AUDIO_FIXTURE=true BASE_PATH=${BASE} OUT_DIR=./dist-test npx astro build && node scripts/serve-static.mjs dist-test ${BASE} ${PORT}`,
     url: `http://127.0.0.1:${PORT}${BASE}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

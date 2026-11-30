@@ -28,6 +28,7 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
   const savedVol = (() => { try { const v = parseFloat(localStorage.getItem('studio-radio-volume') || ''); return v >= 0 && v <= 1 ? v : 0.65; } catch { return 0.65; } })();
   const S = { state: 'idle', station: 'lounge', sketch: 0, step: 0, volume: savedVol, muted: false, error: null };
   const COMING_SOON = 'Coming soon — original tracks are being composed. Pick another station for now.';
+  let crackleGain = null;
   let ctx, master, bus, verb, analyser, noiseBuf, crackle, timer = 0, nextTime = 0, rand = Math.random;
 
   const emit = () => listeners.forEach(fn => fn(api.snapshot()));
@@ -91,7 +92,7 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
     for (let i = 0; i < len; i++) d[i] = Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.6 : (Math.random() * 2 - 1) * 0.004;
     crackle = ctx.createBufferSource(); crackle.buffer = b; crackle.loop = true;
     const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1200;
-    const g = ctx.createGain(); g.gain.value = 0.18; crackle.connect(f); f.connect(g); g.connect(master); crackle.start();
+    const g = ctx.createGain(); g.gain.value = 0.18; crackleGain = g; crackle.connect(f); f.connect(g); g.connect(master); crackle.start();
   }
 
   // ---------------- sequencer ----------------
@@ -134,7 +135,67 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
   }
   function stopSeq() { clearInterval(timer); timer = 0; }
 
+  // ---------------- file stations (cleared audio assets; docs/AUDIO_CONTRACT.md) ----------------
+  // Tracks are fetched only after Play, decoded once, looped sample-accurately with AudioBufferSourceNode.
+  // At most two decoded buffers are kept (current + previous) to bound memory.
+  const FILES = {};            // stationId -> [{ title, artist, url, duration, loopStartFrame, loopEndFrame }]
+  const cache = new Map();     // url -> AudioBuffer (LRU, max 2)
+  let fileSrc = null, fileGain = null, fileStart = 0, fileBuf = null, fileTrack = null, failures = 0, loadToken = 0;
+  const isFiles = () => !!FILES[S.station];
+  const tracks = () => FILES[S.station] || [];
+
+  async function loadBuffer(t) {
+    if (cache.has(t.url)) { const b = cache.get(t.url); cache.delete(t.url); cache.set(t.url, b); return b; }
+    const res = await fetch(t.url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+    cache.set(t.url, buf);
+    while (cache.size > 2) cache.delete(cache.keys().next().value);
+    return buf;
+  }
+  function stopFile(fade = 0.12) {
+    if (!fileSrc) return;
+    const src = fileSrc, g = fileGain, now = ctx.currentTime;
+    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + fade);
+    try { src.stop(now + fade + 0.02); } catch {}
+    fileSrc = null; fileGain = null; fileBuf = null; fileTrack = null;
+  }
+  async function startFile(keepMsg = false) {
+    stopFile();
+    const list = tracks(), t = list[S.sketch], token = ++loadToken;
+    S.state = 'loading'; if (!keepMsg) S.error = null; emit();
+    let buf;
+    try { buf = await loadBuffer(t); }
+    catch (e) {
+      if (token !== loadToken) return;
+      failures++;
+      if (failures < list.length) { S.error = `Couldn't load "${t.title}". Skipping to the next track.`; S.sketch = (S.sketch + 1) % list.length; emit(); return startFile(true); }
+      S.state = 'unavailable'; S.error = "This station couldn't load right now. Try another station."; emit(); return;
+    }
+    if (token !== loadToken) return;           // user moved on while it was loading
+    failures = 0;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    if (t.loopStartFrame != null && t.loopEndFrame != null) { src.loopStart = t.loopStartFrame / buf.sampleRate; src.loopEnd = t.loopEndFrame / buf.sampleRate; }
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.25);
+    src.connect(g); g.connect(master);
+    src.start(); fileStart = ctx.currentTime; fileSrc = src; fileGain = g; fileBuf = buf; fileTrack = t;
+    S.state = 'playing'; emit();
+  }
+  function filePosition() {
+    if (!fileBuf) return 0;
+    const el = ctx.currentTime - fileStart, dur = fileBuf.duration;
+    if (el < dur) return el;
+    const ls = fileSrc.loopStart || 0, le = fileSrc.loopEnd || dur, span = Math.max(0.001, le - ls);
+    return ls + ((el - le) % span + span) % span;
+  }
+  function setCrackle(on) { if (crackleGain) crackleGain.gain.setTargetAtTime(on ? 0.18 : 0, ctx.currentTime, 0.05); }
+
   function advance(dir) {
+    if (isFiles()) {
+      const n = tracks().length; S.sketch = (S.sketch + dir + n) % n;
+      if (S.state === 'playing' || S.state === 'loading') startFile(); else { stopFile(0); emit(); }
+      return;
+    }
     const P = prog(); if (P.empty) return;
     S.sketch = (S.sketch + dir + P.sketches.length) % P.sketches.length;
     if (S.state === 'playing') startSeq();
@@ -143,31 +204,45 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
 
   const api = {
     stations: Object.keys(PROGRAMS),
+    /** Register file-based stations from content (only approved tracks are ever passed in). */
+    configure(list) {
+      for (const st of list || []) if (st.source === 'files' && st.tracks && st.tracks.length) FILES[st.id] = st.tracks;
+      emit();
+    },
     subscribe(fn) { listeners.add(fn); fn(api.snapshot()); return () => listeners.delete(fn); },
     snapshot() {
+      if (isFiles()) {
+        const list = tracks(), t = list[S.sketch], dur = (fileBuf && fileBuf.duration) || t.duration || 0;
+        return { ...S, kind: 'files', track: { title: t.title, artist: t.artist, n: S.sketch + 1, of: list.length },
+          progress: dur && fileBuf ? Math.min(1, filePosition() / dur) : 0, durationSec: dur, empty: false };
+      }
       const P = prog(), sk = P.sketches[S.sketch];
       const total = P.empty ? 0 : P.bars * 16;
-      return { ...S, track: sk ? { title: sk.title + ' (sketch)', artist: 'Studio synth · procedural dev audio', n: S.sketch + 1, of: P.sketches.length } : null,
+      return { ...S, kind: P.empty ? 'none' : 'synth', track: sk ? { title: sk.title + ' (sketch)', artist: 'Studio synth · procedural dev audio', n: S.sketch + 1, of: P.sketches.length } : null,
         progress: total ? S.step / total : 0, durationSec: total ? total * (60 / P.bpm) / 4 : 0, empty: !!P.empty };
     },
     async play() {
-      if (prog().empty) { S.state = 'unavailable'; S.error = COMING_SOON; emit(); return; }
+      if (!isFiles() && prog().empty) { S.state = 'unavailable'; S.error = COMING_SOON; emit(); return; }
       if (!init()) return;
+      const resumingFile = isFiles() && fileSrc;
       S.state = 'loading'; emit();
       try { await ctx.resume(); } catch (e) { S.state = 'error'; S.error = 'Audio could not start.'; emit(); return; }
       if (ctx.state !== 'running') { S.state = 'error'; S.error = 'The browser blocked audio.'; emit(); return; }
       if (!crackle) startCrackle();
+      if (isFiles()) { setCrackle(false); if (resumingFile) { S.state = 'playing'; S.error = null; emit(); } else { failures = 0; await startFile(); } return; }
+      setCrackle(true);
       startSeq(); S.state = 'playing'; S.error = null; emit();
     },
-    pause() { if (!ctx) return; stopSeq(); ctx.suspend(); S.state = 'paused'; emit(); },
+    pause() { if (!ctx) return; loadToken++; stopSeq(); ctx.suspend(); S.state = 'paused'; emit(); },
     toggle() { S.state === 'playing' ? api.pause() : api.play(); },
     next() { advance(1); }, prev() { advance(-1); },
     setStation(id) {
       if (id === S.station) return;
-      const wasPlaying = S.state === 'playing';
-      stopSeq(); S.station = id; S.sketch = 0; S.step = 0; S.error = null;
-      if (!PROGRAMS[id] || PROGRAMS[id].empty) { if (ctx) ctx.suspend(); S.state = 'unavailable'; S.error = COMING_SOON; emit(); return; }
-      S.state = ctx && ctx.state !== 'closed' && wasPlaying ? 'playing' : (ctx ? 'paused' : 'idle');
+      const wasPlaying = S.state === 'playing' || S.state === 'loading';
+      stopSeq(); if (ctx) stopFile(0.08); loadToken++;
+      S.station = id; S.sketch = 0; S.step = 0; S.error = null; failures = 0;
+      if (!FILES[id] && (!PROGRAMS[id] || PROGRAMS[id].empty)) { if (ctx) ctx.suspend(); S.state = 'unavailable'; S.error = COMING_SOON; emit(); return; }
+      S.state = ctx ? 'paused' : 'idle';
       if (wasPlaying) { api.play(); } else emit();
     },
     setVolume(v) { S.volume = v; try { localStorage.setItem('studio-radio-volume', String(v)); } catch {} if (master && !S.muted) master.gain.setTargetAtTime(v, ctx.currentTime, 0.02); emit(); },
@@ -179,10 +254,12 @@ export interface RadioState {
   state: 'idle' | 'loading' | 'playing' | 'paused' | 'unavailable' | 'error';
   station: string; sketch: number; step: number; volume: number; muted: boolean; error: string | null;
   track: { title: string; artist: string; n: number; of: number } | null;
-  progress: number; durationSec: number; empty: boolean;
+  progress: number; durationSec: number; empty: boolean; kind: 'synth' | 'files' | 'none';
 }
+export interface RadioTrack { title: string; artist: string; url: string; duration: number; loopStartFrame: number | null; loopEndFrame: number | null }
 export interface Radio {
   stations: string[]; bins: number;
+  configure(list: { id: string; source: string; tracks?: RadioTrack[] }[]): void;
   subscribe(fn: (s: RadioState) => void): () => void; snapshot(): RadioState;
   play(): Promise<void>; pause(): void; toggle(): void; next(): void; prev(): void;
   setStation(id: string): void; setVolume(v: number): void; toggleMute(): void; levels(a: Uint8Array): boolean;

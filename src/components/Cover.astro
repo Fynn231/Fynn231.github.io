@@ -1,5 +1,8 @@
 ---
 import { coverSVG } from '../lib/covers';
-const { slug, alt, size = '' } = Astro.props as { slug: string; alt: string; size?: string };
+import { url } from '../lib/content';
+const { slug, alt, image, size = '' } = Astro.props as { slug: string; alt: string; image?: string; size?: string };
 ---
-<span class:list={['cover', size]} role="img" aria-label={alt} set:html={coverSVG(slug)} />
+{image
+  ? <span class:list={['cover', size]}><img src={url(image)} alt={alt} width="1200" height="1200" loading="lazy" decoding="async" /></span>
+  : <span class:list={['cover', size]} role="img" aria-label={alt} set:html={coverSVG(slug)} />}

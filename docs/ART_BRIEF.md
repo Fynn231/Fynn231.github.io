@@ -21,3 +21,8 @@ via `handoffs/ARTWORK_DELIVERY.md`. Reference screenshots are inspiration only a
 | FA-006 | **Beyond the Track** (personal) | red clay / sunset | sun at horizon | Athletics track lanes converging to a dramatic horizon at sunrise, warm orange-gold sky, low camera, no people, no logos |
 
 Alt text is written per cover in the content entry (`cover.alt`).
+
+## Integration — implemented (Phase 3)
+Approved final art goes in `public/art/covers/<slug>.webp` (1200×1200). Set `cover.image: art/covers/<slug>.webp`
+plus `credit` and `licence` in the project's front matter. The page, album grid and wall sleeve then use it;
+without `image` the code-drawn concept cover stays. `check:public` fails if a referenced image is missing.

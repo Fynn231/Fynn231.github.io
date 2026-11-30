@@ -22,3 +22,8 @@ The canonical version for this repo is `docs/AUDIO_CONTRACT.md` (updated to matc
 
 ## For the first review milestone
 Packet: `handoffs/outbox/2026-11-30-review-packet-phase1.md`.
+
+## Update — integration ready (Phase 3)
+The import path is live: deliver `<asset_id>.mp3` + `<asset_id>.json` in one folder. Fynn (or Claude) runs
+`npm run audio:import -- <folder> <station> --dry-run` to validate before anything is copied. Unapproved assets are
+refused with a reason. See `docs/AUDIO_CONTRACT.md` → "Integration — implemented".
