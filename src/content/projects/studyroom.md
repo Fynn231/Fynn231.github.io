@@ -12,6 +12,9 @@ stack: [React, TypeScript, Vite, Node.js, Socket.IO]
 channels: [swe, product]
 attribution: Product direction by Fynn; implementation and review were AI-assisted. Libraries and frameworks belong to their authors.
 cover: { alt: "A moonlit reading room: rain on a tall window, an open book and a warm desk lamp.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
+visibility: public
+approvedBy: fynn
+approvedOn: 2026-11-30
 evidence: [S01, S02, S03]
 openGates:
   - Approve title and narrative

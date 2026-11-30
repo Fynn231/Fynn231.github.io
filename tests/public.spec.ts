@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const ROUTES = ['', 'projects/', 'experience/', 'skills/', 'about/', 'resume/', 'contact/'];
+const ROUTES = ['', 'projects/', 'projects/studyroom/', 'projects/avion/', 'projects/careeros/', 'experience/', 'skills/', 'about/', 'resume/', 'contact/'];
 
 for (const r of ROUTES) {
   test(`public /${r}: renders, no review material, no errors`, async ({ page }) => {
@@ -15,14 +15,20 @@ for (const r of ROUTES) {
   });
 }
 
-test('public: with nothing approved yet, pages show honest empty states', async ({ page }) => {
+test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ page }) => {
   await page.goto('projects/');
-  await expect(page.getByText('Case studies are being prepared')).toBeVisible();
-  await expect(page.locator('.obj.sleeve')).toHaveCount(0);   // no albums on the wall either
+  await expect(page.locator('.album-tile .t')).toHaveText(['StudyRoom', 'Avion', 'CareerOS']);
+  await expect(page.locator('.obj.sleeve')).toHaveCount(3);
+  for (const draft of ['esg-research', 'municipal-data', 'beyond-the-track']) {
+    expect((await page.request.get(`projects/${draft}/`)).status(), draft).toBe(404);
+  }
   await page.goto('experience/');
-  await expect(page.getByText('Experience entries are being confirmed')).toBeVisible();
-  const res = await page.goto('projects/avion/');
-  expect(res?.status()).toBe(404);                              // draft case studies are not built at all
+  await expect(page.locator('.record-list li')).toHaveCount(6);
+  await expect(page.getByText('Division I Track & Field')).toHaveCount(0);
+  await page.goto('about/');
+  await expect(page.getByText('More of the story is coming soon.')).toBeVisible();
+  await page.goto('contact/');
+  await expect(page.getByRole('link', { name: 'github.com/Fynn231' })).toHaveAttribute('href', 'https://github.com/Fynn231');
 });
 
 test('public: radio still works', async ({ page }) => {

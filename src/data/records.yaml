@@ -9,6 +9,9 @@
   org: University of Maryland
   summary: Information Science degree with an Astronomy minor.
   channels: [ba, data]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
   evidence: [P1, P4]
   caveat: Degree wording is user-reported; confirm institution name and dates before publishing.
 - id: aws
@@ -19,6 +22,9 @@
   title: AWS Certified Developer – Associate
   summary: Earned AWS Certified Developer – Associate.
   channels: [cloud, swe]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
   evidence: [P1, P4]
   caveat: User-reported; not issuer-verified. No badge link or date until Fynn supplies one.
 - id: secplus
@@ -29,6 +35,9 @@
   title: CompTIA Security+
   summary: Earned CompTIA Security+ (SY0-701).
   channels: [cloud]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
   evidence: [P1, P4]
   caveat: User-reported; not issuer-verified.
 - id: d1
@@ -49,6 +58,9 @@
   period: Sep 2025 – May 2026
   summary: Supported students in networking and cloud-related courses.
   channels: [cloud, ba]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
   evidence: [P1]
   caveat: Resume-reported. Student and assignment counts omitted until confirmed.
 - id: secu-case
@@ -59,6 +71,9 @@
   period: Apr 2024
   summary: Five-person team. Market and competitor analysis and an advertising-budget recommendation.
   channels: [ba, data]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
   evidence: [P1]
   caveat: Projections in the original deck were models, not achieved client results; they are omitted.
 - id: vestas-case
@@ -69,5 +84,8 @@
   period: Mar 2024
   summary: Six-person team. Modeled wind-energy economics and hydrogen/ammonia transport trade-offs.
   channels: [ba, data]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
   evidence: [P1]
   caveat: Revenue and cost figures were projections and are omitted.

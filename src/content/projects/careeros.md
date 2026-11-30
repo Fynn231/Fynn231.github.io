@@ -12,6 +12,9 @@ stack: [Next.js, TypeScript, Supabase]
 channels: [swe, product, auto]
 attribution: Product direction by Fynn; engineering and review were AI-assisted.
 cover: { alt: "A winding stone staircase climbing through emerald haze toward a gold-lit tower.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
+visibility: public
+approvedBy: fynn
+approvedOn: 2026-11-30
 evidence: [S09, S10, S11, S12]
 openGates:
   - Approve feature copy
