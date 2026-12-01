@@ -3,11 +3,11 @@
 - id: music
   order: 1
   title: What's on the monitors
-  body: My taste runs wide, from Korean EDM to R&B, and music is part of my everyday life. I gravitate to intricate, melodic instrumentals and piano-driven production. "Skittles" by JK Beats is a long-time favorite. That's why this portfolio is a studio.
+  body: My taste runs wide, from Korean EDM to R&B, and music is part of my everyday life. I gravitate to intricate, melodic instrumentals and piano-driven production. That's why this portfolio is a studio.
   visibility: public
   approvedBy: fynn
   approvedOn: 2026-11-30
-  evidence: [chat-2026-11-30, brief-2026-11-30]
+  evidence: [chat-2026-11-30]
 - id: next
   order: 2
   title: Next session
