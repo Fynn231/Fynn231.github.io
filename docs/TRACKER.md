@@ -20,7 +20,24 @@
 | Branch | Owner | Scope |
 |---|---|---|
 | `main` | Claude Code | Live site; work on short-lived branches |
-| `content/personal-notes` | Claude Code | Personal notes (monitors, synth), public bio, record corrections. **Not merged = not live.** |
+| `feat/personal-world` | Claude Code | Entrance, Studio FM six stations, listening screen. **Not merged = not live.** |
+
+## Phase 6 — personal world (branch `feat/personal-world`, 2026-12-01)
+- [x] Hotfix on `main` (2b132a0): removed the incorrect "long-time favorite" line (Fynn: Skittles is not a favourite).
+- [x] Entrance (home, first visit only): hallway, ON AIR sign, door opens, camera pushes through, studio powers on
+      (~2.6 s). Skip intro, Esc, "Explore professional portfolio" → résumé, sound opt-in checkbox (off by default).
+      Hidden for returning visitors, deep links, classic view, no-JS; near-instant with reduced motion. `?intro=1` replays.
+- [x] Studio FM: six stations from Fynn's music brief (After Hours 88.1, Pocket Theory 90.7, Tokyo Signal 93.4,
+      Overclock 96.8, Below the Surface 101.3, The Archives 104.6 coming soon). New synth programs per style; dial with
+      keyboard tuning; station grid; taste references labelled as references only; LED strip and pool follow the station.
+- [x] About → "What's on the monitors" is now a screen hosted by an original illustrated character (SVG), with five
+      music families from `src/data/music.ts`. No playlist links published.
+- [x] Avion handoff: `handoffs/outbox/2026-12-01-studio-fm-stations.md`.
+- Verified: astro check 0 errors; check:public OK (JS 15.9 KB, CSS 12.5 KB gz); Playwright 89/89, 4 clean desktop re-runs after fixing an intermittent 320 px overflow (3D scene escaping its container; `contain: paint` on the stage)
+  (new: entrance ×6, Studio FM dial/lighting, dock below the top bar at 3 laptop sizes); screenshots at 1440×900 and
+  375×812 inspected (entrance, entrance sequence frames, radio on Overclock, About music screen).
+- Deferred (needs Fynn): DAW career timeline (needs approved dates), astronomy window, playable keyboard, idea board,
+  Avion terminal, listening shelf with approved Spotify links.
 
 ## Personal notes + inventory pass (branch `content/personal-notes`, 2026-11-30)
 - [x] Studio monitors → About `#music` "What's on the monitors" (Korean EDM to R&B, from Fynn's chat request).

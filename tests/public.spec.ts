@@ -27,7 +27,9 @@ test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ p
   await expect(page.getByText('Division I Track & Field')).toHaveCount(0);
   await page.goto('about/');
   await expect(page.locator('.notebook h2')).toHaveText(["What's on the monitors", 'Next session']);
-  await expect(page.getByText(/Korean EDM to R&B/)).toBeVisible();
+  await expect(page.getByRole('img', { name: /Illustrated studio host/ })).toBeVisible();
+  await expect(page.getByText('Japanese & Korean electronic')).toBeVisible();
+  await expect(page.getByText(/Skittles/)).toHaveCount(0);
   await expect(page.getByText('To be written with Fynn')).toHaveCount(0);
   await page.goto('contact/');
   await expect(page.getByRole('link', { name: 'github.com/Fynn231' })).toHaveAttribute('href', 'https://github.com/Fynn231');

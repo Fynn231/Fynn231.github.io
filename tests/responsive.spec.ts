@@ -10,7 +10,13 @@ for (const [name, width, height] of SIZES) {
     const page = await ctx.newPage();
     for (const r of ROUTES) {
       await page.goto(r);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const over = await page.evaluate(() => {
+        const o = document.documentElement.scrollWidth - window.innerWidth;
+        if (o <= 0) return o;
+        const wide = [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4)
+          .map((e) => `${e.tagName}.${String((e as HTMLElement).className).slice(0, 40)}→${Math.round(e.getBoundingClientRect().right)}`);
+        return `${o}px: ${wide.join(' | ')}`;
+      });
       expect(over, `/${r}`).toBeLessThanOrEqual(0);
       const box = await page.getByRole('navigation', { name: 'Professional' }).getByRole('link', { name: 'Résumé' }).boundingBox();
       expect(box && box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height, `Résumé visible on /${r}`).toBeTruthy();

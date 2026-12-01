@@ -34,7 +34,7 @@ test('file station loads only after Play, then plays the decoded track', async (
   expect(hits).toHaveLength(0);                                   // lazy: nothing fetched before Play
   await page.locator('.dock-full .dock-play').click();
   await expect(state(page)).toHaveText('On air');
-  await expect(page.locator('.dock-title.big')).toHaveText('Fixture Tone');
+  await expect(page.locator('.fm-now .dock-title')).toHaveText('Fixture Tone');
   await expect(page.locator('.dock-fine')).toHaveText('Original music, cleared for this site.');
   expect(hits.filter((h) => h.endsWith('tone.wav'))).toHaveLength(1);
   await expect.poll(() => page.locator('.dock-prog').getAttribute('aria-valuenow')).not.toBe('0');
@@ -48,7 +48,7 @@ test('a track that fails to load is skipped with a visible message', async ({ pa
   await expect(state(page)).toHaveText('On air');
   await page.getByRole('button', { name: 'Next sketch' }).click();        // → Fixture Missing (404)
   await expect(page.locator('.dock-msg')).toContainText('Couldn\'t load "Fixture Missing"');
-  await expect(page.locator('.dock-title.big')).toHaveText('Fixture Tone'); // skipped back to a playable track
+  await expect(page.locator('.fm-now .dock-title')).toHaveText('Fixture Tone'); // skipped back to a playable track
   await expect(state(page)).toHaveText('On air');
 });
 
