@@ -1,0 +1,92 @@
+---
+/* Replica Avion terminal. Static, read-only; see src/data/avionTerminal.ts for the honesty rules. */
+import { topics, routeDemo, TERMINAL_NOTICE } from '../data/avionTerminal';
+import { url } from '../lib/content';
+const data = { topics, routeDemo, notice: TERMINAL_NOTICE, links: { studio: url(''), projects: url('projects/'), resume: url('resume/'), contact: url('contact/') } };
+---
+<section class="term" id="terminal" data-studio-obj="terminal" aria-labelledby="term-h">
+  <h2 id="term-h">Studio computer</h2>
+  <p>A replica terminal for exploring how Avion is put together. Type <code>help</code>, or use the buttons.</p>
+  <div class="term-window" hidden>
+    <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>avion-replica — read-only</span></div>
+    <div class="term-out" role="log" aria-live="polite" aria-label="Terminal output" tabindex="0"></div>
+    <form class="term-form" autocomplete="off">
+      <label for="term-in">visitor@studio:~$</label>
+      <input id="term-in" name="cmd" spellcheck="false" autocapitalize="off" aria-describedby="term-note" />
+    </form>
+  </div>
+  <div class="term-chips" hidden>
+    {['help', 'about', 'architecture', 'route', 'failover', 'verify', 'privacy'].map((c) => <button type="button" data-cmd={c}>{c}</button>)}
+  </div>
+  <p class="term-disclaimer" id="term-note">{TERMINAL_NOTICE}</p>
+  <details class="term-static">
+    <summary>Read everything the terminal can say</summary>
+    {topics.map((t) => <><h3>{t.title}</h3><ul>{t.lines.map((l) => <li>{l}</li>)}</ul></>)}
+    <h3>How a task moves (illustration)</h3>
+    <ul>{routeDemo.map((l) => <li>{l}</li>)}</ul>
+  </details>
+  <script type="application/json" class="term-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
+</section>
+<script>
+  type Data = { topics: { cmd: string; title: string; lines: string[] }[]; routeDemo: string[]; notice: string; links: Record<string, string> };
+  function initTerm() {
+    const root = document.getElementById('terminal');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const D: Data = JSON.parse(root.querySelector('.term-data')!.textContent!);
+    const win = root.querySelector<HTMLElement>('.term-window')!, chips = root.querySelector<HTMLElement>('.term-chips')!;
+    win.hidden = false; chips.hidden = false;
+    const out = root.querySelector<HTMLElement>('.term-out')!, input = root.querySelector<HTMLInputElement>('#term-in')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timers: number[] = [];
+    const line = (text: string, cls = '') => { const p = document.createElement('div'); if (cls) p.className = cls; p.textContent = text; out.append(p); out.scrollTop = out.scrollHeight; return p; };
+    const link = (label: string, href: string) => { const p = document.createElement('div'); const a = document.createElement('a'); a.href = href; a.textContent = label; p.append('→ ', a); out.append(p); };
+    const history: string[] = []; let hi = 0;
+    function run(raw: string) {
+      const cmd = raw.trim().toLowerCase();
+      timers.forEach(clearTimeout); timers = [];
+      line(`visitor@studio:~$ ${raw}`, 'cmd');
+      if (!cmd) return;
+      history.push(raw); hi = history.length;
+      const [word, arg] = cmd.split(/\s+/);
+      const t = D.topics.find((x) => x.cmd === word);
+      if (t) { line(`## ${t.title}`, 'dim'); t.lines.forEach((l) => line(l)); return; }
+      switch (word) {
+        case 'help': case 'ls':
+          line('Topics:', 'dim');
+          D.topics.forEach((x) => line(`  ${x.cmd.padEnd(13)}${x.title}`));
+          line(`  ${'route'.padEnd(13)}How a task moves through Avion (scripted illustration)`);
+          line(`  ${'open <page>'.padEnd(13)}studio · projects · resume · contact`);
+          line(`  ${'clear'.padEnd(13)}Clear the screen`);
+          return;
+        case 'route': {
+          const lines = D.routeDemo;
+          if (reduce) { lines.forEach((l, i) => line(l, i ? '' : 'warn')); return; }
+          lines.forEach((l, i) => timers.push(window.setTimeout(() => line(l, i ? '' : 'warn'), i * 420)));
+          return;
+        }
+        case 'clear': out.replaceChildren(); return;
+        case 'whoami': line('visitor (read-only). This replica cannot see you, and it cannot see Avion either.'); return;
+        case 'open': {
+          const href = D.links[arg || ''];
+          if (href) { link(`Open ${arg}`, href); return; }
+          line('Usage: open studio | projects | resume | contact', 'warn'); return;
+        }
+        case 'sudo': case 'rm': case 'ssh': case 'curl': case 'cat': case 'exec':
+          line(`${word}: not available. This terminal has no shell, files, network or permissions. It only prints published text.`, 'warn'); return;
+        default:
+          line(`${word}: command not found. Type "help" for topics.`, 'warn');
+      }
+    }
+    line(D.notice, 'warn');
+    line('Type "help" to see what you can ask about.', 'dim');
+    root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); input.value = ''; });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' && hi > 0) { e.preventDefault(); input.value = history[--hi]; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(history.length, hi + 1); input.value = history[hi] || ''; }
+    });
+    chips.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => run(b.dataset.cmd!)));
+  }
+  initTerm();
+  document.addEventListener('astro:page-load', initTerm);
+</script>

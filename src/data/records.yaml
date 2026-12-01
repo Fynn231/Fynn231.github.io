@@ -8,12 +8,12 @@
   title: Information Science
   org: University of Maryland
   period: Aug 2022 – May 2026
-  summary: Information Science degree with an Astronomy minor.
+  summary: Information Science degree with an Astronomy minor. Dean's List (4 semesters) and College Park Scholars – STS.
   channels: [ba, data]
   visibility: public
   approvedBy: fynn
-  approvedOn: 2026-11-30
-  evidence: [P1, P4]
+  approvedOn: 2026-12-01
+  evidence: [P1, P4, resume-2026-12-01, chat-2026-12-01]
   caveat: Degree wording is user-reported; confirm institution name and dates before publishing.
 - id: aws
   order: 2
@@ -61,13 +61,13 @@
   frame: plaque
   title: Technical Teaching Assistant
   period: Sep 2025 – May 2026
-  summary: Supported 40+ students across two infrastructure and cloud courses, troubleshooting AWS, Docker, Linux and networking issues.
+  summary: Supported 40+ students across two infrastructure and cloud courses, troubleshooting AWS, Docker, Linux, networking, Python and Git issues, and evaluated 80+ technical assignments with individual debugging and configuration feedback.
   channels: [cloud, ba]
   visibility: public
   approvedBy: fynn
-  approvedOn: 2026-11-30
-  evidence: [P1, inventory-2026-11-30]
-  caveat: Wording from Fynn's approved public profile copy (inventory 2026-11-30). Assignment count not used.
+  approvedOn: 2026-12-01
+  evidence: [P1, inventory-2026-11-30, resume-2026-12-01, chat-2026-12-01]
+  caveat: Résumé wording and assignment count approved by Fynn 2026-12-01.
 - id: secu-case
   order: 6
   kind: award
@@ -93,3 +93,32 @@
   approvedOn: 2026-11-30
   evidence: [P1]
   caveat: Revenue and cost figures were projections and are omitted. No date shown — sources conflict (inventory 2026-11-30).
+# Résumé 2026-12-01: approved for publication by Fynn 2026-12-01 (chat).
+- id: syntracts
+  order: 8
+  kind: experience
+  frame: plaque
+  title: Business Analyst Intern
+  org: Syntracts
+  period: May – Aug 2025
+  summary: Documented contract-review workflows and requirements for an enterprise AI platform, evaluated AI contract extraction against business requirements, and tested API integrations, reproducing and documenting defects for engineering.
+  channels: [ba, ai, swe]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [resume-2026-12-01, chat-2026-12-01]
+  caveat: Résumé wording, approved by Fynn 2026-12-01.
+- id: jasmine
+  order: 9
+  kind: experience
+  frame: plaque
+  title: Data Analyst Intern
+  org: Jasmine Energy
+  period: May – Aug 2024
+  summary: Analyzed renewable energy certificate pricing and marketplace activity, produced recurring reports and visualizations, cleaned and validated datasets, and automated repetitive data transformations.
+  channels: [data, auto, ba]
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [resume-2026-12-01, chat-2026-12-01]
+  caveat: Résumé wording, approved by Fynn 2026-12-01.

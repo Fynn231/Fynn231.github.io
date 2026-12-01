@@ -1,0 +1,26 @@
+---
+/* Listening shelf (studio object "shelf", the record crate on the cabinet).
+   Top row: the five families of music Fynn listens to (artwork only, not controls).
+   Bottom row: playlists Fynn approved for public linking (open Spotify in a new tab). No audio is hosted or played here. */
+import { music } from '../data/music';
+---
+<section class="shelf" id="shelf" data-studio-obj="shelf" aria-labelledby="shelf-h">
+  <h2 id="shelf-h">The listening shelf</h2>
+  <p>The crate by the turntable: the five corners of my listening, and the playlists I actually keep.</p>
+  <ul class="shelf-row" aria-label="Music I listen to">
+    {music.families.map((f) => (
+      <li><div class="lp-sleeve" style={`--c:${f.color}`}><b>{f.name}</b><small class="tags">{f.tags}</small><small>{f.refs.join(', ')}</small></div></li>
+    ))}
+  </ul>
+  {music.playlists.length > 0 && <>
+    <h3 class="shelf-sub">My playlists</h3>
+    <ul class="shelf-row playlists" aria-label="My playlists on Spotify">
+      {music.playlists.map((p) => (
+        <li><a class="lp-sleeve pl" href={p.url} rel="noopener" target="_blank" style={`--c:${p.color}`} aria-label={`${p.title}, playlist on Spotify (opens in a new tab)`}>
+          <b>{p.title}</b><span class="listen-on">Open in Spotify ↗</span>
+        </a></li>
+      ))}
+    </ul>
+  </>}
+  <p class="shelf-note">Playlists open on Spotify. Studio FM never plays these artists' recordings.</p>
+</section>

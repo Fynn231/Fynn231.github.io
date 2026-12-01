@@ -66,7 +66,7 @@ export function studioHTML(d: SceneData): string {
   s += box({ x: -T, y: -T, w: W + T, d: T, h: H }, { top: 'cap', fy: 'wall wall-right', fx: 'cut' });
   s += face([1, D, H - 10], ...FX, D, 5, 'led-strip');
   s += face([0, 1, H - 10], ...FY, W, 5, 'led-strip');
-  s += rightWall(300, 182, 400, 190, 'foam');
+  s += rightWall(470, 182, 240, 176, 'foam');
   s += rightWall(0, 0, W, 26, 'baseboard');
   s += leftWall(0, 0, D, 26, 'baseboard');
   [170, 560].forEach((y) => (s += leftWall(y - 150, H - 420, 300, 380, 'wash')));
@@ -110,9 +110,34 @@ export function studioHTML(d: SceneData): string {
   parts.push(obj('cabinet',
     box({ x: 0, y: 60, w: 150, d: 580, h: 150 }, { all: 'walnut', html: { fx: '<div class="cab-front">' + rep(4, () => '<i><b></b></i>') + '</div>' } }) +
     box({ x: 22, y: 90, z: 150, w: 110, d: 130, h: 22 }, { all: 'walnut-dark', html: { top: '<div class="turntable"><div class="platter"><div class="tt-vinyl"></div></div><i class="arm"></i></div>' } }) +
-    box({ x: 24, y: 540, z: 150, w: 70, d: 70, h: 8 }, 'black') + box({ x: 30, y: 546, z: 158, w: 58, d: 58, h: 30 }, { all: 'vinyl-stack' })));
+    ''));
+  // ---------- Listening shelf: the crate of records on the cabinet (About → listening shelf) ----------
+  parts.push(obj('shelf',
+    box({ x: 24, y: 540, z: 150, w: 70, d: 70, h: 8 }, 'black') + box({ x: 30, y: 546, z: 158, w: 58, d: 58, h: 30 }, { all: 'vinyl-stack' }) +
+    box({ x: 34, y: 520, z: 158, w: 52, d: 6, h: 56 }, { all: 'sleeve-edge', html: { fy: '<div class="crate-sleeve"></div>' } }),
+    { href: d.href('about/#shelf'), label: 'Listening shelf — Records I return to' }));
+
+  // ---------- Studio computer: replica Avion terminal (static, read-only) ----------
+  parts.push(obj('terminal',
+    box({ x: 88, y: 226, z: 150, w: 58, d: 68, h: 4 }, 'metal') +
+    box({ x: 92, y: 230, z: 154, w: 5, d: 60, h: 52 }, { all: 'black', html: { fx: '<div class="term-face"><i></i><i></i><i></i><i></i><b>_</b></div>' } }),
+    { href: d.href('projects/avion/#terminal'), label: 'Studio computer — Avion terminal' }));
   const radioFace = '<div class="radio-face"><div class="dial"><span class="dial-scale">88 92 96 100 104 108</span><b class="dial-needle"></b></div><div class="rk"><i></i><i></i></div><div class="vu-mini"><b></b></div></div>';
   parts.push(obj('radio', box({ x: 24, y: 300, z: 150, w: 104, d: 200, h: 86 }, { all: 'walnut-lit', html: { fx: radioFace } }), { href: '#studio-radio', label: 'Studio radio', cls: 'radio-link' }));
+
+  // ---------- Night window (Skills → what I've learned, as constellations) ----------
+  const sky = `<div class="night"><svg viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[[20,30],[52,18],[80,40],[118,26],[134,62],[96,78],[60,70],[30,96],[70,112],[112,120],[40,150],[90,160],[126,150]].map(([x, y], i) => `<circle class="tw" style="animation-delay:${(i * .41) % 3}s" cx="${x}" cy="${y}" r="${i % 3 ? 1.2 : 1.9}"/>`).join('')}<path d="M20 30 L52 18 L80 40 L118 26 M80 40 L96 78 L134 62 M30 96 L70 112 L112 120" /></svg><b class="moon"></b><i class="mullion-v"></i><i class="mullion-h"></i></div>`;
+  parts.push(obj('window',
+    rightWall(290, 192, 164, 164, 'window-frame', sky) + box({ x: 284, y: 0, z: 184, w: 176, d: 14, h: 8 }, 'walnut-lit') +
+    rightWall(250, 150, 244, 230, 'wash moonwash'),
+    { href: d.href('skills/#sky'), label: 'Night window — What I have learned' }));
+
+  // ---------- Idea board: a corkboard on an easel by the booth (About → idea board) ----------
+  const pins = '<div class="cork"><i class="card c1"></i><i class="card c2"></i><i class="card c3"></i><i class="card c4"></i><i class="string"></i></div>';
+  parts.push(obj('board',
+    box({ x: 286, y: 884, w: 6, d: 6, h: 190 }, 'walnut-dark') + box({ x: 434, y: 884, w: 6, d: 6, h: 190 }, 'walnut-dark') +
+    box({ x: 270, y: 876, z: 60, w: 186, d: 8, h: 136 }, { all: 'walnut', html: { fy: pins } }),
+    { href: d.href('about/#ideas'), label: 'Idea board — Concepts and next builds' }));
 
   // ---------- Wall of Records (Experience) ----------
   let recWall = leftWall(40, 186, 610, 300, 'records-panel');
@@ -122,8 +147,9 @@ export function studioHTML(d: SceneData): string {
   vinyls.forEach((r, k) => parts.push(obj('record:' + r.id,
     box({ x: 0, y: 70 + k * 140, z: 330, w: 8, d: 118, h: 118 }, { all: 'frame-edge', html: { fx: `<div class="frame"><div class="mat"><div class="disc" style="--label:${r.label}"></div></div><div class="plate"></div></div>` } }),
     { href: d.href(`experience/#rec-${r.id}`), label: `${r.title} — record`, channels: r.channels, cls: 'record' })));
+  const pStep = Math.min(160, 464 / Math.max(1, plaques.length - 1));
   plaques.forEach((r, k) => parts.push(obj('record:' + r.id,
-    box({ x: 0, y: 110 + k * 160, z: 205, w: 6, d: 96, h: 92 }, { all: 'frame-edge', html: { fx: '<div class="frame plaque"><div class="plaque-inner"><div class="mini-disc"></div><i></i><i></i><i></i></div></div>' } }),
+    box({ x: 0, y: 80 + k * pStep, z: 205, w: 6, d: 96, h: 92 }, { all: 'frame-edge', html: { fx: '<div class="frame plaque"><div class="plaque-inner"><div class="mini-disc"></div><i></i><i></i><i></i></div></div>' } }),
     { href: d.href(`experience/#rec-${r.id}`), label: `${r.title} — plaque`, channels: r.channels, cls: 'record' })));
 
   // ---------- Vocal booth (About) ----------

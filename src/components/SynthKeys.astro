@@ -1,0 +1,153 @@
+---
+/* Playable synth (studio object "synth"). Original in-browser sounds (Web Audio oscillators, no samples).
+   Silent until the visitor presses a key: the audio context is created inside that gesture. Nothing is recorded. */
+const WHITE = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const BLACK_AFTER: Record<string, string> = { C: 'C♯', D: 'D♯', F: 'F♯', G: 'G♯', A: 'A♯' };
+const KEYMAP = 'a w s e d f t g y h u j k o l p ;'.split(' '); // computer keys for 17 semitones from C
+const OCTAVES = 2;
+const keys: { kind: 'w' | 'b'; name: string; semi: number; wi: number; hint?: string }[] = [];
+let semi = 0, wi = 0;
+for (let o = 0; o < OCTAVES; o++) for (const n of WHITE) {
+  keys.push({ kind: 'w', name: n, semi, wi, hint: KEYMAP[semi] }); semi++;
+  if (BLACK_AFTER[n]) { keys.push({ kind: 'b', name: BLACK_AFTER[n], semi, wi: wi + 1, hint: KEYMAP[semi] }); semi++; }
+  wi++;
+}
+keys.push({ kind: 'w', name: 'C', semi, wi, hint: KEYMAP[semi] }); wi++;
+const WN = wi;
+---
+<div class="synth-panel" id="synth-keys" role="group" aria-label="Playable synth keyboard">
+  <div class="synth-top">
+    <span class="brand">FA-01 sketch synth</span>
+    <label>Sound
+      <select class="syn-preset">
+        <option value="keys">Soft keys</option>
+        <option value="pad">Night pad</option>
+        <option value="bell">Glass bell</option>
+        <option value="pluck">Artcore pluck</option>
+      </select>
+    </label>
+    <label>Octave
+      <button type="button" class="syn-down" aria-label="Octave down">−</button>
+      <output class="syn-oct">C4</output>
+      <button type="button" class="syn-up" aria-label="Octave up">+</button>
+    </label>
+    <output class="synth-lcd" aria-live="polite">Ready</output>
+  </div>
+  <div class="kb" style={`--wn:${WN}`}>
+    {keys.map((k) => (
+      <button type="button" class={k.kind} data-semi={k.semi} aria-label={`${k.name}`}
+        style={k.kind === 'b' ? `left:calc(100% / ${WN} * ${k.wi})` : undefined}>{k.hint?.toUpperCase()}</button>
+    ))}
+  </div>
+  <p class="synth-note">Click or tap the keys. With the keyboard focused you can also play from your computer keys (A to ;). The sounds are made live in your browser, nothing is recorded, and it stays silent until you press a key.</p>
+</div>
+<script>
+  type Voice = { stop: (t: number) => void };
+  const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  const MAP = 'a w s e d f t g y h u j k o l p ;'.split(' ');
+  function chordName(midis: number[]): string {
+    if (!midis.length) return '';
+    const notes = [...new Set(midis.map((m) => m % 12))];
+    const names = [...midis].sort((a, b) => a - b).map((m) => NAMES[m % 12] + (Math.floor(m / 12) - 1));
+    if (notes.length >= 3) {
+      const shapes: [number[], string][] = [[[0, 4, 7, 11], 'maj7'], [[0, 3, 7, 10], 'm7'], [[0, 4, 7, 10], '7'], [[0, 4, 7], ''], [[0, 3, 7], 'm'], [[0, 3, 6], 'dim'], [[0, 5, 7], 'sus4'], [[0, 2, 7], 'sus2']];
+      for (const root of notes) for (const [shape, q] of shapes) {
+        if (shape.length === notes.length && shape.every((i) => notes.includes((root + i) % 12))) return `${NAMES[root]}${q} chord`;
+      }
+    }
+    return names.join(' · ');
+  }
+  function initSynth() {
+    const el = document.getElementById('synth-keys');
+    if (!el || el.dataset.ready) return;
+    el.dataset.ready = '1';
+    let ctx: AudioContext | null = null, out: GainNode | null = null;
+    let base = 60; // C4
+    const held = new Map<number, Voice>();
+    const lcd = el.querySelector<HTMLOutputElement>('.synth-lcd')!;
+    const preset = el.querySelector<HTMLSelectElement>('.syn-preset')!;
+    const audio = () => {
+      if (!ctx) {
+        ctx = new AudioContext();
+        out = ctx.createGain(); out.gain.value = 0.5;
+        const comp = ctx.createDynamicsCompressor(); out.connect(comp).connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    };
+    function voice(midi: number): Voice {
+      const c = audio(), t = c.currentTime, f = 440 * 2 ** ((midi - 69) / 12);
+      const g = c.createGain(); g.gain.value = 0; g.connect(out!);
+      const oscs: OscillatorNode[] = [];
+      const osc = (type: OscillatorType, freq: number, detune = 0, dest: AudioNode = g) => { const o = c.createOscillator(); o.type = type; o.frequency.value = freq; o.detune.value = detune; o.connect(dest); o.start(t); oscs.push(o); return o; };
+      let release = 0.25;
+      switch (preset.value) {
+        case 'pad': {
+          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.7; lp.connect(g);
+          osc('sawtooth', f, -9, lp); osc('sawtooth', f, 9, lp); osc('sine', f / 2, 0, lp);
+          g.gain.linearRampToValueAtTime(0.13, t + 0.35); release = 1.1; break;
+        }
+        case 'bell': {
+          const mod = c.createGain(); mod.gain.setValueAtTime(f * 2.2, t); mod.gain.exponentialRampToValueAtTime(f * 0.05, t + 1.4);
+          const m = c.createOscillator(); m.frequency.value = f * 3.5; m.connect(mod); m.start(t); oscs.push(m);
+          const car = osc('sine', f); mod.connect(car.frequency);
+          g.gain.linearRampToValueAtTime(0.22, t + 0.005); g.gain.exponentialRampToValueAtTime(0.03, t + 2.2); release = 0.9; break;
+        }
+        case 'pluck': {
+          const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(5200, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.25); lp.connect(g);
+          osc('square', f, -6, lp); osc('sawtooth', f * 2, 5, lp);
+          g.gain.linearRampToValueAtTime(0.16, t + 0.004); g.gain.exponentialRampToValueAtTime(0.02, t + 0.6); release = 0.2; break;
+        }
+        default: {
+          osc('triangle', f); osc('sine', f * 2, 3);
+          g.gain.linearRampToValueAtTime(0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.07, t + 0.9); release = 0.45;
+        }
+      }
+      return {
+        stop(now) {
+          g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + release);
+          oscs.forEach((o) => o.stop(now + release + 0.05));
+        },
+      };
+    }
+    const btn = (semi: number) => el.querySelector<HTMLElement>(`.kb [data-semi="${semi}"]`);
+    const show = () => { lcd.textContent = chordName([...held.keys()]) || 'Ready'; };
+    function down(semi: number) {
+      const midi = base + semi;
+      if (held.has(midi)) return;
+      held.set(midi, voice(midi)); btn(semi)?.classList.add('on'); show();
+    }
+    function up(semi: number) {
+      const midi = base + semi, v = held.get(midi);
+      if (v && ctx) v.stop(ctx.currentTime);
+      held.delete(midi); btn(semi)?.classList.remove('on'); show();
+    }
+    const allUp = () => { [...held.keys()].forEach((m) => up(m - base)); };
+    const pointers = new Map<number, number>();
+    el.querySelectorAll<HTMLElement>('.kb button').forEach((b) => {
+      const s = Number(b.dataset.semi);
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.focus({ preventScroll: true }); pointers.set(e.pointerId, s); down(s); });
+      b.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); down(s); } });
+      b.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') up(s); });
+    });
+    const release = (e: PointerEvent) => { const s = pointers.get(e.pointerId); if (s !== undefined) { pointers.delete(e.pointerId); up(s); } };
+    addEventListener('pointerup', release); addEventListener('pointercancel', release);
+    el.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).tagName === 'SELECT') return;
+      const i = MAP.indexOf(e.key.toLowerCase());
+      if (i >= 0) { e.preventDefault(); if (!e.repeat) down(i); }
+    });
+    el.addEventListener('keyup', (e) => { const i = MAP.indexOf(e.key.toLowerCase()); if (i >= 0) up(i); });
+    el.addEventListener('focusout', (e) => { if (!el.contains(e.relatedTarget as Node)) allUp(); });
+    addEventListener('blur', allUp);
+    document.addEventListener('astro:before-swap', allUp, { once: true });
+    const oct = el.querySelector<HTMLOutputElement>('.syn-oct')!;
+    const setOct = (d: number) => { allUp(); base = Math.max(36, Math.min(84, base + d * 12)); oct.textContent = 'C' + (base / 12 - 1); };
+    el.querySelector('.syn-down')!.addEventListener('click', () => setOct(-1));
+    el.querySelector('.syn-up')!.addEventListener('click', () => setOct(1));
+    preset.addEventListener('change', allUp);
+  }
+  initSynth();
+  document.addEventListener('astro:page-load', initSynth);
+</script>

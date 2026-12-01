@@ -50,12 +50,8 @@ const stars = [[18, 22, 1.2], [44, 14, .8], [70, 30, 1], [196, 18, 1.3], [222, 4
     <div class="listen-body">
       <h2 id={`${id}-h`}>{title}</h2>
       <p>{music.intro}</p>
-      <ul class="families">
-        {music.families.map((f) => (
-          <li style={`--c:${f.color}`}><b>{f.name}</b><span class="tags">{f.tags}</span><span class="refs">{f.refs.join(' · ')}</span></li>
-        ))}
-      </ul>
       <p class="thread">{music.thread}</p>
+      <p><a href="#shelf">Browse the listening shelf ↓</a></p>
       <p class="fine">{music.note} Studio FM plays original sketches in these moods, never these artists' recordings.</p>
       {draft && <span class="caveat">{draft}</span>}
     </div>

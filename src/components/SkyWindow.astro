@@ -1,0 +1,92 @@
+---
+/* The night window (studio object "window"): skills Fynn picked up, drawn as constellations.
+   Each star links to its entry in the list below (works without JS); JS adds an inspector. Sources come from the
+   timeline collection, so a source shows only when its entry is public in this edition. */
+import { sky, SKY_EVIDENCE } from '../data/sky';
+import { getTimeline, url } from '../lib/content';
+const tl = new Map((await getTimeline()).map((t) => [t.id, t.data]));
+const src = (id: string) => { const t = tl.get(id); return t ? { id, title: t.lane === 'work' && t.org ? `${t.title} at ${t.org}` : t.title, href: url(t.link || `experience/#tl-${id}`) } : null; };
+// Deterministic layout: constellations sit in a 2-2-1 arrangement; stars zig-zag down each region with labels
+// pointing inward, so names never collide.
+const R = [[4, 3, 47, 31], [53, 3, 96, 31], [4, 37, 47, 65], [53, 37, 96, 65], [28, 71, 72, 97]];
+// A star needs a public source (or its own note); otherwise it stays out of this edition.
+const visibleSky = sky.map((c) => ({ ...c, stars: c.stars.filter((s) => s.note || s.from.some((f) => tl.has(f))) })).filter((c) => c.stars.length);
+const placed = visibleSky.map((c, ci) => {
+  const [x0, y0, x1, y1] = R[ci % R.length];
+  return {
+    ...c, region: R[ci % R.length],
+    stars: c.stars.map((s, si) => {
+      const n = c.stars.length, t = n > 1 ? si / (n - 1) : 0.5, right = si % 2 === 1;
+      const x = x0 + (right ? 0.82 : 0.12) * (x1 - x0) + Math.sin(si * 2.1 + ci) * 2;
+      const y = y0 + 6 + t * (y1 - y0 - 8);
+      return { ...s, x: +x.toFixed(2), y: +y.toFixed(2), side: right ? 'l' : 'r', sources: s.from.map(src).filter((v): v is NonNullable<typeof v> => !!v) };
+    }),
+  };
+});
+const dust = Array.from({ length: 70 }, (_, i) => [((i * 47.3) % 100).toFixed(1), ((i * 29.7 + (i % 7) * 11) % 100).toFixed(1), i % 5 === 0 ? 1.6 : 1]);
+---
+<section class="sky" id="sky" data-studio-obj="window" aria-labelledby="sky-h" data-evidence={SKY_EVIDENCE.join(' ')}>
+  <p class="kicker">Night window</p>
+  <h2 id="sky-h">What I've picked up</h2>
+  <p class="sky-lede">I minored in astronomy, so the studio got a window. The constellations are the things I've learned, each star pointing to where I picked it up. Select one.</p>
+  <div class="sky-view">
+    <svg class="sky-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {placed.map((c) => <polyline points={c.stars.map((s) => `${s.x},${s.y}`).join(' ')} style={`--c:${c.color}`} />)}
+    </svg>
+    <div class="sky-dust" aria-hidden="true">{dust.map(([x, y, r], i) => <i style={`left:${x}%;top:${y}%;--r:${r}px;animation-delay:${(i * 0.37) % 4}s`}></i>)}</div>
+    <div class="sky-stars">
+    {placed.map((c) => (
+      <>
+        <span class="const-name" style={`left:${(c.region[0] + c.region[2]) / 2}%;top:${c.region[1]}%;--c:${c.color}`} aria-hidden="true">{c.name}</span>
+        {c.stars.map((s) => (
+          <a class:list={['star', s.side, { bright: s.bright }]} href={`#sky-${s.id}`} data-id={s.id} style={`left:${s.x}%;top:${s.y}%;--c:${c.color}`} aria-label={`${s.name} (${c.theme})`}>
+            <i></i><span>{s.name}</span>
+          </a>
+        ))}
+      </>
+    ))}
+    </div>
+  </div>
+  <div class="sky-inspector" aria-live="polite" tabindex="-1"><p class="insp-empty">No star selected.</p></div>
+  <div class="sky-list">
+    {placed.map((c) => (
+      <section style={`--c:${c.color}`} aria-label={`${c.name}: ${c.theme}`}>
+        <h3>{c.theme} <small>{c.name}</small></h3>
+        <ul>
+          {c.stars.map((s) => (
+            <li id={`sky-${s.id}`} data-const={c.name} data-theme={c.theme}>
+              <b>{s.name}</b>
+              {s.sources.length > 0
+                ? <span class="from">Picked up at {s.sources.map((x, i) => <>{i > 0 && (i === s.sources.length - 1 ? ' and ' : ', ')}<a href={x.href}>{x.title}</a></>)}</span>
+                : <span class="from">{s.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</section>
+<script>
+  function initSky() {
+    const sky = document.getElementById('sky');
+    if (!sky || sky.dataset.ready) return;
+    sky.dataset.ready = '1';
+    const insp = sky.querySelector<HTMLElement>('.sky-inspector')!;
+    function select(id: string) {
+      const li = sky!.querySelector<HTMLElement>(`#sky-${CSS.escape(id)}`);
+      const star = sky!.querySelector<HTMLElement>(`.star[data-id="${CSS.escape(id)}"]`);
+      if (!li || !star) return;
+      sky!.querySelectorAll('.star[aria-current]').forEach((s) => s.removeAttribute('aria-current'));
+      star.setAttribute('aria-current', 'true');
+      insp.style.setProperty('--c', star.style.getPropertyValue('--c'));
+      insp.replaceChildren();
+      const tag = document.createElement('p'); tag.className = 'insp-lane'; tag.textContent = `${li.dataset.const} · ${li.dataset.theme}`;
+      const body = li.cloneNode(true) as HTMLElement; body.removeAttribute('id'); body.className = 'insp-body';
+      insp.append(tag, body);
+    }
+    sky.querySelectorAll<HTMLAnchorElement>('.star').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); select(a.dataset.id!); }));
+    if (location.hash.startsWith('#sky-')) select(location.hash.slice(5));
+  }
+  initSky();
+  document.addEventListener('astro:page-load', initSky);
+</script>

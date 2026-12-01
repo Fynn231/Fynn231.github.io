@@ -31,6 +31,7 @@ General-purpose assistants forget context between sessions, and they can't tell 
 ## The architecture
 - **Implemented:** a portable control-plane repository with skills, authority, source-preservation and recovery procedures, a deterministic task-complexity upgrade and bounded notification retries.
 - **Configuration verified (30 Nov 2026):** an ordered fallback chain for the main agent and an identical chain for delegated workers. This is configuration, not proof that a provider is available or that money is saved.
+- **Résumé-reported:** knowledge retrieval over 3,058 message chunks indexed in SQLite.
 - **Verified historically:** a local verification runner records pinned sources and policies, real exits and output, rejects stale inputs and handles timeouts and cleanup, all in an isolated worktree.
 
 ## The challenges
@@ -38,7 +39,7 @@ Making verification honest: separating "configured" from "working", and historic
 
 ## The results
 - **Observed (16 Nov 2026):** local speech-to-text and text-to-speech worked end-to-end: dictation in, spoken reply out, music paused automatically.
-- **Experimental:** a least-privilege note reader and scoped tool-access components passed synthetic checks and two independent reviews. They are not activated yet.
+- **Experimental:** a least-privilege note reader and session-scoped tool-access components passed 12 bounded checks and two independent reviews. They are not activated yet.
 
 ## What's next
 Reliable restricted voice turns, task cancellation, a mobile experience, storage reliability and broader verified routing.

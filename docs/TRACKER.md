@@ -20,7 +20,33 @@
 | Branch | Owner | Scope |
 |---|---|---|
 | `main` | Claude Code | Live site; work on short-lived branches |
-| `feat/daw-timeline` | Claude Code | DAW session timeline on Experience. **Not merged = not live.** |
+| `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
+
+## Phase 7 — studio world (branch `feat/studio-world`, 2026-12-01)
+Fynn: "build all the other stuff now … for the astronomy window … the skills picked up". Source: résumé PDF
+(2026-12-01, read locally; the PDF and phone number are NOT in the repo).
+- **Night window** (scene object `window` on the right wall → `skills/#sky`, `src/components/SkyWindow.astro`,
+  `src/data/sky.ts`): five constellations of résumé skills; each star names where it was picked up (timeline ids;
+  a source renders only if that entry is public in the edition, stars without one are dropped). No levels.
+- **Synth keys** (`about/#next`, `SynthKeys.astro`): 2-octave Web Audio keyboard, 4 original presets, chord readout,
+  computer keys, octave shift. AudioContext is created only inside a key press. Nothing recorded.
+- **Idea board** (scene `board` easel by the booth → `about/#ideas`, `src/data/ideas.ts`): stage-tagged cards
+  (Concept / Planned / Building / Curiosity). ESG synthetic-data idea is review-only.
+- **Listening shelf** (scene `shelf` = crate on the cabinet → `about/#shelf`): family sleeves moved off the screen.
+  Sleeves become Spotify links only for URLs Fynn approves (`music.playlists`, empty).
+- **Avion terminal** (scene `terminal` laptop on the cabinet → `projects/avion/#terminal`, `src/data/avionTerminal.ts`):
+  prewritten answers from the approved Avion page only, status-tagged; `route` is a labelled scripted
+  illustration; no network, model or tool access (tested). No-JS `<details>` carries every answer.
+- **Résumé content (approved by Fynn 2026-12-01, all four groups):** Syntracts + Jasmine plaques, Bloomberg ESG and Landover
+  Hills timeline entries and project-page updates (résumé dates differ from earlier sources: ESG Jan 2025 – Jan 2026).
+- Approved 2026-12-01: internships, Bloomberg ESG + Landover capstone (team projects, not employment), Dean's List +
+  College Park Scholars, résumé numbers (ESG 60→<1 min, 80+ assignments, 250+31 tests, 3,058 chunks, 12 checks),
+  email + LinkedIn + résumé PDF as-is (`public/files/fynn-anderson-resume.pdf`, includes phone/town by Fynn's choice),
+  five Spotify playlists (si/pt tokens stripped). Case-competition projections stay omitted (not offered).
+- Fixed: entrance `.shelf` class leaked onto the new shelf section → renamed `.ent-shelf`.
+- Playwright Chromium had been removed from the cache; reinstalled (pinned 1255).
+- Acceptance: `npm run check` 0 errors · `npm run check:public` OK (JS 16.1 KB, CSS 16.4 KB gz) · `npm test` 98/98 after
+  test updates · visual check 1440×900 and 375×812.
 
 ## Phase 6b — DAW session timeline (branch `feat/daw-timeline`, 2026-12-01)
 - [x] Fynn approved for public (2026-12-01, titles/orgs/dates only, no duties): Syntracts BA Intern May–Aug 2025,

@@ -11,6 +11,15 @@ export const music = {
     { name: 'Underground & hip-hop', tags: 'Underground rap · Melodic trap · Lyrical hip-hop', refs: ['Skyte', 'prettifun', 'midwxst', 'Isaiah Rashad'], color: '#b65cf0' },
     { name: 'Wildcards', tags: 'Technical guitar · Game soundtracks · Japanese pop', refs: ['Polyphia', 'Yoko Shimomura', 'Sheena Ringo'], color: '#8fc27a' },
   ],
+  /** Listening shelf: playlists Fynn approved for public linking on 2026-12-01. Tracking (si) and share/invite
+   *  (pt) parameters were stripped. Titles from Spotify's public oEmbed for each URL. */
+  playlists: [
+    { title: 'Favorites of 2026', url: 'https://open.spotify.com/playlist/6wK7QUu7SRD6OC6ZWK75Vo', color: '#c99ac0' },
+    { title: 'Ease Into 2026', url: 'https://open.spotify.com/playlist/0LKPMEHKlpnSqm8Vr4dBJv', color: '#f2a74b' },
+    { title: 'Taste of 2026', url: 'https://open.spotify.com/playlist/6CRnpwldVgIilPEOoewqn8', color: '#7fd3ff' },
+    { title: 'Underground of 2026', url: 'https://open.spotify.com/playlist/6vBfYHZESmRM0yg2TNmaRO', color: '#b65cf0' },
+    { title: 'Gaming', url: 'https://open.spotify.com/playlist/5V9mMyGB8Dni4orphllYnz', color: '#8fc27a' },
+  ],
   thread: 'What ties it together is intricacy: piano passages, layered production, beat switches. Music that makes me wonder how someone built it.',
   note: 'Genres are approximate, drawn from my own playlists. They are not listening statistics.',
 };

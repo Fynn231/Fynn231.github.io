@@ -3,6 +3,9 @@ import Base from '../../layouts/Base.astro';
 import { getArchive, REVIEW } from '../../lib/content';
 import { profile } from '../../data/profile';
 import ListeningScreen from '../../components/ListeningScreen.astro';
+import ListeningShelf from '../../components/ListeningShelf.astro';
+import SynthKeys from '../../components/SynthKeys.astro';
+import IdeaBoard from '../../components/IdeaBoard.astro';
 const notes = await getArchive();
 // Notes that belong to another object in the studio: visiting #music points the camera at the monitors, #next at the synth.
 const OBJ: Record<string, string> = { music: 'speakers', next: 'synth' };
@@ -18,13 +21,18 @@ const OBJ: Record<string, string> = { music: 'speakers', next: 'synth' };
   {notes.length === 0 && <p class="empty-state">More of the story is coming soon.</p>}
   <div class="notebook">
     {notes.map((n) => n.id === 'music' ? (
-      <ListeningScreen id="music" title={n.data.title} draft={REVIEW && n.data.visibility === 'draft' ? `Draft · source: ${n.data.evidence.join(', ')}` : undefined} />
+      <>
+        <ListeningScreen id="music" title={n.data.title} draft={REVIEW && n.data.visibility === 'draft' ? `Draft · source: ${n.data.evidence.join(', ')}` : undefined} />
+        <ListeningShelf />
+      </>
     ) : (
       <section id={n.id} data-studio-obj={OBJ[n.id]}>
         <h2>{n.data.title}</h2>
         <p class={n.data.evidence.length ? undefined : 'ph'}>{n.data.body}</p>
+        {n.id === 'next' && <SynthKeys />}
         {REVIEW && n.data.visibility === 'draft' && <span class="caveat">Draft · source: {n.data.evidence.join(', ') || 'none yet'}</span>}
       </section>
     ))}
+    <IdeaBoard />
   </div>
 </Base>

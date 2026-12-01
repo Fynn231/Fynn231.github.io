@@ -296,3 +296,30 @@ html[data-radio="playing"] .onair { color: #ffd2b0; background: #b8321e; box-sha
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }
   .lp { left: 120px; }
 }
+
+/* ---------- Studio world objects (Phase 7): night window, idea board, studio computer, crate ---------- */
+.window-frame { background: #2b1b12; box-shadow: inset 0 0 0 7px #4a2f1c, inset 0 0 0 9px #1a100a; }
+.night { position: absolute; inset: 9px; overflow: hidden; background: radial-gradient(ellipse at 70% 15%, #3b2a66 0, #1d1638 45%, #0c0a1a 100%); }
+.night svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.night circle { fill: #fff4dc; }
+.night path { fill: none; stroke: rgba(201,154,192,.55); stroke-width: .8; }
+.night .moon { position: absolute; right: 16px; top: 14px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6df, #f0c47e); box-shadow: 0 0 18px rgba(255,226,170,.6); }
+.night .mullion-v, .night .mullion-h { position: absolute; background: #3a2416; }
+.night .mullion-v { left: calc(50% - 3px); top: 0; bottom: 0; width: 6px; } .night .mullion-h { top: calc(50% - 3px); left: 0; right: 0; height: 6px; }
+.moonwash { background: radial-gradient(ellipse 50% 45% at 50% 50%, rgba(150,140,255,.16), transparent 70%); pointer-events: none; }
+.obj.hot .moonwash { filter: none !important; box-shadow: none !important; }
+.tw { animation: tw 3.2s ease-in-out infinite; }
+@keyframes tw { 50% { opacity: .35; } }
+.cork { position: absolute; inset: 7px; background: radial-gradient(circle at 30% 30%, #b98a58, #9b6c3e); box-shadow: inset 0 0 12px rgba(0,0,0,.35); }
+.cork .card { position: absolute; width: 34%; height: 34%; background: #f3ead9; box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+.cork .card::before { content: ''; position: absolute; top: 3px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #c24ad9; }
+.cork .c1 { left: 6%; top: 8%; transform: rotate(-4deg); } .cork .c2 { left: 56%; top: 6%; transform: rotate(3deg); background: #f6d38d; }
+.cork .c3 { left: 10%; top: 56%; transform: rotate(2deg); background: #cfe3f2; } .cork .c4 { left: 58%; top: 54%; transform: rotate(-3deg); }
+.cork .c2::before, .cork .c4::before { background: #f2a74b; }
+.cork .string { position: absolute; left: 24%; top: 26%; width: 54%; height: 46%; border-top: 1.5px solid #c8102e; border-right: 1.5px solid #c8102e; opacity: .7; }
+.term-face { position: absolute; inset: 4px; background: #07110c; padding: 5px 6px; box-shadow: inset 0 0 10px rgba(80,255,170,.15); }
+.term-face i { display: block; height: 2px; margin: 4px 0; background: #57e3a2; opacity: .75; width: 80%; } .term-face i:nth-child(2) { width: 55%; } .term-face i:nth-child(4) { width: 65%; }
+.term-face b { font: 700 8px/1 var(--mono); color: #57e3a2; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.crate-sleeve { position: absolute; inset: 2px; background: linear-gradient(135deg, #c99ac0, #6b3a8a 60%, #f2a74b); }
+@media (prefers-reduced-motion: reduce) { .tw, .term-face b { animation: none; } }

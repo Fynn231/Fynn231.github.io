@@ -1,0 +1,22 @@
+---
+/* Idea board: concepts and next builds, clearly separated from finished work by a stage tag. */
+import { ideas, STAGE_LABEL } from '../data/ideas';
+import { REVIEW, url } from '../lib/content';
+const list = ideas.filter((i) => i.public || REVIEW);
+---
+<section class="ideas" id="ideas" data-studio-obj="board" aria-labelledby="ideas-h">
+  <h2 id="ideas-h">Idea board</h2>
+  <p>What's pinned up next to the booth. None of these are finished work. Each card says how far along it is.</p>
+  <div class="cork-board">
+    {list.map((i) => (
+      <article class="idea" style={i.stage === 'building' ? '--pin:#2f6b45' : i.stage === 'curiosity' ? '--pin:#f2a74b' : undefined}>
+        <span class="stage-tag" data-s={i.stage}>{STAGE_LABEL[i.stage]}</span>
+        <h3>{i.title}</h3>
+        <p>{i.body}</p>
+        {i.link && <a href={url(i.link.href)}>{i.link.label} →</a>}
+        {!i.public && <span class="caveat">Draft · source: {i.evidence.join(', ')}</span>}
+      </article>
+    ))}
+  </div>
+  <p class="ideas-key">Concept: an idea, nothing built. Planned: decided, not started. Building: in development now. Curiosity: something I'm into.</p>
+</section>

@@ -4,7 +4,7 @@ test('DAW timeline: lanes, clips, inspector, solo and zoom', async ({ page }) =>
   await page.goto('experience/');
   const daw = page.locator('#timeline');
   await expect(daw.getByRole('heading', { name: 'Session timeline' })).toBeVisible();
-  await expect(daw.locator('.lane-name')).toHaveText(['Education', 'Work', 'Leadership', 'Athletics', 'Research', 'Awards']);
+  await expect(daw.locator('.lane-name')).toHaveText(['Education', 'Work', 'Leadership', 'Athletics', 'Research', 'Awards', 'Projects']); // dated team projects (ESG, Landover) add a lane
   // Overlapping roles stack on separate rows instead of hiding each other.
   const ra = await daw.locator('.clip[data-id="ra"]').boundingBox(), fd = await daw.locator('.clip[data-id="front-desk"]').boundingBox();
   expect(Math.abs(ra!.y - fd!.y)).toBeGreaterThan(20);

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import SkyWindow from '../../components/SkyWindow.astro';
 import { getChannels, getProjects, getRecords, url } from '../../lib/content';
 const [channels, projects, records] = await Promise.all([getChannels(), getProjects(), getRecords()]);
 ---
@@ -36,6 +37,7 @@ const [channels, projects, records] = await Promise.all([getChannels(), getProje
     })}
   </ul>
   <p class="note">No proficiency percentages, by design. Each channel points to the work that shows it.</p>
+  <SkyWindow />
 </Base>
 <script>
   document.addEventListener('astro:page-load', () => {

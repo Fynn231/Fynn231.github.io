@@ -22,8 +22,8 @@ html.ent-push .hall { transform: scale(4.2); filter: brightness(1.6); }
 .sconce { position: absolute; top: 30%; width: 10px; height: 26px; border-radius: 3px; background: #c98a4b; box-shadow: 0 0 14px 4px rgba(255,170,90,.55); }
 .sconce::after { content: ""; position: absolute; left: 50%; top: -60px; width: 160px; height: 160px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255,170,90,.18), transparent); pointer-events: none; }
 .sconce.l { left: calc(50% - min(34vh, 40vw)); } .sconce.r { right: calc(50% - min(34vh, 40vw)); }
-.shelf { position: absolute; top: 44%; width: min(16vh, 14vw); height: 6px; background: linear-gradient(#8a5a33, #4a3020); box-shadow: 0 6px 10px rgba(0,0,0,.5); }
-.shelf.l { left: 9%; } .shelf.r { right: 9%; }
+.ent-shelf { position: absolute; top: 44%; width: min(16vh, 14vw); height: 6px; background: linear-gradient(#8a5a33, #4a3020); box-shadow: 0 6px 10px rgba(0,0,0,.5); }
+.ent-shelf.l { left: 9%; } .ent-shelf.r { right: 9%; }
 
 .onair-sign { position: absolute; left: 50%; bottom: calc(100% + 2.6vh); transform: translateX(-50%); white-space: nowrap;
   display: flex; align-items: center; gap: .5em; padding: .45em .9em; border-radius: 6px; font: 700 clamp(14px, 3.2vh, 26px)/1 var(--mono); letter-spacing: .18em;

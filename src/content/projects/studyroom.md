@@ -39,7 +39,7 @@ Productivity tools tend to feel like spreadsheets. StudyRoom treats focus as a p
 Keeping a rich, animated environment calm instead of distracting, and making the soundtrack reproducible byte-for-byte from its score rather than a one-off export.
 
 ## The results
-- **Verified historically:** at the 5 November 2026 checkpoint, unit and browser test suites, typecheck, build and format checks passed, and the soundtrack reproduced byte-identically. That checkpoint describes that tree, not later changes.
+- **Verified historically:** at the 5 November 2026 checkpoint, 250 unit tests and 31 browser tests passed, along with typecheck, build and format checks, and the soundtrack reproduced byte-identically. That checkpoint describes that tree, not later changes.
 
 ## What's next
 Hosted, provider and device acceptance, finishing integrations that are partly wired (including remembered music-service connections), and final aesthetic sign-off.
