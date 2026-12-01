@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, SEEN } from './fixtures';
 import { ROUTES } from './helpers';
 
 const SIZES: [string, number, number][] = [['320', 320, 640], ['390', 390, 844], ['tablet', 768, 1024], ['landscape phone', 844, 390], ['laptop', 1280, 720]];
@@ -6,6 +6,7 @@ const SIZES: [string, number, number][] = [['320', 320, 640], ['390', 390, 844],
 for (const [name, width, height] of SIZES) {
   test(`${name} (${width}×${height}): no horizontal overflow; Résumé link fully visible (A3, A10)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width, height } });
+    await ctx.addInitScript(SEEN);
     const page = await ctx.newPage();
     for (const r of ROUTES) {
       await page.goto(r);

@@ -1,28 +1,68 @@
-- id: lounge
+# Studio FM — six "personal frequencies" from Fynn's music brief (2026-12-01). Frequencies are fictional.
+# `refs` are taste references (artists Fynn listens to). Nothing by them is hosted or played here.
+# Synth stations play original in-browser sketches until Avion delivers cleared tracks (docs/AUDIO_CONTRACT.md).
+- id: after
   n: "01"
   order: 1
-  name: The Lounge
-  description: Melodic instrumental hip-hop
-  source: synth
-  program: lounge
-- id: after
-  n: "02"
-  order: 2
+  freq: "88.1"
   name: After Hours
-  description: Late-night jazz-influenced instrumentals
+  description: Alternative R&B · Neo-soul
+  mood: Intimate, atmospheric, soulful
+  accent: "#c99ac0"
+  refs: [Odeal, Sasha Keable, Khari Taurii]
   source: synth
   program: after
-- id: archives
+- id: pocket
+  n: "02"
+  order: 2
+  freq: "90.7"
+  name: Pocket Theory
+  description: Jazz fusion · Melodic instrumental hip-hop
+  mood: Warm keys, swung drums, playful melodies
+  accent: "#f2a74b"
+  refs: [Nujabes, Hiromi, Anomalie]
+  source: synth
+  program: pocket
+- id: tokyo
   n: "03"
   order: 3
-  name: The Archives
-  description: Original music from my projects
-  source: coming-soon
-  note: Original tracks are being composed. This station opens when they are approved.
-- id: focus
+  freq: "93.4"
+  name: Tokyo Signal
+  description: Kawaii future bass · Future core
+  mood: Bright, playful, colourful
+  accent: "#ff9ccf"
+  refs: [Snail's House, PSYQUI]
+  source: synth
+  program: tokyo
+- id: overclock
   n: "04"
   order: 4
-  name: Deep Focus
-  description: Ambient and instrumental focus
+  freq: "96.8"
+  name: Overclock
+  description: Artcore · Rhythm-game electronic
+  mood: Fast piano, dramatic, high-energy
+  accent: "#7fd3ff"
+  refs: [AZALI, tn-shi, Sakuzyo, xi]
   source: synth
-  program: focus
+  program: overclock
+- id: below
+  n: "05"
+  order: 5
+  freq: "101.3"
+  name: Below the Surface
+  description: Underground rap · Melodic trap
+  mood: Dark bells, heavy 808s, late-night
+  accent: "#b65cf0"
+  refs: [Skyte, prettifun, midwxst]
+  source: synth
+  program: below
+- id: archives
+  n: "06"
+  order: 6
+  freq: "104.6"
+  name: The Archives
+  description: Original music from my projects
+  mood: Coming soon
+  accent: "#d8c7a6"
+  source: coming-soon
+  note: Original tracks are being composed. This station opens when they are approved.

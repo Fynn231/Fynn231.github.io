@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('scene objects are real, named links (A2, A11)', async ({ page }) => {
   await page.goto('');

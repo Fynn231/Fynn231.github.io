@@ -16,13 +16,14 @@ export const getStations = async () => (await getCollection('stations')).sort(by
 export async function getRadioConfig() {
   const list = (await getStations()).map((s) => ({
     id: s.id, n: s.data.n, name: s.data.name, source: s.data.source, note: s.data.note,
+    freq: s.data.freq, description: s.data.description, mood: s.data.mood, accent: s.data.accent, refs: s.data.refs,
     tracks: s.data.tracks.map((t) => ({
       title: t.title, artist: t.artist, url: url(t.file), duration: t.durationSeconds,
       loopStartFrame: t.loopStartFrame, loopEndFrame: t.loopEndFrameExclusive,
     })),
   }));
   if (import.meta.env.PUBLIC_AUDIO_FIXTURE === 'true') {
-    list.push({ id: 'fixture', n: '99', name: 'Test Fixture', source: 'files', note: undefined, tracks: [
+    list.push({ id: 'fixture', n: '99', name: 'Test Fixture', source: 'files', note: undefined, freq: '107.9', description: 'Test fixture', mood: 'Test fixture', accent: '#8fc27a', refs: [], tracks: [
       { title: 'Fixture Tone', artist: 'Test fixture', url: url('audio/fixture/tone.wav'), duration: 2, loopStartFrame: null, loopEndFrame: null },
       { title: 'Fixture Missing', artist: 'Test fixture', url: url('audio/fixture/missing.wav'), duration: 2, loopStartFrame: null, loopEndFrame: null },
     ] });

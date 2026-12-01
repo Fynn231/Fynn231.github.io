@@ -3,9 +3,12 @@ import { ClientRouter } from 'astro:transitions';
 import ProBar from '../components/ProBar.astro';
 import StudioScene from '../components/StudioScene.astro';
 import RadioDock from '../components/RadioDock.astro';
+import Entrance from '../components/Entrance.astro';
 import { url } from '../lib/content';
 import '../styles/global.css';
 import '../styles/pages.css';
+import '../styles/fm.css';
+import '../styles/entrance.css';
 
 interface Props {
   title: string;
@@ -30,11 +33,16 @@ const fullTitle = home ? title : `${title} — Fynn Anderson`;
     <script is:inline>
       // Apply the classic-view preference before paint (and again after each client-side swap).
       (function () { try { if (localStorage.getItem('studio-view') === 'classic') document.documentElement.classList.add('classic'); } catch (e) {} })();
+      // First visit to the home page: show the entrance (skipped for returning visitors, classic view, ?intro=0).
+      (function () { try { var d = document.documentElement, q = location.search;
+        if (d.hasAttribute('data-home') && !/[?&]intro=0/.test(q) && (/[?&]intro=1/.test(q) || (!localStorage.getItem('studio-intro') && localStorage.getItem('studio-view') !== 'classic'))) d.classList.add('entering');
+      } catch (e) {} })();
       document.addEventListener('astro:after-swap', function () { try { document.documentElement.classList.toggle('classic', localStorage.getItem('studio-view') === 'classic'); } catch (e) {} });
     </script>
     <ClientRouter fallback="swap" />
   </head>
   <body>
+    {home && <Entrance />}
     <a class="skip" href="#content">Skip to content</a>
     <ProBar current={current} />
     <StudioScene />

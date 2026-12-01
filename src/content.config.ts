@@ -91,6 +91,12 @@ const stations = defineCollection({
     name: z.string(),
     description: z.string(),
     order: z.number(),
+    /** Fictional dial frequency, e.g. "88.1". */
+    freq: z.string().regex(/^(8[8-9]|9\d|10[0-8])\.\d$/),
+    mood: z.string(),
+    accent: z.string().regex(/^#[0-9a-f]{6}$/i),
+    /** Taste references only (artists Fynn listens to). Never shown as "now playing". */
+    refs: z.array(z.string()).default([]),
     /** "synth" = in-browser procedural dev signal; "files" = cleared audio assets; "coming-soon" = nothing playable yet. */
     source: z.enum(['synth', 'files', 'coming-soon']),
     program: z.string().optional(),

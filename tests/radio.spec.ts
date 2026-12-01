@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('radio is silent until the visitor presses play (no autoplay)', async ({ page }) => {
   await page.goto('');
@@ -30,8 +30,34 @@ test('stations: coming-soon station explains itself and disables play', async ({
   await page.locator('.stations label', { hasText: 'The Archives' }).click();
   await expect(page.locator('.dock-msg')).toContainText('Coming soon');
   await expect(page.locator('.dock-full .dock-play')).toBeDisabled();
-  await page.locator('.stations label', { hasText: 'Deep Focus' }).click();
+  await page.locator('.stations label', { hasText: 'Overclock' }).click();
   await expect(page.locator('.dock-full .dock-play')).toBeEnabled();
+});
+
+test('Studio FM: six personal frequencies, a tuning dial and station lighting', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Stations' }).click();
+  await expect(page.locator('.stations .st-name').first()).toHaveText('After Hours');
+  expect((await page.locator('.stations .st-name').allTextContents()).slice(0, 6)).toEqual(['After Hours', 'Pocket Theory', 'Tokyo Signal', 'Overclock', 'Below the Surface', 'The Archives']);
+  await expect(page.locator('.dock-freq')).toHaveText('88.1');
+  await expect(page.locator('.fm-refs')).toHaveText('Odeal / Sasha Keable / Khari Taurii');
+  // Keyboard tuning steps station to station.
+  const dial = page.getByRole('slider', { name: 'Tuning dial' });
+  await dial.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.fm-name')).toHaveText('Tokyo Signal');
+  await expect(page.locator('.stations input[value="tokyo"]')).toBeChecked();
+  await expect(dial).toHaveAttribute('aria-valuetext', '93.4 FM, Tokyo Signal');
+  // Each synth station really plays; lighting follows the station.
+  for (const id of ['tokyo', 'overclock', 'below', 'pocket', 'after']) {
+    await page.locator(`.stations input[value="${id}"]`).check({ force: true });
+    if (id === 'tokyo') await page.locator('.dock-full .dock-play').click();
+    await expect(page.locator('.dock-full .dock-state')).toHaveText('On air · dev signal');
+    await expect(page.locator('html')).toHaveAttribute('data-station', id);
+  }
+  const led = await page.locator('.led-strip').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(led).not.toBe('rgb(243, 166, 255)');
 });
 
 test('station panel closes with the close button, Escape and an outside click', async ({ page }) => {
@@ -48,4 +74,16 @@ test('station panel closes with the close button, Escape and an outside click', 
   await page.getByRole('button', { name: 'Stations' }).click();
   await page.locator('main h1').click();
   await expect(dock).not.toHaveClass(/open/);
+});
+
+test('open station panel stays below the top bar on short laptop screens', async ({ page }) => {
+  for (const [w, h] of [[1440, 900], [1280, 720], [1366, 640]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('skills/');
+    await page.getByRole('button', { name: 'Stations' }).click();
+    const bar = await page.locator('header.probar').boundingBox();
+    const dock = await page.locator('#studio-radio').boundingBox();
+    expect(dock!.y, `${w}×${h}`).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+    await page.getByRole('button', { name: 'Close radio controls' }).click();
+  }
 });

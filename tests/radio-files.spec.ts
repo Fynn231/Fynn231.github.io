@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
 
 // A 2-second 440 Hz mono 16-bit WAV, generated in the test. No fixture audio is stored anywhere.
 function wav(seconds = 2, freq = 440, rate = 44100): Buffer {

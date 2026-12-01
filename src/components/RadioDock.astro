@@ -1,22 +1,31 @@
 ---
 import { getRadioConfig } from '../lib/content';
 const stations = await getRadioConfig();
+const first = stations[0];
+const ticks = Array.from({ length: 41 }, (_, i) => 880 + i * 5);
 ---
 <section class="dock" id="studio-radio" transition:persist="radio" aria-label="Studio radio">
   <div class="dock-bar">
     <button class="dock-play mini" type="button" aria-label="Play"><i aria-hidden="true"></i></button>
-    <div class="dock-now"><span class="dock-state">Standby</span><span class="dock-title">The Lounge</span></div>
+    <div class="dock-now"><span class="dock-state">Standby</span><span class="dock-title">{first.name}</span></div>
     <button class="dock-expand" type="button" aria-expanded="false" aria-controls="dock-full">Stations</button>
   </div>
   <div class="dock-full" id="dock-full">
-    <header><span>STUDIO FM</span><button class="dock-close" type="button" aria-label="Close radio controls">Close ✕</button></header>
+    <header><span class="fm-brand">STUDIO FM</span><span class="fm-sub">PERSONAL FREQUENCIES</span><button class="dock-close" type="button" aria-label="Close radio controls">Close ✕</button></header>
     <div class="dock-screen">
-      <div class="ds-top"><span class="dock-ch">CH. 01</span><span class="dock-state" aria-hidden="true">Standby</span></div>
-      <p class="dock-title big">The Lounge</p>
-      <p class="dock-artist">Press play. Nothing plays until you do.</p>
+      <div class="ds-top"><p class="fm-freq"><b class="dock-freq">{first.freq}</b> <small>FM</small></p><span class="dock-state" aria-hidden="true">Standby</span></div>
+      <p class="fm-name">{first.name}</p>
+      <p class="fm-desc">{first.description}</p>
       <canvas class="viz" width="300" height="70" aria-hidden="true"></canvas>
+      <p class="fm-refs-row"><span class="fm-label">Taste references</span><span class="fm-refs">{first.refs.join(' / ')}</span></p>
+      <div class="fm-now"><span class="dock-title">{first.name}</span><span class="dock-time">—:— / —:—</span></div>
+      <p class="dock-artist">Press play. Nothing plays until you do.</p>
       <div class="dock-prog" role="progressbar" aria-label="Sketch progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b></b></div>
-      <div class="dock-time">—:— / —:—</div>
+    </div>
+    <div class="fm-dial">
+      <input class="dock-dial" type="range" min="880" max="1080" step="1" value={Math.round(Number(first.freq) * 10)} aria-label="Tuning dial" aria-valuetext={`${first.freq} FM, ${first.name}`} />
+      <div class="fm-ticks" aria-hidden="true">{ticks.map((t) => <i class={t % 10 === 0 ? 'maj' : undefined} style={`left:${((t - 880) / 200) * 100}%`}></i>)}{stations.map((st) => <b style={`left:${((Number(st.freq) * 10 - 880) / 200) * 100}%;--c:${st.accent}`}></b>)}</div>
+      <div class="fm-scale" aria-hidden="true"><span>88</span><span>108</span></div>
     </div>
     <div class="transport">
       <button class="dock-prev" type="button" aria-label="Previous sketch">⏮</button>
@@ -26,9 +35,9 @@ const stations = await getRadioConfig();
     <fieldset class="stations">
       <legend class="sr">Station</legend>
       {stations.map((s, i) => (
-        <label class={s.source === 'coming-soon' ? 'soon' : undefined}>
+        <label class={s.source === 'coming-soon' ? 'soon' : undefined} style={`--c:${s.accent}`}>
           <input type="radio" name="station" value={s.id} checked={i === 0} />
-          <span class="dot"></span><span>{s.n} — {s.name}</span>
+          <span class="st-freq">{s.freq} FM</span><span class="st-name">{s.name}</span>
         </label>
       ))}
     </fieldset>
@@ -38,6 +47,7 @@ const stations = await getRadioConfig();
       <input class="dock-vol" type="range" min="0" max="100" value="65" aria-label="Volume" />
       <span class="dock-volv">65%</span>
     </div>
+    <p class="fm-mood">{first.mood}</p>
     <p class="dock-fine">Dev signal: generated live in your browser. Original tracks are on the way.</p>
   </div>
   <script type="application/json" id="radio-config" set:html={JSON.stringify(stations)} />
@@ -74,8 +84,25 @@ const stations = await getRadioConfig();
   vol.addEventListener('input', () => radio.setVolume(Number(vol.value) / 100));
   qa<HTMLInputElement>('.stations input').forEach((i) => i.addEventListener('change', () => radio.setStation(i.value)));
 
-  const names: Record<string, { n: string; name: string }> = {};
-  for (const st of JSON.parse(document.getElementById('radio-config')!.textContent || '[]')) names[st.id] = { n: st.n, name: st.name };
+  type St = { id: string; n: string; name: string; freq: string; description: string; mood: string; accent: string; refs: string[] };
+  const list: St[] = JSON.parse(document.getElementById('radio-config')!.textContent || '[]');
+  const names: Record<string, St> = {};
+  for (const st of list) names[st.id] = st;
+  // Tuning dial: drag freely, snaps to the nearest station when released (keyboard arrows step station to station).
+  const dial = q<HTMLInputElement>('.dock-dial');
+  const nearest = (v: number) => list.reduce((a, b) => (Math.abs(Number(b.freq) * 10 - v) < Math.abs(Number(a.freq) * 10 - v) ? b : a));
+  const tuneTo = (st: St) => { dial.value = String(Math.round(Number(st.freq) * 10)); dial.setAttribute('aria-valuetext', `${st.freq} FM, ${st.name}`); q('.dock-freq').textContent = st.freq; if (st.id !== radio.snapshot().station) { const r = q<HTMLInputElement>(`.stations input[value="${st.id}"]`); r.checked = true; radio.setStation(st.id); } };
+  dial.addEventListener('input', () => { const st = nearest(Number(dial.value)); q('.dock-freq').textContent = (Number(dial.value) / 10).toFixed(1); dial.setAttribute('aria-valuetext', `${st.freq} FM, ${st.name}`); });
+  dial.addEventListener('change', () => tuneTo(nearest(Number(dial.value))));
+  dial.addEventListener('keydown', (e) => {
+    const dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const i = list.findIndex((x) => x.id === radio.snapshot().station);
+    tuneTo(list[Math.min(list.length - 1, Math.max(0, i + dir))]);
+  });
+  document.addEventListener('astro:after-swap', () => { const a = names[radio.snapshot().station]?.accent; if (a) document.documentElement.style.setProperty('--station', a); });
+  document.addEventListener('radio:play', () => { if (radio.snapshot().state !== 'playing') radio.play(); });
   const FINE: Record<string, string> = { synth: 'Dev signal: generated live in your browser. Original tracks are on the way.', files: 'Original music, cleared for this site.', none: '' };
   const LABEL: Record<string, string> = { idle: 'Standby', loading: 'Tuning…', playing: 'On air', paused: 'Paused', unavailable: 'Coming soon', error: 'Error' };
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -90,18 +117,30 @@ const stations = await getRadioConfig();
     const live = radio.levels(bins);
     const w = canvas.width, h = canvas.height, n = 40, bw = w / n;
     ctx.clearRect(0, 0, w, h);
+    const accent = getComputedStyle(dock).getPropertyValue('--station').trim() || '#f2a74b';
     for (let i = 0; i < n; i++) {
       const v = live && !reduce.matches ? bins[Math.floor(i * 1.6)] / 255 : live ? 0.3 : 0.04;
       const bh = Math.max(2, v * (h - 4));
-      ctx.fillStyle = i > n * 0.78 ? `rgba(242,167,75,${0.45 + v * 0.55})` : `rgba(143,194,122,${0.35 + v * 0.65})`;
+      ctx.globalAlpha = 0.35 + v * 0.65;
+      ctx.fillStyle = accent;
       ctx.fillRect(i * bw + 1, h - bh, bw - 3, bh);
     }
+    ctx.globalAlpha = 1;
     vizRaf = live && !reduce.matches ? requestAnimationFrame(viz) : 0;
   }
   radio.subscribe((st) => {
-    const stn = names[st.station] || { n: '--', name: st.station };
+    const stn = names[st.station] || ({ n: '--', name: st.station, freq: '--', description: '', mood: '', accent: '#f2a74b', refs: [] } as unknown as St);
     qa('.dock-state').forEach((e) => { e.textContent = LABEL[st.state]; e.dataset.state = st.state; });
-    q('.dock-ch').textContent = 'CH. ' + stn.n;
+    q('.dock-freq').textContent = stn.freq;
+    q('.fm-name').textContent = stn.name;
+    q('.fm-desc').textContent = stn.description;
+    q('.fm-mood').textContent = stn.mood;
+    q('.fm-refs').textContent = stn.refs?.length ? stn.refs.join(' / ') : '—';
+    q('.fm-refs-row').hidden = !stn.refs?.length;
+    if (document.activeElement !== dial) { dial.value = String(Math.round(Number(stn.freq) * 10)); dial.setAttribute('aria-valuetext', `${stn.freq} FM, ${stn.name}`); }
+    dock.style.setProperty('--station', stn.accent);
+    document.documentElement.style.setProperty('--station', stn.accent);
+    document.documentElement.dataset.station = st.station;
     qa('.dock-title').forEach((e) => (e.textContent = st.track ? st.track.title : stn.name));
     q('.dock-artist').textContent = st.track ? st.track.artist : '';
     q('.dock-msg').textContent = st.error || '';

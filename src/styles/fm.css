@@ -1,0 +1,92 @@
+/* ============ Studio FM (Phase 6: personal frequencies) ============ */
+.dock { --station: #c99ac0; width: 360px; }
+.dock.open { width: 400px; max-height: calc(100vh - 92px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dock-full header { position: sticky; top: 0; z-index: 2; background: #221d19; }
+.dock-full header { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "brand close" "sub sub"; gap: 4px 8px; }
+.fm-brand { grid-area: brand; font: 600 15px/1 var(--display); letter-spacing: .08em; color: var(--paper); }
+.fm-sub { grid-area: sub; font: 600 9.5px/1 var(--mono); letter-spacing: .18em; color: var(--paper-faint); }
+.dock-close { grid-area: close; }
+.dock-screen { background: radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--station) 10%, #101513), #0e1210 70%); border-color: color-mix(in srgb, var(--station) 28%, transparent); transition: border-color .6s, background .6s; }
+.ds-top { align-items: flex-start; }
+.fm-freq { margin: 0; color: var(--station); font: 300 34px/1 var(--ui); letter-spacing: -.02em; transition: color .5s; }
+.fm-freq b { font-weight: 300; font-variant-numeric: tabular-nums; }
+.fm-freq small { font: 600 11px/1 var(--mono); letter-spacing: .1em; color: var(--paper-faint); vertical-align: top; margin-left: 2px; }
+.fm-name { margin: 6px 0 2px; font: 600 22px/1.15 var(--ui); color: var(--station); transition: color .5s; }
+.fm-desc { margin: 0 0 8px; font-size: 12.5px; color: var(--paper-dim); }
+.fm-refs-row { margin: 6px 0 0; display: grid; gap: 3px; }
+.fm-refs-row[hidden] { display: none; }
+.fm-label { font: 600 9px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--paper-faint); }
+.fm-refs { font-size: 12.5px; color: var(--paper); }
+.fm-now { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(239,230,216,.07); }
+.fm-now .dock-title { font-size: 13px; color: var(--paper); }
+.fm-now .dock-time { margin: 0; color: var(--paper-faint); flex: none; }
+.dock-artist { margin: 2px 0 6px; color: var(--paper-faint); font-size: 11.5px; }
+.dock-prog { background: rgba(239,230,216,.08); } .dock-prog b { background: var(--station); }
+
+.fm-dial { position: relative; margin: 14px 4px 0; padding-top: 2px; }
+.fm-ticks { position: relative; height: 26px; margin: 0 9px; pointer-events: none; }
+.fm-ticks i { position: absolute; bottom: 0; width: 1px; height: 9px; background: rgba(216,199,166,.45); }
+.fm-ticks i.maj { height: 17px; background: rgba(216,199,166,.7); }
+.fm-ticks b { position: absolute; top: 0; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); opacity: .8; }
+.dock-dial { position: absolute; inset: 0 0 auto; width: 100%; height: 30px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: ew-resize; z-index: 1; }
+.dock-dial::-webkit-slider-runnable-track { height: 30px; background: none; }
+.dock-dial::-moz-range-track { height: 30px; background: none; }
+.dock-dial::-webkit-slider-thumb { -webkit-appearance: none; width: 6px; height: 30px; border-radius: 2px; background: var(--station); box-shadow: 0 0 10px var(--station); }
+.dock-dial::-moz-range-thumb { width: 6px; height: 30px; border: 0; border-radius: 2px; background: var(--station); box-shadow: 0 0 10px var(--station); }
+.dock-dial:focus-visible { outline: 2px solid var(--amber-glow); outline-offset: 4px; border-radius: 4px; }
+.fm-scale { display: flex; justify-content: space-between; font: 500 13px/1 var(--mono); color: var(--paper-dim); margin: 6px 2px 0; }
+
+.stations { grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.stations label { display: grid; gap: 3px; padding: 6px 10px; border: 1px solid rgba(239,230,216,.09); border-radius: 9px; background: rgba(255,255,255,.02); font-size: 13px; position: relative; transition: border-color .3s, background .3s; }
+.stations label:has(input:checked) { border-color: color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 12%, #2a231d); }
+.stations label:has(input:focus-visible) { outline: 2px solid var(--amber-glow); outline-offset: 2px; }
+.st-freq { font: 500 10.5px/1 var(--mono); color: var(--c); letter-spacing: .04em; }
+.st-name { color: var(--paper); }
+.stations label.soon .st-name { color: var(--paper-dim); }
+.stations label.soon span:last-child::after { display: inline-block; margin: 4px 0 0; }
+.fm-mood { margin: 8px 0 0; font-size: 12px; color: var(--paper-dim); font-style: italic; }
+
+/* Station lighting: while something is playing, the LED strip and violet pool take the station's colour. */
+.led-strip, .pool.violet { transition: background .9s ease, box-shadow .9s ease; }
+html[data-radio="playing"] .led-strip { background: color-mix(in srgb, var(--station) 55%, #fff); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--station) 85%, transparent), 0 0 40px 10px color-mix(in srgb, var(--station) 35%, transparent); }
+html[data-radio="playing"] .pool.violet { background: radial-gradient(ellipse 50% 50% at 50% 30%, color-mix(in srgb, var(--station) 40%, transparent), transparent 70%); }
+html[data-radio="playing"][data-station="overclock"] .screen, html[data-radio="playing"][data-station="tokyo"] .screen { filter: saturate(1.4) brightness(1.1); }
+
+@media (max-width: 760px), (max-height: 520px) {
+  .dock, .dock.open { width: auto; }
+  .fm-freq { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .led-strip, .pool.violet, .fm-name, .fm-freq, .dock-screen { transition: none; } }
+
+/* ============ About: listening screen with the studio host ============ */
+.notebook .listen { padding: 0; border: 0; margin: 4px 0 18px; }
+.listen-bezel { border-radius: 14px; padding: 8px; background: linear-gradient(#26201c, #171310); border: 1px solid rgba(239,230,216,.1); box-shadow: 0 12px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04); }
+.listen-bar { display: flex; align-items: center; gap: 6px; padding: 2px 6px 8px; font: 600 9.5px/1 var(--mono); letter-spacing: .16em; color: var(--paper-faint); }
+.listen-bar span { flex: 1; }
+.listen-bar i { width: 6px; height: 6px; border-radius: 50%; background: #3a322b; } .listen-bar i:first-of-type { background: var(--station, #c99ac0); box-shadow: 0 0 6px var(--station, #c99ac0); }
+.listen-stage { position: relative; border-radius: 9px; overflow: hidden; background: #1b1230; }
+.listen-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.12) 2px 3px); mix-blend-mode: multiply; }
+.host { display: block; width: 100%; height: auto; max-height: 260px; }
+.host .cup { fill: var(--station, #c99ac0); filter: drop-shadow(0 0 4px var(--station, #c99ac0)); transition: fill .6s; }
+.host .bob { animation: host-bob 1.6s ease-in-out infinite; transform-origin: 120px 200px; }
+html[data-radio="playing"] .host .bob { animation-duration: .86s; }
+.host .eye { animation: host-blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
+.host .notes text { animation: note-float 3.4s ease-in-out infinite; } .host .notes .n2 { animation-delay: 1.1s; } .host .notes .n3 { animation-delay: 2.2s; }
+.host .twinkle { animation: twinkle 3s ease-in-out infinite; }
+@keyframes host-bob { 50% { transform: translateY(2.5px) rotate(-1deg); } }
+@keyframes host-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes note-float { 0% { transform: translateY(6px); opacity: 0; } 30%, 70% { opacity: .9; } 100% { transform: translateY(-14px); opacity: 0; } }
+@keyframes twinkle { 50% { opacity: .35; } }
+.bubble { position: relative; z-index: 1; margin: -6px 10px 10px; padding: 9px 13px; border-radius: 12px; background: #fff6e8; color: #2a1d2e; font-size: 13px; line-height: 1.4; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.bubble::before { content: ""; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; background: #fff6e8; transform: translateX(-50%) rotate(45deg); }
+.listen-body { padding: 14px 10px 6px; }
+.listen-body h2 { margin: 0 0 4px; font: 500 19px/1.3 var(--display); }
+.listen-body > p { margin: 0 0 10px; color: var(--paper-dim); }
+.families { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.families li { display: grid; gap: 2px; padding: 8px 10px 8px 12px; border-left: 3px solid var(--c); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--c) 7%, transparent); }
+.families b { font-weight: 600; color: var(--paper); font-size: 14px; }
+.families .tags { font: 500 10.5px/1.4 var(--mono); letter-spacing: .03em; color: var(--c); }
+.families .refs { font-size: 13px; color: var(--paper-dim); }
+.listen-body .thread { color: var(--paper); font-style: italic; }
+.listen-body .fine { font-size: 11.5px; color: var(--paper-faint); }
+@media (prefers-reduced-motion: reduce) { .host *, .host .bob { animation: none !important; } }

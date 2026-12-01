@@ -8,25 +8,35 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const rng = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 
+  // Six station identities (docs/AUDIO_CONTRACT.md, Fynn's music brief 2026-12-01). These are original procedural
+  // sketches that suggest each station's mood; they are not, and never claim to be, anyone's recordings.
   const PROGRAMS = {
-    lounge: { bpm: 84, swing: 0.58, drums: 'hiphop', bars: 32,
-      chords: [[53, 57, 60, 64, 67], [52, 55, 59, 62, 66], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],
-      bass: [41, 40, 38, 36], scale: [72, 74, 76, 79, 81, 84], comp: [0, 10],
-      sketches: [{ title: 'Walnut Hours', seed: 3, tr: 0 }, { title: 'Amber Room', seed: 9, tr: -3 }] },
-    after: { bpm: 72, swing: 0.62, drums: 'brush', bars: 32,
-      chords: [[48, 51, 55, 58, 62], [51, 57, 62, 65], [50, 53, 57, 60], [53, 56, 59, 62]],
-      bass: [36, 41, 46, 43], scale: [70, 72, 74, 75, 77, 79, 82], comp: [3, 6, 11, 14], walking: true,
+    after: { bpm: 70, swing: 0.6, drums: 'rnb', bars: 32, comp: [0, 6, 11], melody: 'motif', lead: 'epiano', motifRate: 0.22,
+      chords: [[50, 53, 57, 60, 64], [55, 59, 62, 65, 69], [48, 52, 55, 59, 62], [57, 60, 64, 67, 71]],
+      bass: [38, 43, 36, 45], scale: [69, 72, 74, 76, 77, 79, 81], pad: true, padVel: 0.018,
       sketches: [{ title: 'Last Take', seed: 17, tr: 0 }, { title: 'Low Lamp', seed: 4, tr: 2 }] },
+    pocket: { bpm: 88, swing: 0.6, drums: 'hiphop', bars: 32, comp: [0, 10], melody: 'motif', lead: 'bell', motifRate: 0.4,
+      chords: [[53, 57, 60, 64, 67], [52, 55, 59, 62, 66], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],
+      bass: [41, 40, 38, 36], scale: [72, 74, 76, 79, 81, 84, 86],
+      sketches: [{ title: 'Walnut Hours', seed: 3, tr: 0 }, { title: 'Amber Room', seed: 9, tr: -3 }] },
+    tokyo: { bpm: 150, swing: 0.5, drums: 'future', bars: 32, stabs: [0, 3, 6, 10, 12], melody: 'motif', lead: 'pluck', motifRate: 0.55,
+      chords: [[54, 58, 61, 65, 68], [56, 60, 63, 67, 70], [53, 56, 60, 63, 67], [58, 61, 65, 68, 72]],
+      bass: [42, 44, 41, 46], scale: [73, 75, 77, 80, 82, 85, 87], sub: true,
+      sketches: [{ title: 'Sugar Circuit', seed: 12, tr: 0 }, { title: 'Pastel Express', seed: 27, tr: 2 }] },
+    overclock: { bpm: 174, swing: 0.5, drums: 'dnb', bars: 48, cascade: true, pad: true, padVel: 0.022,
+      chords: [[50, 53, 57, 62], [46, 50, 53, 58], [48, 52, 55, 60], [45, 49, 52, 57]],
+      bass: [38, 34, 36, 33], scale: [74, 76, 77, 79, 81, 82, 85], reese: true,
+      sketches: [{ title: 'Hyperthread', seed: 31, tr: 0 }, { title: 'Glass Cathedral', seed: 6, tr: -2 }] },
+    below: { bpm: 140, swing: 0.5, drums: 'trap', bars: 32, melody: 'motif', lead: 'bell', motifRate: 0.3, dark: true,
+      chords: [[48, 51, 55, 58], [44, 48, 51, 55], [46, 50, 53, 56], [43, 47, 50, 53]],
+      bass: [36, 32, 34, 31], scale: [72, 75, 77, 79, 82, 84], sub: true, glide: true, pad: true, padVel: 0.014,
+      sketches: [{ title: 'Basement Signal', seed: 41, tr: 0 }, { title: 'Static Halo', seed: 15, tr: 1 }] },
     archives: { empty: true, sketches: [] },
-    focus: { bpm: 60, swing: 0.5, drums: null, bars: 24, pad: true, arp: true,
-      chords: [[57, 60, 64, 67, 71], [53, 57, 60, 64, 71], [48, 55, 59, 62, 64], [55, 59, 62, 64, 67]],
-      bass: [33, 29, 36, 31], scale: [69, 72, 74, 76, 79, 81],
-      sketches: [{ title: 'Still Water', seed: 21, tr: 0 }, { title: 'Night Shelf', seed: 8, tr: -2 }] },
   };
 
   const listeners = new Set();
   const savedVol = (() => { try { const v = parseFloat(localStorage.getItem('studio-radio-volume') || ''); return v >= 0 && v <= 1 ? v : 0.65; } catch { return 0.65; } })();
-  const S = { state: 'idle', station: 'lounge', sketch: 0, step: 0, volume: savedVol, muted: false, error: null };
+  const S = { state: 'idle', station: 'after', sketch: 0, step: 0, volume: savedVol, muted: false, error: null };
   const COMING_SOON = 'Coming soon — original tracks are being composed. Pick another station for now.';
   let crackleGain = null;
   let ctx, master, bus, verb, analyser, noiseBuf, crackle, timer = 0, nextTime = 0, rand = Math.random;
@@ -87,6 +97,45 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
   const hat = (t, v = 0.05) => noise(t, 'highpass', 7600, 0.035, v);
   const brush = (t, v = 0.05) => noise(t, 'bandpass', 4200, 0.12, v);
 
+  function pluck(m, t, dur, vel = 0.06) {
+    const g = ctx.createGain(); env(g, t, 0.003, vel, dur * 0.8);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2;
+    f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(700, t + 0.22);
+    [-7, 7].forEach((d) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = d; o.connect(f); o.start(t); o.stop(t + dur + 0.1); });
+    f.connect(g); g.connect(bus);
+  }
+  function stab(m, t, dur, vel = 0.022) {
+    const g = ctx.createGain(); env(g, t, 0.004, vel, dur, vel * 0.25);
+    g.gain.setTargetAtTime(0.0001, t + dur, 0.04);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 3200;
+    [-12, 0, 12].forEach((d) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = d; o.connect(f); o.start(t); o.stop(t + dur + 0.3); });
+    f.connect(g); g.connect(bus);
+  }
+  function bell(m, t, dur, vel = 0.05) {
+    const g = ctx.createGain(); env(g, t, 0.002, vel, dur); g.connect(bus);
+    const car = ctx.createOscillator(); car.frequency.value = mtof(m);
+    const mod = ctx.createOscillator(); mod.frequency.value = mtof(m) * 3.5;
+    const mg = ctx.createGain(); mg.gain.setValueAtTime(mtof(m) * 1.2, t); mg.gain.exponentialRampToValueAtTime(1, t + dur);
+    mod.connect(mg); mg.connect(car.frequency); car.connect(g);
+    car.start(t); mod.start(t); car.stop(t + dur + 0.1); mod.stop(t + dur + 0.1);
+  }
+  function sub(m, t, dur, vel = 0.32, from = null) {
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(mtof(from ?? m), t); if (from != null) o.frequency.exponentialRampToValueAtTime(mtof(m), t + 0.12);
+    const sh = ctx.createWaveShaper(); const c = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; c[i] = Math.tanh(2.2 * x); } sh.curve = c;
+    const g = ctx.createGain(); env(g, t, 0.005, vel, dur, vel * 0.4); g.gain.setTargetAtTime(0.0001, t + dur, 0.05);
+    o.connect(sh); sh.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.4);
+  }
+  function reese(m, t, dur, vel = 0.07) {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 3;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel, t + 0.05); g.gain.setValueAtTime(vel, t + dur - 0.05); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    [-14, 14].forEach((d) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = d; o.connect(f); o.start(t); o.stop(t + dur + 0.05); });
+    f.connect(g); g.connect(bus);
+  }
+  const rim = (t, v = 0.08) => noise(t, 'bandpass', 3200, 0.05, v);
+  const clap = (t, v = 0.2) => { [0, 0.012, 0.024].forEach((d) => noise(t + d, 'bandpass', 1400, 0.09, v * 0.6)); };
+  const LEAD = { epiano: (m, t, d, v) => epiano(m, t, d, v), bell: (m, t, d, v) => bell(m, t, d, v * 0.9), pluck: (m, t, d, v) => pluck(m, t, d, v) };
+
   function startCrackle() {
     const len = ctx.sampleRate * 3, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.6 : (Math.random() * 2 - 1) * 0.004;
@@ -97,26 +146,79 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
 
   // ---------------- sequencer ----------------
   function prog() { return PROGRAMS[S.station] || PROGRAMS.archives; }
+  let motif = [];
+  function makeMotif(P) {
+    // A seeded two-bar phrase repeated with small variations, so melodies feel composed rather than random.
+    motif = Array.from({ length: 32 }, (_, i) => (i % 2 === 0 || P.bpm < 100) && rand() < P.motifRate ? P.scale[(rand() * P.scale.length) | 0] : null);
+    if (motif.every((n) => n == null)) motif[0] = P.scale[0];
+  }
   function scheduleStep(step, t) {
     const P = prog(), sk = P.sketches[S.sketch], tr = sk.tr;
     const bar = Math.floor(step / 16), s = step % 16, ci = bar % P.chords.length;
     const chord = P.chords[ci].map(n => n + tr), spb = 60 / P.bpm, six = spb / 4;
-    if (P.drums === 'hiphop') {
-      if (s === 0 || s === 7 || (s === 10 && bar % 2)) kick(t);
-      if (s === 4 || s === 12) snare(t);
-      if (s % 2 === 0) hat(t, s % 4 === 0 ? 0.06 : 0.035);
-    } else if (P.drums === 'brush') {
-      if (s === 0 || s === 8) kick(t, 0.45);
-      if (s % 4 === 0 || s % 4 === 3) brush(t, s % 4 === 0 ? 0.06 : 0.035);
+    const intro = bar < 2;
+    switch (P.drums) {
+      case 'hiphop':
+        if (s === 0 || s === 7 || (s === 10 && bar % 2)) kick(t);
+        if (s === 4 || s === 12) snare(t);
+        if (s % 2 === 0) hat(t, s % 4 === 0 ? 0.06 : 0.035);
+        break;
+      case 'rnb':
+        if (s === 0 || (s === 7 && bar % 2) || s === 10) kick(t, 0.6);
+        if (s === 8) { snare(t, 0.12); rim(t, 0.05); }
+        if (s % 2 === 0) hat(t, 0.03); else if (rand() < 0.2) hat(t, 0.018);
+        break;
+      case 'future':
+        if (intro) { if (s % 4 === 0) hat(t, 0.03); break; }
+        if (s === 0 || s === 10 || (s === 6 && bar % 2)) kick(t, 0.85);
+        if (s === 8) { snare(t, 0.2); clap(t, 0.18); }
+        hat(t, s % 4 === 2 ? 0.05 : 0.022);
+        break;
+      case 'dnb':
+        if (intro) { hat(t, 0.02); break; }
+        if (s === 0 || s === 10) kick(t, 0.8);
+        if (s === 4 || s === 12) snare(t, 0.24);
+        if ((s === 7 || s === 15) && rand() < 0.5) snare(t, 0.07);
+        if (s % 2 === 0) hat(t, 0.04); else if (rand() < 0.5) hat(t, 0.02);
+        break;
+      case 'trap':
+        if (s === 0 || (s === 11 && bar % 2) || (s === 3 && !(bar % 2))) kick(t, 0.75);
+        if (s === 8) { clap(t, 0.24); snare(t, 0.1); }
+        if (bar % 4 === 3 && s >= 12) { for (let k = 0; k < 3; k++) hat(t + k * six / 3, 0.035); }
+        else hat(t, s % 4 === 0 ? 0.05 : 0.028);
+        break;
     }
-    if (s === 0) bass(P.bass[ci] + tr, t, spb * (P.walking ? 0.9 : 1.6));
-    if (P.walking && s % 4 === 0 && s) bass(chord[(s / 4) % chord.length] - 12, t, spb * 0.9, 0.22);
-    if (!P.walking && s === 7) bass(P.bass[ci] + tr, t, spb * 0.6, 0.2);
-    if (P.pad && s === 0) chord.forEach(n => pad(n, t, spb * 4.2));
+    // bass
+    if (P.sub) {
+      if (s === 0) sub(P.bass[ci] + tr, t, spb * (P.glide ? 2.6 : 1.2), 0.3, P.glide && bar % 2 ? P.bass[(ci + 3) % 4] + tr : null);
+      if (!P.glide && (s === 6 || s === 10)) sub(P.bass[ci] + tr + (s === 10 ? 12 : 0), t, spb * 0.4, 0.2);
+    } else if (P.reese) {
+      if (s === 0 && !intro) reese(P.bass[ci] + tr, t, spb * 4);
+    } else {
+      if (s === 0) bass(P.bass[ci] + tr, t, spb * (P.walking ? 0.9 : 1.6));
+      if (P.walking && s % 4 === 0 && s) bass(chord[(s / 4) % chord.length] - 12, t, spb * 0.9, 0.22);
+      if (!P.walking && s === 7) bass(P.bass[ci] + tr, t, spb * 0.6, 0.2);
+    }
+    // harmony
+    if (P.pad && s === 0) chord.forEach(n => pad(n, t, spb * 4.2, P.padVel || 0.03));
     if (P.comp && P.comp.includes(s)) chord.forEach((n, k) => epiano(n, t + k * 0.012, s === 0 ? spb * 2.2 : spb * 0.9, s === 0 ? 0.07 : 0.05));
+    if (P.stabs && P.stabs.includes(s)) chord.forEach((n) => stab(n + 12, t, six * 1.6));
     if (P.arp && s % 2 === 0) epiano(chord[(s / 2) % chord.length] + 12, t, spb * 1.4, 0.035);
-    // melody: sparse, seeded per sketch so each sketch is repeatable
-    if (!P.arp && bar % 4 >= 2 && s % 2 === 0 && rand() < 0.28) epiano(P.scale[(rand() * P.scale.length) | 0] + tr, t, spb * 1.2, 0.06);
+    if (P.cascade) {
+      // artcore-style piano: running 16th-note arpeggios that climb two octaves, then fall back
+      const up = Math.floor(s / 8) % 2 === 0, i = up ? s % 8 : 7 - (s % 8);
+      const n = chord[i % chord.length] + 12 * (1 + Math.floor(i / chord.length));
+      epiano(n, t, six * 2.2, bar % 8 >= 6 ? 0.07 : 0.05);
+      if (s === 0 && !intro) epiano(chord[0] + 24, t, spb * 2, 0.06);
+    }
+    // melody
+    if (P.melody === 'motif' && !intro) {
+      const n = motif[(bar % 2) * 16 + s];
+      const vary = bar % 8 === 7 && rand() < 0.5;
+      if (n != null && !vary) LEAD[P.lead](n + tr, t, spb * (P.bpm > 120 ? 0.5 : 1.1), P.dark ? 0.05 : 0.06);
+    } else if (!P.melody && !P.arp && !P.cascade && bar % 4 >= 2 && s % 2 === 0 && rand() < 0.28) {
+      epiano(P.scale[(rand() * P.scale.length) | 0] + tr, t, spb * 1.2, 0.06);
+    }
   }
   function tick() {
     const P = prog(), spb = 60 / P.bpm, six = spb / 4;
@@ -130,6 +232,7 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
   }
   function startSeq() {
     rand = rng(prog().sketches[S.sketch].seed);
+    makeMotif(prog());
     S.step = 0; nextTime = ctx.currentTime + 0.08;
     clearInterval(timer); timer = setInterval(tick, 25);
   }
