@@ -94,10 +94,11 @@ export function studioHTML(d: SceneData): string {
   desk += box({ x: 440, y: 34, z: 166, w: 180, d: 12, h: 104 }, { all: 'black', html: { fy: '<div class="screen"><canvas class="screen-wave" width="180" height="104"></canvas></div>' } });
   parts.push(obj('desk', desk, { href: d.href('skills/'), label: 'Mixing desk — Skills' }));
 
-  // ---------- Monitors ----------
-  [180, 790].forEach((x, k) => parts.push(obj('spk' + k,
+  // ---------- Monitors (About → what I listen to) ----------
+  parts.push(obj('speakers', [180, 790].map((x) =>
     box({ x: x + 30, y: 90, w: 30, d: 30, h: 210 }, 'black') +
-    box({ x, y: 60, z: 210, w: 90, d: 86, h: 160 }, { all: 'black', html: { fy: '<div class="spk"><i class="tweeter"></i><i class="woofer"></i><i class="port"></i></div>' } }))));
+    box({ x, y: 60, z: 210, w: 90, d: 86, h: 160 }, { all: 'black', html: { fy: '<div class="spk"><i class="tweeter"></i><i class="woofer"></i><i class="port"></i></div>' } })).join(''),
+    { href: d.href('about/#music'), label: 'Studio monitors — What I listen to' }));
 
   // ---------- Chair ----------
   parts.push(obj('chair',
@@ -138,11 +139,12 @@ export function studioHTML(d: SceneData): string {
     face([790, 440, 238], [1, 0, 0], tilt, 120, 100, 'sheet', '<div class="paper"><b>SESSION SHEET</b><i></i><i></i><i></i><i></i><i></i></div>'),
     { href: d.href('resume/'), label: 'Session sheet — Résumé' }));
 
-  // ---------- Synth ----------
+  // ---------- Synth (About → what I'm building next) ----------
   const keys = rep(21, (i) => `<i${[1, 3, 6, 8, 10, 13, 15, 18, 20].includes(i) ? ' class="k"' : ''}></i>`);
   parts.push(obj('synth',
     box({ x: 820, y: 300, w: 10, d: 10, h: 80 }, 'chrome') + box({ x: 920, y: 300, w: 10, d: 10, h: 80 }, 'chrome') +
-    box({ x: 790, y: 260, z: 80, w: 180, d: 70, h: 16 }, { all: 'synth', html: { top: `<div class="keys">${keys}</div>` } })));
+    box({ x: 790, y: 260, z: 80, w: 180, d: 70, h: 16 }, { all: 'synth', html: { top: `<div class="keys">${keys}</div>` } }),
+    { href: d.href('about/#next'), label: 'Synth — Next session' }));
 
   return parts.join('');
 }

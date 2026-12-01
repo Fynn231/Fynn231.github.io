@@ -20,6 +20,21 @@
 | Branch | Owner | Scope |
 |---|---|---|
 | `main` | Claude Code | Live site; work on short-lived branches |
+| `content/personal-notes` | Claude Code | Personal notes (monitors, synth), public bio, record corrections. **Not merged = not live.** |
+
+## Personal notes + inventory pass (branch `content/personal-notes`, 2026-11-30)
+- [x] Studio monitors → About `#music` "What's on the monitors" (Korean EDM to R&B, from Fynn's chat request).
+- [x] Synth → About `#next` "Next session": a planned FL Studio automation agent, stated as not started.
+- [x] Sections can point the camera at their own object (`data-studio-obj`); deep links and refresh keep it.
+- [x] About opens with Fynn's approved public profile copy (`profile.bio`, from the 2026-11-30 experience inventory).
+- [x] Records: TA summary uses the approved copy (40+ students, two courses); SECU wording aligned; Vestas date
+      removed (inventory: sources conflict).
+- [x] Studio map on the home card lists Monitors and Synth.
+- Verified: `npm run check` 0 errors; `check:public` OK; Playwright 81 (one flaky 320 px responsive run passed on
+  re-run); screenshots of `/`, `/about/#music`, `/about/#next` at 1440×900 and `/about/` at 375×812 inspected.
+- **Kept out of the repo on purpose (public repo):** inventory entries still pending — Syntracts and Jasmine
+  internships, ESG/Bloomberg naming and metric, Landover ownership, front desk / RA, leadership, lab work, the
+  not-yet-started QC assignment — and every private evidence link. Add each only after Fynn approves its wording.
 
 ## Phase 4 — done (branch `feat/phase4-qa`)
 - [x] Screenshot sweep (11 routes × 6 viewports) inspected by eye; 6 findings fixed (Q1–Q6 in `docs/QA_REPORT.md`).

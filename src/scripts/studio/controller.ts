@@ -73,6 +73,10 @@ export function initStudio() {
     const f = main?.dataset.studioFocus || null;
     const m = location.hash.match(/^#rec-([\w-]+)$/);
     if (f === 'records' && m && base?.objs['record:' + m[1]]) return 'record:' + m[1];
+    // A section can point the camera at a different object, e.g. About #music → the monitors.
+    const sec = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const obj = sec?.closest<HTMLElement>('[data-studio-obj]')?.dataset.studioObj;
+    if (obj && base?.objs[obj]) return obj;
     return f;
   }
   function syncPage() { clearSolo(); focus(pageFocus()); }

@@ -159,3 +159,4 @@ body:has(main.page) .hint { display: none; }
 @media (max-height: 520px) and (orientation: landscape) { .stage, html[data-home] .stage { height: 78vh; } }
 .btn:disabled { background: transparent; color: var(--paper-faint); border: 1px dashed rgba(239,230,216,.22); opacity: 1; }
 @media (max-width: 380px) { .probar nav a { font-size: 12.5px; padding: 5px 6px; } .brand { font-size: 16px; } }
+.bio { margin: 0 0 18px; } .bio h2 { margin: 0 0 6px; font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); } .bio p { margin: 0; color: var(--paper-dim); }

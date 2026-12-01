@@ -91,8 +91,23 @@ test('studio map points at scene objects and opens the radio', async ({ page }) 
 
 test('about page renders the personal archive from content', async ({ page }) => {
   await page.goto('about/');
-  await expect(page.locator('.notebook h2')).toHaveText(['Music & production', 'What I work on', 'Education', 'Athletics', 'Why I build']);
+  await expect(page.locator('.notebook h2')).toHaveText(["What's on the monitors", 'Next session', 'What I work on', 'Education', 'Athletics', 'Why I build']);
   await expect(page.locator('#stage')).toHaveAttribute('data-focus', 'booth');
+});
+
+test('monitors and synth open their About notes and keep the camera on them', async ({ page }) => {
+  await page.goto('');
+  await page.locator('.obj[data-id="speakers"] .spk').first().click();
+  await expect(page).toHaveURL(/about\/#music$/);
+  await expect(page.locator('#music h2')).toHaveText("What's on the monitors");
+  await expect(page.locator('#stage')).toHaveAttribute('data-focus', 'speakers');
+  await page.goto('');
+  await page.getByRole('link', { name: 'Synth — Next session' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/about\/#next$/);
+  await expect(page.locator('#stage')).toHaveAttribute('data-focus', 'synth');
+  await page.reload();
+  await expect(page.locator('#stage')).toHaveAttribute('data-focus', 'synth');
 });
 
 test('back / forward and refresh keep the camera on the right object', async ({ page }) => {

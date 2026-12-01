@@ -56,20 +56,20 @@
   frame: plaque
   title: Technical Teaching Assistant
   period: Sep 2025 – May 2026
-  summary: Supported students in networking and cloud-related courses.
+  summary: Supported 40+ students across two infrastructure and cloud courses, troubleshooting AWS, Docker, Linux and networking issues.
   channels: [cloud, ba]
   visibility: public
   approvedBy: fynn
   approvedOn: 2026-11-30
-  evidence: [P1]
-  caveat: Resume-reported. Student and assignment counts omitted until confirmed.
+  evidence: [P1, inventory-2026-11-30]
+  caveat: Wording from Fynn's approved public profile copy (inventory 2026-11-30). Assignment count not used.
 - id: secu-case
   order: 6
   kind: award
   frame: plaque
   title: SECU × UMD Smith Case Competition — 1st place
   period: Apr 2024
-  summary: Five-person team. Market and competitor analysis and an advertising-budget recommendation.
+  summary: Five-person team. Market and competitor research and a budget comparison.
   channels: [ba, data]
   visibility: public
   approvedBy: fynn
@@ -81,11 +81,10 @@
   kind: award
   frame: plaque
   title: Vestas Power-to-X Case Competition — 1st place
-  period: Mar 2024
   summary: Six-person team. Modeled wind-energy economics and hydrogen/ammonia transport trade-offs.
   channels: [ba, data]
   visibility: public
   approvedBy: fynn
   approvedOn: 2026-11-30
   evidence: [P1]
-  caveat: Revenue and cost figures were projections and are omitted.
+  caveat: Revenue and cost figures were projections and are omitted. No date shown — sources conflict (inventory 2026-11-30).
