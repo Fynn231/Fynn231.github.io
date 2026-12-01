@@ -20,7 +20,26 @@
 | Branch | Owner | Scope |
 |---|---|---|
 | `main` | Claude Code | Live site; work on short-lived branches |
-| `feat/personal-world` | Claude Code | Entrance, Studio FM six stations, listening screen. **Not merged = not live.** |
+| `feat/daw-timeline` | Claude Code | DAW session timeline on Experience. **Not merged = not live.** |
+
+## Phase 6b — DAW session timeline (branch `feat/daw-timeline`, 2026-12-01)
+- [x] Fynn approved for public (2026-12-01, titles/orgs/dates only, no duties): Syntracts BA Intern May–Aug 2025,
+      Jasmine Energy Data Analyst Intern May–Aug 2024, Resident Assistant Jun 2023–May 2025, Front Desk Assistant
+      Jan 2023–Jun 2024, Alpha Kappa Psi Pledge Class President Feb–May 2024, College Success Scholars E-board
+      Aug 2022–Jan 2024, Division I Track & Field 2022–2023, Microbiology Research Laboratory Jan–Jun 2023,
+      UMD Aug 2022–May 2026. Projects shown undated.
+- [x] `src/data/timeline.yaml` (gated collection `timeline`), layout in `src/lib/timeline.ts`, `DawTimeline.astro` on
+      Experience: lanes with overlap rows, year ruler, NOW playhead, year-precision clips with soft edges, "Not on the
+      clock" bin for undated items, inspector, lane solo, zoom 1×–3.4×, Expand (wider panel). Clips are links to
+      "Timeline as a list", which holds the same facts and works without JS.
+- [x] Division I record now public (2022 – 2023); UMD record shows Aug 2022 – May 2026.
+- [x] Radio watchdog: if the audio clock stops advancing while "playing" (stuck/busy output device), the radio stops and
+      says no sound is reaching the speakers, instead of claiming to be on air. Tested by stubbing a frozen clock.
+- Verified: astro check 0; check:public OK (JS 15.9 KB, CSS 13.8 KB gz); Playwright 90/92 locally. The 2 failures are the
+  playback-progress tests: this Mac's audio output was stalled during the session (AudioContext "running" at 88.2 kHz
+  but currentTime frozen; reproduced with a bare page). CI (Linux) runs them before any deploy. Screenshots inspected:
+  Experience 1440×900 (fit and 1.6× zoom, inspector), 375×812.
+- Still excluded: Bloomberg/ESG, Landover, the not-yet-started QC assignment, every duty and metric not approved.
 
 ## Phase 6 — personal world (branch `feat/personal-world`, 2026-12-01)
 - [x] Hotfix on `main` (2b132a0): removed the incorrect "long-time favorite" line (Fynn: Skittles is not a favourite).

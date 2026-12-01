@@ -9,6 +9,7 @@ export const getProjects = async () => (await getCollection('projects', visible)
 export const getRecords = async () => (await getCollection('records', visible)).sort(byOrder);
 export const getChannels = async () => (await getCollection('channels')).sort(byOrder);
 export const getArchive = async () => (await getCollection('archive', visible)).sort(byOrder);
+export const getTimeline = async () => (await getCollection('timeline', visible)).sort(byOrder);
 export const getStations = async () => (await getCollection('stations')).sort(byOrder);
 
 /** Radio config for the client. Test builds (PUBLIC_AUDIO_FIXTURE=true) add a fixture station whose audio is

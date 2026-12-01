@@ -1,12 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getRecords, REVIEW } from '../../lib/content';
+import DawTimeline from '../../components/DawTimeline.astro';
 const records = await getRecords();
 ---
 <Base title="Experience" focus="records" current="experience">
   <p class="kicker">Wall of Records</p>
   <h1>Experience & milestones</h1>
   <p class="lede">The framed records are just a visual metaphor for real milestones. They aren't music-industry awards.</p>
+  <DawTimeline />
+  <h2 class="records-h">Wall of Records</h2>
   {records.length === 0 && <p class="empty-state">Experience entries are being confirmed and will appear here once approved.</p>}
   <ul class="record-list">
     {records.map((r) => (

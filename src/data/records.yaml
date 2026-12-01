@@ -7,6 +7,7 @@
   label: "#c8102e"
   title: Information Science
   org: University of Maryland
+  period: Aug 2022 – May 2026
   summary: Information Science degree with an Astronomy minor.
   channels: [ba, data]
   visibility: public
@@ -46,10 +47,14 @@
   frame: vinyl
   label: "#8fc27a"
   title: Division I Track & Field
-  summary: Story to be written with Fynn.
+  period: 2022 – 2023
+  summary: Competed in Division I track & field.
   channels: []
-  evidence: []
-  caveat: No evidence in the handoff yet. Needs Fynn's own account (event, years, school).
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+  caveat: Years approved by Fynn 2026-12-01; event and school not stated.
 - id: ta
   order: 5
   kind: experience

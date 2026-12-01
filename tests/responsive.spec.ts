@@ -13,9 +13,10 @@ for (const [name, width, height] of SIZES) {
       const over = await page.evaluate(() => {
         const o = document.documentElement.scrollWidth - window.innerWidth;
         if (o <= 0) return o;
-        const wide = [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4)
+        const wide = [...document.querySelectorAll('body *')].filter((e) => !e.closest('#stage') && e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4)
           .map((e) => `${e.tagName}.${String((e as HTMLElement).className).slice(0, 40)}→${Math.round(e.getBoundingClientRect().right)}`);
-        return `${o}px: ${wide.join(' | ')}`;
+        const st = document.getElementById('stage')!, cs = getComputedStyle(st);
+        return `${location.pathname} ${o}px stage[contain=${cs.contain} overflow=${cs.overflow} pos=${cs.position} w=${Math.round(st.getBoundingClientRect().width)} sw=${st.scrollWidth}] ${document.readyState}: ${wide.join(' | ')}`;
       });
       expect(over, `/${r}`).toBeLessThanOrEqual(0);
       const box = await page.getByRole('navigation', { name: 'Professional' }).getByRole('link', { name: 'Résumé' }).boundingBox();

@@ -23,8 +23,13 @@ test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ p
     expect((await page.request.get(`projects/${draft}/`)).status(), draft).toBe(404);
   }
   await page.goto('experience/');
-  await expect(page.locator('.record-list li')).toHaveCount(6);
-  await expect(page.getByText('Division I Track & Field')).toHaveCount(0);
+  await expect(page.locator('.record-list li')).toHaveCount(7);
+  await expect(page.locator('.record-list').getByText('Division I Track & Field', { exact: true })).toBeVisible();
+  // Timeline: approved 2026-12-01 entries only; pending inventory items never ship.
+  await expect(page.locator('.lane .clip')).toHaveCount(11);
+  await expect(page.locator('.bin-clip')).toHaveCount(6);
+  for (const pending of ['Bloomberg', 'Landover', 'Gilead', 'Fountain Group', 'Syntracts Business'])
+    await expect(page.getByText(pending, { exact: false })).toHaveCount(0);
   await page.goto('about/');
   await expect(page.locator('.notebook h2')).toHaveText(["What's on the monitors", 'Next session']);
   await expect(page.getByRole('img', { name: /Illustrated studio host/ })).toBeVisible();

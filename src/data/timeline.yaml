@@ -1,0 +1,186 @@
+# Session timeline (Experience page, DAW view). Titles, organisations and dates only: duties stay out until confirmed.
+# Approval: entries from the 2026-11-30 approval (education, TA, case competitions, certifications, projects) and
+# Fynn's timeline approval on 2026-12-01 (jobs, leadership, athletics, lab, education dates).
+# Dates: "YYYY-MM", or "YYYY" for year-only precision (drawn with soft edges). No start = undated (shown in the UNDATED zone).
+- id: umd
+  lane: education
+  order: 1
+  title: B.S. Information Science, minor in Astronomy
+  org: University of Maryland, College Park
+  start: "2022-08"
+  end: "2026-05"
+  link: experience/#rec-umd
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [P1, P4, inventory-2026-11-30, chat-2026-12-01]
+- id: front-desk
+  lane: work
+  order: 2
+  title: Front Desk Assistant
+  org: University of Maryland
+  start: "2023-01"
+  end: "2024-06"
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: ra
+  lane: work
+  order: 3
+  title: Resident Assistant
+  org: UMD Resident Life
+  start: "2023-06"
+  end: "2025-05"
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: jasmine
+  lane: work
+  order: 4
+  title: Data Analyst Intern
+  org: Jasmine Energy
+  start: "2024-05"
+  end: "2024-08"
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: syntracts
+  lane: work
+  order: 5
+  title: Business Analyst Intern
+  org: Syntracts
+  start: "2025-05"
+  end: "2025-08"
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: ta
+  lane: work
+  order: 6
+  title: Technical Teaching Assistant
+  org: UMD College of Information
+  start: "2025-09"
+  end: "2026-05"
+  note: Supported 40+ students across two infrastructure and cloud courses.
+  link: experience/#rec-ta
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1, inventory-2026-11-30]
+- id: css
+  lane: leadership
+  order: 7
+  title: Executive Board, Program Development
+  org: College Success Scholars
+  start: "2022-08"
+  end: "2024-01"
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: akpsi
+  lane: leadership
+  order: 8
+  title: Pledge Class President
+  org: Alpha Kappa Psi
+  start: "2024-02"
+  end: "2024-05"
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: d1
+  lane: athletics
+  order: 9
+  title: Division I Track & Field
+  start: "2022"
+  end: "2023"
+  link: experience/#rec-d1
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: microbio
+  lane: research
+  order: 10
+  title: Microbiology Research Laboratory
+  org: University of Maryland
+  start: "2023-01"
+  end: "2023-06"
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-12-01
+  evidence: [inventory-2026-11-30, chat-2026-12-01]
+- id: secu
+  lane: awards
+  order: 11
+  title: SECU × UMD Smith Case Competition — 1st place
+  start: "2024-04"
+  end: "2024-04"
+  link: experience/#rec-secu-case
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1]
+- id: vestas
+  lane: awards
+  order: 12
+  title: Vestas Power-to-X Case Competition — 1st place
+  note: Date not shown (sources conflict).
+  link: experience/#rec-vestas-case
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1]
+- id: aws
+  lane: certifications
+  order: 13
+  title: AWS Certified Developer – Associate
+  link: experience/#rec-aws
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1, P4]
+- id: secplus
+  lane: certifications
+  order: 14
+  title: CompTIA Security+
+  link: experience/#rec-secplus
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1, P4]
+- id: studyroom
+  lane: projects
+  order: 15
+  title: StudyRoom
+  note: In development
+  link: projects/studyroom/
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1]
+- id: avion
+  lane: projects
+  order: 16
+  title: Avion
+  note: In development
+  link: projects/avion/
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1]
+- id: careeros
+  lane: projects
+  order: 17
+  title: CareerOS
+  note: Development paused
+  link: projects/careeros/
+  visibility: public
+  approvedBy: fynn
+  approvedOn: 2026-11-30
+  evidence: [P1]

@@ -1,0 +1,168 @@
+---
+/* Session timeline: Fynn's history laid out like tracks in a DAW arrangement view.
+   Static HTML (clips are links to the list below, so it works without JS); JS adds the inspector, lane solo and
+   a wider panel. The list under it carries the same information in résumé form. */
+import { getTimeline, url } from '../lib/content';
+import { layout, LANE_META } from '../lib/timeline';
+const items = (await getTimeline()).map((t) => ({ id: t.id, ...t.data }));
+const FROM = '2022-01', TO = '2026-12';
+const L = layout(items, FROM, TO);
+const now = new Date();
+const nowIdx = now.getFullYear() * 12 + now.getMonth();
+const t0 = 2022 * 12;
+const nowLeft = nowIdx >= t0 && nowIdx < L.t1 ? L.pct(nowIdx - t0 + 0.5) : null;
+const all = [...L.lanes.flatMap((l) => l.clips), ...L.bin];
+const byLane = Object.keys(LANE_META).map((lane) => ({ lane, ...LANE_META[lane], items: all.filter((c) => c.lane === lane) })).filter((l) => l.items.length);
+---
+{items.length > 0 && (
+<section class="daw" id="timeline" aria-labelledby="daw-h">
+  <div class="daw-top">
+    <div>
+      <p class="kicker">Arrangement view</p>
+      <h2 id="daw-h">Session timeline</h2>
+    </div>
+    <div class="daw-lcd" aria-hidden="true"><span>2022</span><b>→</b><span>NOW</span></div>
+    <div class="daw-zoom" role="group" aria-label="Timeline zoom" hidden>
+      <button class="zoom-out" type="button" aria-label="Zoom out">−</button><output class="zoom-v">1×</output><button class="zoom-in" type="button" aria-label="Zoom in">+</button>
+    </div>
+    <button class="daw-expand" type="button" aria-pressed="false" hidden>Expand</button>
+  </div>
+  <p class="daw-help">Each track is a part of my life; each clip is a chapter. Select a clip to inspect it.</p>
+  <div class="daw-scroll" tabindex="0" role="region" aria-label="Timeline tracks (scrolls sideways)">
+    <div class="daw-grid">
+      <div class="daw-ruler" aria-hidden="true">
+        <div class="lane-head ruler-head">TRACKS</div>
+        <div class="ruler-track">
+          {L.quarters.map((q) => <i style={`left:${q}%`}></i>)}
+          {L.years.map((y) => <span style={`left:${y.left}%`}>{y.year}</span>)}
+        </div>
+      </div>
+      {L.lanes.map((lane) => (
+        <div class="lane" data-lane={lane.lane} style={`--c:${lane.color};--rows:${lane.rows}`}>
+          <div class="lane-head">
+            <i class="lane-color" aria-hidden="true"></i>
+            <span class="lane-name">{lane.label}</span>
+            <button class="lane-solo" type="button" aria-pressed="false" aria-label={`Solo ${lane.label}`} title="Solo this track" hidden>S</button>
+          </div>
+          <div class="lane-track">
+            {lane.clips.map((c) => (
+              <a class:list={['clip', { approx: c.approx, undated: c.undated }]} href={`#tl-${c.id}`} data-id={c.id}
+                 style={`left:${c.left}%;width:${c.width}%;--row:${c.row}`}
+                 aria-label={`${c.title}${c.org ? ', ' + c.org : ''}, ${c.dates}`}>
+                <span class="clip-wave" aria-hidden="true"></span>
+                <b>{c.title}</b><small>{c.dates}</small>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+      {nowLeft !== null && <div class="playhead" style={`--x:${nowLeft}`} aria-hidden="true"><span>NOW</span></div>}
+    </div>
+  </div>
+  {L.bin.length > 0 && (
+    <div class="daw-bin">
+      <p class="bin-h">Not on the clock <span>undated or ongoing</span></p>
+      <ul>
+        {L.bin.map((c) => (
+          <li><a class="clip bin-clip" href={`#tl-${c.id}`} data-id={c.id} style={`--c:${LANE_META[c.lane].color}`} aria-label={`${c.title}, ${LANE_META[c.lane].label}${c.note ? ', ' + c.note : ', undated'}`}>
+            <b>{c.title}</b><small>{c.note || LANE_META[c.lane].label}</small>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  )}
+  <div class="daw-inspector" aria-live="polite">
+    <p class="insp-empty">No clip selected.</p>
+  </div>
+  <h3 class="tl-list-h">Timeline as a list</h3>
+  <div class="tl-list">
+    {byLane.map((lane) => (
+      <section style={`--c:${lane.color}`} aria-label={lane.label}>
+        <h4>{lane.label}</h4>
+        <ul>
+          {lane.items.map((c) => (
+            <li id={`tl-${c.id}`} data-id={c.id} data-lane={lane.label} data-months={c.months ?? ''}>
+              <b>{c.title}</b>
+              {c.org && <span class="tl-org">{c.org}</span>}
+              <span class="tl-dates">{c.undated ? 'Undated' : c.dates}</span>
+              {c.note && <span class="tl-note">{c.note}</span>}
+              {c.link && <a class="tl-more" href={url(c.link)}>More about this →</a>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</section>
+)}
+<script>
+  function initDaw() {
+    const daw = document.getElementById('timeline');
+    if (!daw || daw.dataset.ready) return;
+    daw.dataset.ready = '1';
+    const insp = daw.querySelector<HTMLElement>('.daw-inspector')!;
+    const scroll = daw.querySelector<HTMLElement>('.daw-scroll')!;
+    function select(id: string, focusInspector = false) {
+      daw!.querySelectorAll('.clip.selected').forEach((c) => c.classList.remove('selected'));
+      const clip = daw!.querySelector<HTMLElement>(`.clip[data-id="${CSS.escape(id)}"]`);
+      const li = daw!.querySelector<HTMLElement>(`#tl-${CSS.escape(id)}`);
+      if (!clip || !li) return;
+      clip.classList.add('selected');
+      clip.setAttribute('aria-current', 'true');
+      const m = Number(li.dataset.months);
+      const dur = m ? ` · ${m < 12 ? `${m} month${m > 1 ? 's' : ''}` : `${Math.round((m / 12) * 10) / 10} years`}` : '';
+      const lane = ((clip.closest('.lane') as HTMLElement) || clip).style.getPropertyValue('--c');
+      insp.style.setProperty('--c', lane);
+      insp.innerHTML = '';
+      const tag = document.createElement('p'); tag.className = 'insp-lane'; tag.textContent = li.dataset.lane || ''; insp.append(tag);
+      const body = li.cloneNode(true) as HTMLElement; body.removeAttribute('id'); body.className = 'insp-body';
+      const dates = body.querySelector('.tl-dates'); if (dates && dur && !dates.textContent!.includes('Undated')) dates.textContent += dur;
+      insp.append(body);
+      if (focusInspector) insp.focus();
+    }
+    insp.tabIndex = -1;
+    daw.querySelectorAll<HTMLAnchorElement>('.clip').forEach((c) => c.addEventListener('click', (e) => { e.preventDefault(); daw.querySelectorAll('.clip[aria-current]').forEach((x) => x.removeAttribute('aria-current')); select(c.dataset.id!); }));
+    // Zoom: 1× fits 2022 → now in the panel; zooming in widens the arrangement (labels get room), like a DAW.
+    const Z = [1, 1.6, 2.4, 3.4];
+    let zi = innerWidth < 761 ? 2 : 0;
+    const grid = daw.querySelector<HTMLElement>('.daw-grid')!;
+    const zoomBox = daw.querySelector<HTMLElement>('.daw-zoom')!;
+    zoomBox.hidden = false;
+    function setZoom(i: number, keepEnd = true) {
+      zi = Math.max(0, Math.min(Z.length - 1, i));
+      grid.style.setProperty('--zoom', String(Z[zi]));
+      daw!.querySelector('.zoom-v')!.textContent = Z[zi] + '×';
+      daw!.querySelector<HTMLButtonElement>('.zoom-out')!.disabled = zi === 0;
+      daw!.querySelector<HTMLButtonElement>('.zoom-in')!.disabled = zi === Z.length - 1;
+      scroll.scrollLeft = keepEnd && zi > 0 ? scroll.scrollWidth : 0;
+    }
+    daw.querySelector('.zoom-in')!.addEventListener('click', () => setZoom(zi + 1));
+    daw.querySelector('.zoom-out')!.addEventListener('click', () => setZoom(zi - 1));
+    setZoom(zi);
+    // Lane solo: dims the other tracks (a real filter, not decoration).
+    daw.querySelectorAll<HTMLButtonElement>('.lane-solo').forEach((b) => {
+      b.hidden = false;
+      b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        daw.querySelectorAll('.lane-solo').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', String(on));
+        daw.classList.toggle('soloing', on);
+        daw.querySelectorAll('.lane').forEach((l) => l.classList.toggle('soloed', on && l.contains(b)));
+      });
+    });
+    // Expand: widens the page panel on desktop so the arrangement has room.
+    const ex = daw.querySelector<HTMLButtonElement>('.daw-expand')!;
+    ex.hidden = false;
+    ex.addEventListener('click', () => {
+      const on = !document.documentElement.classList.contains('wide-page');
+      document.documentElement.classList.toggle('wide-page', on);
+      ex.setAttribute('aria-pressed', String(on));
+      ex.textContent = on ? 'Collapse' : 'Expand';
+      requestAnimationFrame(() => setZoom(zi));
+    });
+    if (location.hash.startsWith('#tl-')) select(location.hash.slice(4));
+  }
+  initDaw();
+  document.addEventListener('astro:page-load', initDaw);
+  document.addEventListener('astro:before-swap', () => document.documentElement.classList.remove('wide-page'));
+</script>

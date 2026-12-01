@@ -110,4 +110,24 @@ const archive = defineCollection({
   schema: z.object({ title: z.string(), body: z.string(), order: z.number(), ...gate }).refine(gated, gateMsg),
 });
 
-export const collections = { projects, records, channels, stations, archive };
+const ym = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/);
+export const LANES = ['education', 'work', 'leadership', 'athletics', 'research', 'awards', 'certifications', 'projects'] as const;
+const timeline = defineCollection({
+  loader: file('src/data/timeline.yaml'),
+  schema: z.object({
+    lane: z.enum(LANES),
+    order: z.number(),
+    title: z.string(),
+    org: z.string().optional(),
+    /** "YYYY-MM" or "YYYY" (year precision). Omit both for an undated entry. */
+    start: ym.optional(),
+    end: ym.optional(),
+    note: z.string().optional(),
+    /** Internal path (base-relative), e.g. "projects/avion/". */
+    link: z.string().regex(/^[a-z0-9/#-]+$/).optional(),
+    ...gate,
+  }).refine(gated, gateMsg).refine((t) => !t.end || !!t.start, { message: 'An end date needs a start date.' })
+    .refine((t) => !t.start || !t.end || t.end >= t.start, { message: 'Timeline end is before start.' }),
+});
+
+export const collections = { projects, records, channels, stations, archive, timeline };

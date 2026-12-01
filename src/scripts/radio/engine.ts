@@ -43,6 +43,20 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
 
   const emit = () => listeners.forEach(fn => fn(api.snapshot()));
 
+  // Watchdog: if the audio clock stops advancing while we report "playing" (e.g. the output device is busy or
+  // disconnected), say so instead of claiming to be on air.
+  const NO_OUTPUT = 'No sound is reaching your speakers: the audio output isn\'t responding. Check your sound settings, then press play again.';
+  let dog = 0, dogT = 0, dogWall = 0;
+  function watch() {
+    clearInterval(dog); dogT = ctx.currentTime; dogWall = performance.now();
+    dog = setInterval(() => {
+      if (S.state !== 'playing') { clearInterval(dog); return; }
+      const now = performance.now();
+      if (ctx.currentTime > dogT + 0.05) { dogT = ctx.currentTime; dogWall = now; return; }
+      if (now - dogWall > 2500) { clearInterval(dog); stopSeq(); if (fileSrc) stopFile(0); try { ctx.suspend(); } catch {} S.state = 'error'; S.error = NO_OUTPUT; emit(); }
+    }, 500);
+  }
+
   function init() {
     if (ctx) return true;
     if (!AC) { S.state = 'unavailable'; S.error = 'Web Audio is not supported in this browser.'; emit(); return false; }
@@ -332,9 +346,9 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
       try { await ctx.resume(); } catch (e) { S.state = 'error'; S.error = 'Audio could not start.'; emit(); return; }
       if (ctx.state !== 'running') { S.state = 'error'; S.error = 'The browser blocked audio.'; emit(); return; }
       if (!crackle) startCrackle();
-      if (isFiles()) { setCrackle(false); if (resumingFile) { S.state = 'playing'; S.error = null; emit(); } else { failures = 0; await startFile(); } return; }
+      if (isFiles()) { setCrackle(false); if (resumingFile) { S.state = 'playing'; S.error = null; emit(); } else { failures = 0; await startFile(); } if (S.state === 'playing') watch(); return; }
       setCrackle(true);
-      startSeq(); S.state = 'playing'; S.error = null; emit();
+      startSeq(); S.state = 'playing'; S.error = null; emit(); watch();
     },
     pause() { if (!ctx) return; loadToken++; stopSeq(); ctx.suspend(); S.state = 'paused'; emit(); },
     toggle() { S.state === 'playing' ? api.pause() : api.play(); },

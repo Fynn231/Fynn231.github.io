@@ -87,3 +87,16 @@ test('open station panel stays below the top bar on short laptop screens', async
     await page.getByRole('button', { name: 'Close radio controls' }).click();
   }
 });
+
+test('if the audio clock stalls, the radio says so instead of claiming to be on air', async ({ page }) => {
+  // Simulate a stuck output device: the context reports "running" but its clock never moves.
+  await page.addInitScript(() => {
+    const d = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime')!;
+    Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { get() { return Math.min(d.get!.call(this), 0.01); } });
+  });
+  await page.goto('');
+  await page.locator('.dock-bar .dock-play').click();
+  await expect(page.locator('.dock-bar .dock-state')).toHaveText('Error', { timeout: 6000 });
+  await page.getByRole('button', { name: 'Stations' }).click();
+  await expect(page.locator('.dock-msg')).toContainText('No sound is reaching your speakers');
+});
