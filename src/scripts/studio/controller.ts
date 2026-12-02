@@ -45,7 +45,14 @@ export function initStudio() {
     apply(focused ? target(focused) : homeCam(), true);
   }
   // On the home page, nudge the room right so the intro card doesn't cover it.
-  function homeCam(): Cam { const intro = document.querySelector<HTMLElement>('main.intro'); return intro && innerWidth > 1100 && getComputedStyle(intro).position === 'fixed' ? { ...fit, tx: fit.tx + 120 } : fit; }
+  // On the home page, fit the room into the space right of the intro card so the card covers nothing.
+  function homeCam(): Cam {
+    const intro = document.querySelector<HTMLElement>('main.intro');
+    if (!intro || innerWidth <= 1100 || getComputedStyle(intro).position !== 'fixed') return fit;
+    const sr = stage!.getBoundingClientRect(), b = base!.all, left = intro.getBoundingClientRect().right - sr.left + 16, pad = 24;
+    const w = sr.width - left - pad, s = Math.min((w) / b.w, (sr.height - pad * 2) / b.h);
+    return { s, tx: left + (w - b.w * s) / 2 - b.x * s, ty: (sr.height - b.h * s) / 2 - b.y * s };
+  }
   function target(id: string): Cam {
     const r = id === 'room' ? base!.all : base!.objs[id]; if (!r) return fit;
     const sr = stage!.getBoundingClientRect();
