@@ -22,6 +22,16 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Studio host → illustrated Fynn (2026-12-02, on `main`, published with Fynn's approval)
+- Replaced the original violet-haired host on About › "What's on the monitors" with an anime-style Fynn drawn in SVG.
+  Fynn's own profile avatar was the reference for the cornrows, heart braid, earring and chain. No image file is copied.
+- Interactive: eyes and head follow the pointer (off under reduced motion). Clicking him, or the "Talk to Fynn ↻" button,
+  cycles five true lines (`music.hostLines`) with a talk/smile reaction. Headphones sit around his neck and go on when
+  Studio FM plays. The button is `hidden` until JS runs, so without JS there's no dead control.
+- Verified: `npm run check` 0 errors; `check:public` OK (CSS 16.7 KB gz); `npm test` 98 passed plus 1 flaky 320px
+  overflow on /projects/avion/ (passed 3/3 on rerun, page untouched). Screenshots at desktop and 375×812.
+- Published 2026-12-02 after Fynn said "Merge and publish".
+
 ## Phase 7 — studio world (branch `feat/studio-world`, 2026-12-01)
 Fynn: "build all the other stuff now … for the astronomy window … the skills picked up". Source: résumé PDF
 (2026-12-01, read locally; the PDF and phone number are NOT in the repo).

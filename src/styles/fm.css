@@ -71,6 +71,19 @@ html[data-radio="playing"][data-station="overclock"] .screen, html[data-radio="p
 .host .bob { animation: host-bob 1.6s ease-in-out infinite; transform-origin: 120px 200px; }
 html[data-radio="playing"] .host .bob { animation-duration: .86s; }
 .host .eye { animation: host-blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
+.host.live { cursor: pointer; }
+.host .head { transform-origin: 126px 162px; transition: transform .25s ease-out; }
+.host .ph-on { opacity: 0; transition: opacity .5s; } .host .ph-neck { transition: opacity .5s; }
+html[data-radio="playing"] .host .ph-on { opacity: 1; } html[data-radio="playing"] .host .ph-neck { opacity: 0; }
+.host .mouth-s, .host .mouth-o { opacity: 0; }
+.host.react .mouth-n { opacity: 0; } .host.react .mouth-o { animation: host-talk .9s steps(1) 1; } .host.react .mouth-s { animation: host-smile 1.9s steps(1) 1; }
+.host.react .brow { transform: translateY(-1.6px); transition: transform .2s; }
+.host.react .bob { animation: host-hop .5s ease-out 1, host-bob 1.6s ease-in-out .5s infinite; }
+@keyframes host-talk { 0%, 24%, 48%, 72% { opacity: 1; } 12%, 36%, 60%, 100% { opacity: 0; } }
+@keyframes host-smile { 0% { opacity: 0; } 47%, 100% { opacity: 1; } }
+@keyframes host-hop { 40% { transform: translateY(-5px); } }
+.listen .host-talk { position: absolute; left: 10px; top: 10px; z-index: 2; padding: 5px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--station, #c99ac0) 60%, transparent); background: rgba(20,14,30,.72); color: #fff6e8; font: 600 11px/1 var(--ui); cursor: pointer; }
+.listen .host-talk:hover, .listen .host-talk:focus-visible { background: color-mix(in srgb, var(--station, #c99ac0) 30%, #140e1e); }
 .host .notes text { animation: note-float 3.4s ease-in-out infinite; } .host .notes .n2 { animation-delay: 1.1s; } .host .notes .n3 { animation-delay: 2.2s; }
 .host .twinkle { animation: twinkle 3s ease-in-out infinite; }
 @keyframes host-bob { 50% { transform: translateY(2.5px) rotate(-1deg); } }
@@ -89,4 +102,4 @@ html[data-radio="playing"] .host .bob { animation-duration: .86s; }
 .families .refs { font-size: 13px; color: var(--paper-dim); }
 .listen-body .thread { color: var(--paper); font-style: italic; }
 .listen-body .fine { font-size: 11.5px; color: var(--paper-faint); }
-@media (prefers-reduced-motion: reduce) { .host *, .host .bob { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .host *, .host .bob { animation: none !important; transition: none !important; } .host.react .mouth-s { opacity: 1; } }

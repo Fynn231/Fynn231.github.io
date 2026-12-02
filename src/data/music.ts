@@ -2,7 +2,15 @@
  *  Taste references only: no audio by these artists is hosted or played on this site, and no playlist links
  *  are published without Fynn's explicit approval. Genres are approximate, not listening statistics. */
 export const music = {
-  hello: "Hi! I keep the monitors warm. Here's what Fynn's been listening to.",
+  hello: "Hey, I'm Fynn. Well, the anime version. Here's what's been on my monitors lately.",
+  /* Lines the illustrated Fynn cycles through when a visitor talks to him. Only true statements about the site. */
+  hostLines: [
+    "Turn on Studio FM and I'll put my headphones on.",
+    'Every station plays original sketches in moods I like, never the artists\' own recordings.',
+    "The night window on the Skills page maps what I've picked up, one constellation per area.",
+    'Scroll down to the synth. With it focused, A through ; on your keyboard plays notes.',
+    'Short on time? The Résumé link in the top bar has everything on one page.',
+  ],
   intro: "Music is part of my everyday life. I'm almost always listening to something.",
   families: [
     { name: 'R&B & soul', tags: 'Alternative R&B · UK R&B · Neo-soul · Trap-soul', refs: ['Odeal', 'Sasha Keable', 'Khari Taurii', 'Daniel Caesar', 'Jhené Aiko'], color: '#c99ac0' },

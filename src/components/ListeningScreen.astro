@@ -1,51 +1,90 @@
 ---
-/* "What's on the monitors": a studio screen hosted by an original illustrated character (drawn here in SVG,
-   not based on any existing character). Her headphones glow in the current Studio FM station colour. */
+/* "What's on the monitors": a studio screen hosted by an illustrated, anime-style Fynn (original SVG drawing; his
+   own profile avatar was the reference for the cornrows, heart braid, earring and chain). His headphones sit around
+   his neck and go on when Studio FM plays; the cups glow in the current station colour. Talking to him cycles
+   through short, true lines about the site. Without JS he still renders with his greeting; the talk button only
+   appears once the script is running, so there is never a control that does nothing. */
 import { music } from '../data/music';
 interface Props { id: string; title: string; draft?: string }
 const { id, title, draft } = Astro.props;
 const stars = [[18, 22, 1.2], [44, 14, .8], [70, 30, 1], [196, 18, 1.3], [222, 40, .8], [206, 70, 1], [30, 64, .9], [180, 46, .7], [12, 110, .8], [228, 120, 1]];
+// Cornrows: each row runs from the front hairline straight back over the crown.
+const rows: [number, number, number, number, number, number][] = [
+  [84, 98, 100, 52, 150, 50], [88, 96, 110, 60, 164, 62], [94, 94, 122, 66, 174, 80],
+  [104, 93, 134, 74, 178, 100], [116, 95, 142, 84, 176, 118], [128, 98, 150, 96, 170, 134], [138, 101, 156, 110, 164, 146],
+];
+const braid = ([a, b, c, d, e, f]: number[]) => `M${a} ${b} Q${c} ${d} ${e} ${f}`;
 ---
 <section id={id} class="listen" data-studio-obj="speakers" aria-labelledby={`${id}-h`}>
   <div class="listen-bezel">
     <div class="listen-bar" aria-hidden="true"><span>MONITOR A · NOW LISTENING</span><i></i><i></i><i></i></div>
     <div class="listen-stage">
-      <svg class="host" viewBox="0 0 240 230" role="img" aria-label="Illustrated studio host: a girl with long violet hair and glowing headphones, nodding along to music">
+      <svg class="host" viewBox="0 0 240 230" role="img" aria-label="Illustrated studio host: an anime-style drawing of Fynn with cornrows, a heart braid, a silver earring and chain, and headphones">
         <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1230"/><stop offset=".65" stop-color="#3a1f4a"/><stop offset="1" stop-color="#6b3a3a"/></linearGradient>
-          <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a48"/><stop offset=".55" stop-color="#7c5cc8"/><stop offset="1" stop-color="#f2b36b"/></linearGradient>
-          <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3470"/><stop offset="1" stop-color="#2c1f45"/></linearGradient>
-          <radialGradient id="moon"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#f2c27a"/></radialGradient>
+          <linearGradient id="fh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1230"/><stop offset=".65" stop-color="#3a1f4a"/><stop offset="1" stop-color="#6b3a3a"/></linearGradient>
+          <radialGradient id="fh-moon"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#f2c27a"/></radialGradient>
+          <linearGradient id="fh-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4b34"/><stop offset="1" stop-color="#5b3726"/></linearGradient>
+          <clipPath id="fh-cap"><path d="M82 100 Q80 64 110 54 Q146 42 170 64 Q184 86 178 116 Q174 136 165 148 Q160 138 158 128 Q156 112 150 106 Q142 100 134 101 Q120 97 108 93 Q94 91 84 100 Z"/></clipPath>
+          <clipPath id="fh-eye-n"><path d="M100 115 Q112 106 124 113 Q114 121 101 119 Z"/></clipPath>
+          <clipPath id="fh-eye-f"><path d="M87 114 Q92 109 97 112 Q93 118 88 117 Z"/></clipPath>
         </defs>
-        <rect width="240" height="230" fill="url(#sky)"/>
+        <rect width="240" height="230" fill="url(#fh-sky)"/>
         {stars.map(([x, y, r], i) => <circle class="twinkle" style={`animation-delay:${(i * 0.37) % 3}s`} cx={x} cy={y} r={r} fill="#fff4dc"/>)}
-        <circle cx="200" cy="34" r="13" fill="url(#moon)" opacity=".9"/><circle cx="206" cy="30" r="11" fill="#2a1840" opacity=".85"/>
+        <circle cx="200" cy="34" r="13" fill="url(#fh-moon)" opacity=".9"/><circle cx="206" cy="30" r="11" fill="#2a1840" opacity=".85"/>
         <g class="notes" fill="var(--station, #c99ac0)">
           <text class="n1" x="30" y="150" font-size="18">♪</text><text class="n2" x="196" y="128" font-size="15">♫</text><text class="n3" x="44" y="104" font-size="12">♪</text>
         </g>
         <g class="bob">
-          <path d="M66 112 Q60 44 120 40 Q180 44 174 112 L184 222 Q150 234 120 230 Q90 234 56 222 Z" fill="url(#hair)"/>
-          <path d="M58 230 Q60 196 120 188 Q180 196 182 230 Z" fill="#2a2233"/>
-          <path d="M92 196 Q120 214 148 196" fill="none" stroke="#3d3249" stroke-width="6" stroke-linecap="round"/>
-          <path d="M109 204 L107 228 M131 204 L133 228" stroke="#f2a74b" stroke-width="2" stroke-linecap="round"/>
-          <rect x="111" y="164" width="18" height="26" rx="6" fill="#eccab4"/>
-          <path d="M78 110 Q78 158 120 176 Q162 158 162 110 Q162 72 120 70 Q78 72 78 110 Z" fill="#f9e2d2"/>
-          <g class="eye"><ellipse cx="101" cy="126" rx="11" ry="13" fill="#fff"/><ellipse cx="102" cy="127" rx="8.5" ry="11" fill="url(#iris)"/><ellipse cx="102" cy="128" rx="3.6" ry="5.6" fill="#1a1028"/><circle cx="98.5" cy="122" r="3" fill="#fff"/><circle cx="105" cy="132" r="1.4" fill="#fff"/><path d="M89 117 Q101 109 113 116" fill="none" stroke="#2a1a30" stroke-width="3" stroke-linecap="round"/></g>
-          <g class="eye"><ellipse cx="139" cy="126" rx="11" ry="13" fill="#fff"/><ellipse cx="138" cy="127" rx="8.5" ry="11" fill="url(#iris)"/><ellipse cx="138" cy="128" rx="3.6" ry="5.6" fill="#1a1028"/><circle cx="134.5" cy="122" r="3" fill="#fff"/><circle cx="141" cy="132" r="1.4" fill="#fff"/><path d="M127 116 Q139 109 151 117" fill="none" stroke="#2a1a30" stroke-width="3" stroke-linecap="round"/></g>
-          <ellipse cx="94" cy="146" rx="7" ry="3.5" fill="#ff9fb2" opacity=".55"/><ellipse cx="146" cy="146" rx="7" ry="3.5" fill="#ff9fb2" opacity=".55"/>
-          <path d="M120 141 l1 3" stroke="#dfae98" stroke-width="1.5" stroke-linecap="round"/>
-          <path d="M113 154 Q120 161 127 154" fill="#b5485e" stroke="#b5485e" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M74 114 Q70 60 120 56 Q172 58 166 114 Q158 92 148 84 Q145 100 133 104 Q131 88 123 80 Q115 98 99 102 Q103 88 96 82 Q85 96 74 114 Z" fill="url(#hair)"/>
-          <path d="M78 106 Q68 150 80 190 Q88 160 88 122 Z M162 106 Q172 150 160 190 Q152 160 152 122 Z" fill="url(#hair)"/>
-          <path d="M96 68 Q120 60 144 68" fill="none" stroke="#7a62a8" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-          <path d="M68 104 Q70 36 120 34 Q170 36 172 104" fill="none" stroke="#1d1820" stroke-width="9" stroke-linecap="round"/>
-          <path d="M74 92 Q80 42 120 40" fill="none" stroke="#f2a74b" stroke-width="1.6" opacity=".7"/>
-          <rect x="56" y="96" width="22" height="36" rx="10" fill="#1d1820"/><rect class="cup" x="61" y="102" width="12" height="24" rx="6"/>
-          <rect x="162" y="96" width="22" height="36" rx="10" fill="#1d1820"/><rect class="cup" x="167" y="102" width="12" height="24" rx="6"/>
-          <path d="M150 64 l5 -6 l3 7 z" fill="#f2a74b"/><circle cx="154" cy="62" r="2" fill="#ffd28f"/>
+          <path class="ph-neck" d="M98 188 Q126 168 156 186" fill="none" stroke="#1d1820" stroke-width="6" stroke-linecap="round"/>
+          <path d="M42 232 Q46 198 92 190 Q112 186 126 194 Q142 186 162 190 Q202 198 206 232 Z" fill="#17151c"/>
+          <path d="M110 156 L112 193 Q126 199 142 191 L141 154 Z" fill="url(#fh-skin)"/>
+          <path d="M110 162 Q126 178 141 160 L141 172 Q126 184 111 175 Z" fill="#3f261a" opacity=".55"/>
+          <path d="M103 191 Q126 205 150 189" fill="none" stroke="#2a2731" stroke-width="4" stroke-linecap="round"/>
+          <path d="M104 193 Q126 212 150 191" fill="none" stroke="#dfe3ea" stroke-width="3.4" stroke-dasharray="3 1.4"/>
+          <path d="M104 193 Q126 212 150 191" fill="none" stroke="#8d96a3" stroke-width="1" stroke-dasharray="3 1.4" stroke-dashoffset="1.5"/>
+          <g class="ph-neck">
+            <rect x="88" y="182" width="21" height="14" rx="6" fill="#1d1820" transform="rotate(-14 98 189)"/><rect class="cup" x="92" y="185" width="13" height="8" rx="4" transform="rotate(-14 98 189)"/>
+            <rect x="145" y="180" width="21" height="14" rx="6" fill="#1d1820" transform="rotate(12 155 187)"/><rect class="cup" x="149" y="183" width="13" height="8" rx="4" transform="rotate(12 155 187)"/>
+          </g>
+          <g class="head">
+            <path d="M92 72 Q120 50 154 60 Q176 74 174 108 Q172 132 160 146 Q150 160 136 166 Q118 174 102 170 Q90 166 87 158 Q85 152 84 149 Q80 147 81 143 Q79 140 81 138 Q83 136 82 134 Q77 133 76 130 Q76 127 80 124 Q84 116 85 108 Q83 98 86 88 Q88 80 92 72 Z" fill="url(#fh-skin)"/>
+            <ellipse cx="114" cy="134" rx="9" ry="4.5" fill="#94624a" opacity=".35"/>
+            <path d="M82 100 Q80 64 110 54 Q146 42 170 64 Q184 86 178 116 Q174 136 165 148 Q160 138 158 128 Q156 112 150 106 Q142 100 134 101 Q120 97 108 93 Q94 91 84 100 Z" fill="#5c3a2a"/>
+            <g clip-path="url(#fh-cap)">
+              {rows.map((r) => <path d={braid(r)} fill="none" stroke="#161010" stroke-width="6.4" stroke-linecap="round"/>)}
+              {rows.map((r) => <path d={braid(r)} fill="none" stroke="#43332c" stroke-width="3.8" stroke-dasharray="1.7 2.3"/>)}
+              <path d="M164 109 C152 100 152 88 158 88 C161 88 163 91 164 93 C165 91 167 88 170 88 C176 88 176 100 164 109 Z" fill="#5c3a2a" stroke="#5c3a2a" stroke-width="7" stroke-linejoin="round"/>
+              <path d="M164 109 C152 100 152 88 158 88 C161 88 163 91 164 93 C165 91 167 88 170 88 C176 88 176 100 164 109 Z" fill="none" stroke="#1f1714" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M164 109 C152 100 152 88 158 88 C161 88 163 91 164 93 C165 91 167 88 170 88 C176 88 176 100 164 109 Z" fill="none" stroke="#3b2c26" stroke-width="1.2" stroke-dasharray="2 2.4"/>
+            </g>
+            <path d="M144 112 Q154 112 154 124 Q154 136 145 136 Q141 130 142 122 Z" fill="#6e4430" stroke="#3e2619" stroke-width="1.2"/><path d="M146 117 Q150 120 148 129" fill="none" stroke="#4a2d20" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="147" cy="137.5" r="2.4" fill="#eef1f6"/><circle cx="146.3" cy="136.8" r=".8" fill="#fff"/>
+            <path class="brow" d="M98 104 Q110 99 122 103" fill="none" stroke="#140d0a" stroke-width="3.2" stroke-linecap="round"/>
+            <path class="brow" d="M86 104 Q91 101 96 102" fill="none" stroke="#140d0a" stroke-width="2.6" stroke-linecap="round"/>
+            <g class="eye">
+              <path d="M100 115 Q112 106 124 113 Q114 121 101 119 Z" fill="#f4eee8"/>
+              <g clip-path="url(#fh-eye-n)"><g class="look"><ellipse cx="107" cy="114.5" rx="4.8" ry="5.4" fill="#2b1a12"/><circle cx="107" cy="115" r="2" fill="#0c0705"/><circle cx="105.6" cy="112.9" r="1.2" fill="#fff"/></g></g>
+              <path d="M98 113.5 Q111 104 126 112" fill="none" stroke="#140d0a" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+            <g class="eye">
+              <path d="M87 114 Q92 109 97 112 Q93 118 88 117 Z" fill="#f4eee8"/>
+              <g clip-path="url(#fh-eye-f)"><g class="look"><ellipse cx="91.5" cy="113.8" rx="2.7" ry="3.8" fill="#2b1a12"/><circle cx="90.9" cy="112.4" r=".8" fill="#fff"/></g></g>
+              <path d="M86 113 Q92 107 98 111" fill="none" stroke="#140d0a" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <path d="M81 122 Q77 128 80 131 Q82 132 84 131" fill="none" stroke="#3e2619" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="mouth-n" d="M84 145 Q89 146.5 94 144" fill="none" stroke="#3a2018" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="mouth-s" d="M83 142.5 Q89 149.5 97 141.5" fill="none" stroke="#3a2018" stroke-width="2" stroke-linecap="round"/>
+            <ellipse class="mouth-o" cx="89" cy="145" rx="3.2" ry="2.3" fill="#3a1c16"/>
+            <g class="ph-on">
+              <path d="M148 110 Q147 72 132 56 Q112 44 94 66" fill="none" stroke="#1d1820" stroke-width="7" stroke-linecap="round"/>
+              <path d="M144 92 Q142 68 130 59 Q114 49 99 63" fill="none" stroke="#f2a74b" stroke-width="1.5" opacity=".7"/>
+              <rect x="138" y="106" width="21" height="33" rx="9" fill="#1d1820"/><rect class="cup" x="142" y="111" width="13" height="23" rx="6"/>
+            </g>
+          </g>
         </g>
       </svg>
-      <p class="bubble">{music.hello}</p>
+      <p class="bubble" aria-live="polite">{music.hello}</p>
+      <button type="button" class="host-talk" hidden data-lines={JSON.stringify([music.hello, ...music.hostLines])}>Talk to Fynn ↻</button>
     </div>
     <div class="listen-body">
       <h2 id={`${id}-h`}>{title}</h2>
@@ -57,3 +96,41 @@ const stars = [[18, 22, 1.2], [44, 14, .8], [70, 30, 1], [196, 18, 1.3], [222, 4
     </div>
   </div>
 </section>
+<script>
+  function initHost() {
+    const root = document.querySelector<HTMLElement>('.listen');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const svg = root.querySelector<SVGSVGElement>('svg.host')!, bubble = root.querySelector<HTMLElement>('.bubble')!;
+    const btn = root.querySelector<HTMLButtonElement>('.host-talk')!, head = svg.querySelector<SVGGElement>('.head')!;
+    const looks = [...svg.querySelectorAll<SVGGElement>('.look')];
+    const lines: string[] = JSON.parse(btn.dataset.lines || '[]');
+    let i = 0, timer = 0, raf = 0;
+    btn.hidden = false; svg.classList.add('live');
+    const talk = () => {
+      i = (i + 1) % lines.length; bubble.textContent = lines[i];
+      svg.classList.remove('react'); void svg.getBoundingClientRect(); svg.classList.add('react');
+      clearTimeout(timer); timer = window.setTimeout(() => svg.classList.remove('react'), 1900);
+    };
+    btn.addEventListener('click', talk);
+    svg.addEventListener('click', talk);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // His eyes (and a little of his head) follow the pointer.
+    const follow = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = svg.getBoundingClientRect();
+        if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+        const cx = r.left + r.width * 0.46, cy = r.top + r.height * 0.5;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / (r.width * 0.8)));
+        const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / (r.height * 0.9)));
+        looks.forEach((l) => l.setAttribute('transform', `translate(${(dx * 3).toFixed(2)} ${(dy * 1.6).toFixed(2)})`));
+        head.style.transform = `rotate(${(dx * 3.5).toFixed(2)}deg) translate(${(dx * 1.2).toFixed(2)}px, ${(dy * 1).toFixed(2)}px)`;
+      });
+    };
+    addEventListener('pointermove', follow, { passive: true });
+    document.addEventListener('astro:before-swap', () => removeEventListener('pointermove', follow), { once: true });
+  }
+  initHost();
+  document.addEventListener('astro:page-load', initHost);
+</script>

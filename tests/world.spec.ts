@@ -81,3 +81,25 @@ test('idea board separates concepts from finished work', async ({ page }) => {
   for (const t of await board.locator('.stage-tag').allTextContents()) expect(['Concept', 'Planned', 'Building', 'Curiosity']).toContain(t);
   await expect(board.locator('.idea', { hasText: 'FL Studio' }).locator('.stage-tag')).toHaveText('Planned');
 });
+
+test('illustrated Fynn: talks when asked, headphones follow the radio, no dead control without JS', async ({ page, browser }) => {
+  await page.goto('about/');
+  const host = page.getByRole('img', { name: /anime-style drawing of Fynn/ });
+  await expect(host).toBeVisible();
+  const bubble = page.locator('.listen .bubble');
+  await expect(bubble).toContainText("I'm Fynn");
+  const talk = page.getByRole('button', { name: /Talk to Fynn/ });
+  await talk.click();
+  await expect(bubble).toContainText('Studio FM');
+  await talk.click();
+  await expect(bubble).toContainText('original sketches');
+  await expect(page.locator('.host .ph-on')).toHaveCSS('opacity', '0');
+  await page.evaluate(() => { document.documentElement.dataset.radio = 'playing'; });
+  await expect(page.locator('.host .ph-on')).toHaveCSS('opacity', '1');
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const p = await ctx.newPage();
+  await p.goto('about/');
+  await expect(p.getByRole('img', { name: /anime-style drawing of Fynn/ })).toBeVisible();
+  await expect(p.getByRole('button', { name: /Talk to Fynn/ })).toHaveCount(0);
+  await ctx.close();
+});
