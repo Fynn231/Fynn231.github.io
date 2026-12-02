@@ -5,7 +5,7 @@ export const music = {
   hello: "Hey, I'm Fynn. Well, the anime version. Here's what's been on my monitors lately.",
   /* Lines the illustrated Fynn cycles through when a visitor talks to him. Only true statements about the site. */
   hostLines: [
-    "Turn on Studio FM and I'll put my headphones on.",
+    "Turn on Studio FM and I'll put my AirPods in.",
     'Every station plays original sketches in moods I like, never the artists\' own recordings.',
     "The night window on the Skills page maps what I've picked up, one constellation per area.",
     'Scroll down to the synth. With it focused, A through ; on your keyboard plays notes.',

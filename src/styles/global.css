@@ -212,7 +212,7 @@ html[data-radio="playing"] .onair { color: #ffd2b0; background: #b8321e; box-sha
 .lp { position: absolute; left: 10px; top: 10px; width: 220px; height: 220px; border-radius: 50%; background:
   radial-gradient(circle, #ddd 0 2%, var(--amber) 2.5% 18%, transparent 19%), repeating-radial-gradient(circle, #111 0 1px, #1e1e1e 1px 2px); box-shadow: 0 10px 30px rgba(0,0,0,.6);
   animation: lpOut .9s .15s var(--ease-cam) forwards; }
-@keyframes lpOut { to { left: 120px; transform: rotate(40deg); } }
+@keyframes lpOut { to { left: min(120px, calc(100% - 196px)); transform: rotate(40deg); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .tracklist { list-style: none; padding: 0; margin: 18px 0 0; border-top: 1px solid rgba(239,230,216,.08); }
 .tracklist li { border-bottom: 1px solid rgba(239,230,216,.08); }
@@ -294,7 +294,7 @@ html[data-radio="playing"] .onair { color: #ffd2b0; background: #b8321e; box-sha
 /* ============ Reduced motion ============ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }
-  .lp { left: 120px; }
+  .lp { left: min(120px, calc(100% - 196px)); }
 }
 
 /* ---------- Studio world objects (Phase 7): night window, idea board, studio computer, crate ---------- */

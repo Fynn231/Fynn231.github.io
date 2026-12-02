@@ -82,7 +82,7 @@ test('idea board separates concepts from finished work', async ({ page }) => {
   await expect(board.locator('.idea', { hasText: 'FL Studio' }).locator('.stage-tag')).toHaveText('Planned');
 });
 
-test('illustrated Fynn: talks when asked, headphones follow the radio, no dead control without JS', async ({ page, browser }) => {
+test('illustrated Fynn: talks when asked, AirPods follow the radio, no dead control without JS', async ({ page, browser }) => {
   await page.goto('about/');
   const host = page.getByRole('img', { name: /anime-style drawing of Fynn/ });
   await expect(host).toBeVisible();

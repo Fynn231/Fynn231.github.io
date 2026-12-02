@@ -1,84 +1,95 @@
 ---
-/* "What's on the monitors": a studio screen hosted by an illustrated, anime-style Fynn (original SVG drawing; his
-   own profile avatar was the reference for the cornrows, heart braid, earring and chain). His headphones sit around
-   his neck and go on when Studio FM plays; the cups glow in the current station colour. Talking to him cycles
-   through short, true lines about the site. Without JS he still renders with his greeting; the talk button only
-   appears once the script is running, so there is never a control that does nothing. */
+/* "What's on the monitors": a studio screen hosted by an illustrated, anime-style Fynn (original SVG drawing; Fynn's
+   own photos were the reference for the short twists, studs and the maroon sweater over a white collar). His AirPods
+   go in when Studio FM plays, with a small light in the current station colour. Talking to him cycles through short,
+   true lines about the site. Without JS he still renders with his greeting; the talk button only appears once the
+   script is running, so there is never a control that does nothing. */
 import { music } from '../data/music';
 interface Props { id: string; title: string; draft?: string }
 const { id, title, draft } = Astro.props;
 const stars = [[18, 22, 1.2], [44, 14, .8], [70, 30, 1], [196, 18, 1.3], [222, 40, .8], [206, 70, 1], [30, 64, .9], [180, 46, .7], [12, 110, .8], [228, 120, 1]];
-// Cornrows: each row runs from the front hairline straight back over the crown.
-const rows: [number, number, number, number, number, number][] = [
-  [84, 98, 100, 52, 150, 50], [88, 96, 110, 60, 164, 62], [94, 94, 122, 66, 174, 80],
-  [104, 93, 134, 74, 178, 100], [116, 95, 142, 84, 176, 118], [128, 98, 150, 96, 170, 134], [138, 101, 156, 110, 164, 146],
-];
-const braid = ([a, b, c, d, e, f]: number[]) => `M${a} ${b} Q${c} ${d} ${e} ${f}`;
+// Short sponge twists: many short, irregular twists packed over a rounded crown, each leaning outward with a little
+// jitter, outer ones drawn last so they form the textured silhouette. Deterministic (hash-based), so builds match.
+const rnd = (n: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
+const twists = Array.from({ length: 190 }, (_, i) => {
+  const t = i * 2.39996, r = Math.sqrt((i + 0.5) / 190);
+  const x = 120 + 43 * r * Math.cos(t), y = 70 + 31 * r * Math.sin(t);
+  const out = Math.atan2(y - 82, x - 120) * 180 / Math.PI + (rnd(i) - 0.5) * 50;
+  return { x: +x.toFixed(1), y: +y.toFixed(1), a: +(out + 90).toFixed(1), l: +(5.5 + rnd(i + 99) * 4.5).toFixed(1), w: +(2.4 + rnd(i + 7) * 1.1).toFixed(2), lit: rnd(i + 3) > 0.72, d: r };
+}).filter((t) => t.y < 92 && !(t.y > 83 && Math.abs(t.x - 120) < 33) && !(t.y > 88 && Math.abs(t.x - 120) < 37)).sort((p, q) => p.d - q.d);
 ---
 <section id={id} class="listen" data-studio-obj="speakers" aria-labelledby={`${id}-h`}>
   <div class="listen-bezel">
     <div class="listen-bar" aria-hidden="true"><span>MONITOR A · NOW LISTENING</span><i></i><i></i><i></i></div>
     <div class="listen-stage">
-      <svg class="host" viewBox="0 0 240 230" role="img" aria-label="Illustrated studio host: an anime-style drawing of Fynn with cornrows, a heart braid, a silver earring and chain, and headphones">
+      <svg class="host" viewBox="0 0 240 230" role="img" aria-label="Illustrated studio host: an anime-style drawing of Fynn with short twists, stud earrings and AirPods, in a maroon sweater over a white collar">
         <defs>
           <linearGradient id="fh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1230"/><stop offset=".65" stop-color="#3a1f4a"/><stop offset="1" stop-color="#6b3a3a"/></linearGradient>
           <radialGradient id="fh-moon"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#f2c27a"/></radialGradient>
-          <linearGradient id="fh-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4b34"/><stop offset="1" stop-color="#5b3726"/></linearGradient>
-          <clipPath id="fh-cap"><path d="M82 100 Q80 64 110 54 Q146 42 170 64 Q184 86 178 116 Q174 136 165 148 Q160 138 158 128 Q156 112 150 106 Q142 100 134 101 Q120 97 108 93 Q94 91 84 100 Z"/></clipPath>
-          <clipPath id="fh-eye-n"><path d="M100 115 Q112 106 124 113 Q114 121 101 119 Z"/></clipPath>
-          <clipPath id="fh-eye-f"><path d="M87 114 Q92 109 97 112 Q93 118 88 117 Z"/></clipPath>
+          <radialGradient id="fh-aura"><stop offset="0" stop-color="var(--station, #c99ac0)" stop-opacity=".34"/><stop offset="1" stop-color="var(--station, #c99ac0)" stop-opacity="0"/></radialGradient>
+          <radialGradient id="fh-skin" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#6f4330"/><stop offset="1" stop-color="#4f2e1f"/></radialGradient>
+          <linearGradient id="fh-sweater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2331"/><stop offset="1" stop-color="#561621"/></linearGradient>
+          <clipPath id="fh-eye-l"><path d="M92 113 Q102 105.5 114 110.5 Q105 117.5 94 115.5 Z"/></clipPath>
+          <clipPath id="fh-eye-r"><path d="M148 113 Q138 105.5 126 110.5 Q135 117.5 146 115.5 Z"/></clipPath>
         </defs>
         <rect width="240" height="230" fill="url(#fh-sky)"/>
         {stars.map(([x, y, r], i) => <circle class="twinkle" style={`animation-delay:${(i * 0.37) % 3}s`} cx={x} cy={y} r={r} fill="#fff4dc"/>)}
         <circle cx="200" cy="34" r="13" fill="url(#fh-moon)" opacity=".9"/><circle cx="206" cy="30" r="11" fill="#2a1840" opacity=".85"/>
+        <circle cx="120" cy="112" r="96" fill="url(#fh-aura)"/>
         <g class="notes" fill="var(--station, #c99ac0)">
-          <text class="n1" x="30" y="150" font-size="18">♪</text><text class="n2" x="196" y="128" font-size="15">♫</text><text class="n3" x="44" y="104" font-size="12">♪</text>
+          <text class="n1" x="30" y="150" font-size="18">♪</text><text class="n2" x="196" y="128" font-size="15">♫</text><text class="n3" x="44" y="100" font-size="12">♪</text>
         </g>
         <g class="bob">
-          <path class="ph-neck" d="M98 188 Q126 168 156 186" fill="none" stroke="#1d1820" stroke-width="6" stroke-linecap="round"/>
-          <path d="M42 232 Q46 198 92 190 Q112 186 126 194 Q142 186 162 190 Q202 198 206 232 Z" fill="#17151c"/>
-          <path d="M110 156 L112 193 Q126 199 142 191 L141 154 Z" fill="url(#fh-skin)"/>
-          <path d="M110 162 Q126 178 141 160 L141 172 Q126 184 111 175 Z" fill="#3f261a" opacity=".55"/>
-          <path d="M103 191 Q126 205 150 189" fill="none" stroke="#2a2731" stroke-width="4" stroke-linecap="round"/>
-          <path d="M104 193 Q126 212 150 191" fill="none" stroke="#dfe3ea" stroke-width="3.4" stroke-dasharray="3 1.4"/>
-          <path d="M104 193 Q126 212 150 191" fill="none" stroke="#8d96a3" stroke-width="1" stroke-dasharray="3 1.4" stroke-dashoffset="1.5"/>
-          <g class="ph-neck">
-            <rect x="88" y="182" width="21" height="14" rx="6" fill="#1d1820" transform="rotate(-14 98 189)"/><rect class="cup" x="92" y="185" width="13" height="8" rx="4" transform="rotate(-14 98 189)"/>
-            <rect x="145" y="180" width="21" height="14" rx="6" fill="#1d1820" transform="rotate(12 155 187)"/><rect class="cup" x="149" y="183" width="13" height="8" rx="4" transform="rotate(12 155 187)"/>
-          </g>
+          <path d="M104 148 L104 186 Q120 194 136 186 L136 148 Z" fill="#53301f" stroke="#140b07" stroke-width="1.3"/>
+          <path d="M104 156 Q120 170 136 156 L136 168 Q120 178 104 168 Z" fill="#3a2015" opacity=".6"/>
+          <path d="M24 232 Q30 196 92 186 Q106 184 112 190 L128 190 Q134 184 148 186 Q210 196 216 232 Z" fill="url(#fh-sweater)" stroke="#140b07" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M60 214 Q66 222 64 232 M180 214 Q174 222 176 232" fill="none" stroke="#45111a" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M100 186 Q120 199 140 186" fill="none" stroke="#4a121c" stroke-width="5" stroke-linecap="round"/>
+          <path d="M104 180 Q120 190 136 180 L138 188 Q120 197 102 188 Z" fill="#f4f1ec" stroke="#140b07" stroke-width="1.1" stroke-linejoin="round"/>
+          <path d="M104 181 L95 197 L117 193 Z" fill="#fbf9f5" stroke="#140b07" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M136 181 L145 197 L123 193 Z" fill="#fbf9f5" stroke="#140b07" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M117 193 L120 199 L123 193" fill="none" stroke="#c9c2b8" stroke-width="1"/>
           <g class="head">
-            <path d="M92 72 Q120 50 154 60 Q176 74 174 108 Q172 132 160 146 Q150 160 136 166 Q118 174 102 170 Q90 166 87 158 Q85 152 84 149 Q80 147 81 143 Q79 140 81 138 Q83 136 82 134 Q77 133 76 130 Q76 127 80 124 Q84 116 85 108 Q83 98 86 88 Q88 80 92 72 Z" fill="url(#fh-skin)"/>
-            <ellipse cx="114" cy="134" rx="9" ry="4.5" fill="#94624a" opacity=".35"/>
-            <path d="M82 100 Q80 64 110 54 Q146 42 170 64 Q184 86 178 116 Q174 136 165 148 Q160 138 158 128 Q156 112 150 106 Q142 100 134 101 Q120 97 108 93 Q94 91 84 100 Z" fill="#5c3a2a"/>
-            <g clip-path="url(#fh-cap)">
-              {rows.map((r) => <path d={braid(r)} fill="none" stroke="#161010" stroke-width="6.4" stroke-linecap="round"/>)}
-              {rows.map((r) => <path d={braid(r)} fill="none" stroke="#43332c" stroke-width="3.8" stroke-dasharray="1.7 2.3"/>)}
-              <path d="M164 109 C152 100 152 88 158 88 C161 88 163 91 164 93 C165 91 167 88 170 88 C176 88 176 100 164 109 Z" fill="#5c3a2a" stroke="#5c3a2a" stroke-width="7" stroke-linejoin="round"/>
-              <path d="M164 109 C152 100 152 88 158 88 C161 88 163 91 164 93 C165 91 167 88 170 88 C176 88 176 100 164 109 Z" fill="none" stroke="#1f1714" stroke-width="4" stroke-linejoin="round"/>
-              <path d="M164 109 C152 100 152 88 158 88 C161 88 163 91 164 93 C165 91 167 88 170 88 C176 88 176 100 164 109 Z" fill="none" stroke="#3b2c26" stroke-width="1.2" stroke-dasharray="2 2.4"/>
-            </g>
-            <path d="M144 112 Q154 112 154 124 Q154 136 145 136 Q141 130 142 122 Z" fill="#6e4430" stroke="#3e2619" stroke-width="1.2"/><path d="M146 117 Q150 120 148 129" fill="none" stroke="#4a2d20" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="147" cy="137.5" r="2.4" fill="#eef1f6"/><circle cx="146.3" cy="136.8" r=".8" fill="#fff"/>
-            <path class="brow" d="M98 104 Q110 99 122 103" fill="none" stroke="#140d0a" stroke-width="3.2" stroke-linecap="round"/>
-            <path class="brow" d="M86 104 Q91 101 96 102" fill="none" stroke="#140d0a" stroke-width="2.6" stroke-linecap="round"/>
-            <g class="eye">
-              <path d="M100 115 Q112 106 124 113 Q114 121 101 119 Z" fill="#f4eee8"/>
-              <g clip-path="url(#fh-eye-n)"><g class="look"><ellipse cx="107" cy="114.5" rx="4.8" ry="5.4" fill="#2b1a12"/><circle cx="107" cy="115" r="2" fill="#0c0705"/><circle cx="105.6" cy="112.9" r="1.2" fill="#fff"/></g></g>
-              <path d="M98 113.5 Q111 104 126 112" fill="none" stroke="#140d0a" stroke-width="2.6" stroke-linecap="round"/>
-            </g>
-            <g class="eye">
-              <path d="M87 114 Q92 109 97 112 Q93 118 88 117 Z" fill="#f4eee8"/>
-              <g clip-path="url(#fh-eye-f)"><g class="look"><ellipse cx="91.5" cy="113.8" rx="2.7" ry="3.8" fill="#2b1a12"/><circle cx="90.9" cy="112.4" r=".8" fill="#fff"/></g></g>
-              <path d="M86 113 Q92 107 98 111" fill="none" stroke="#140d0a" stroke-width="2.2" stroke-linecap="round"/>
-            </g>
-            <path d="M81 122 Q77 128 80 131 Q82 132 84 131" fill="none" stroke="#3e2619" stroke-width="1.6" stroke-linecap="round"/>
-            <path class="mouth-n" d="M84 145 Q89 146.5 94 144" fill="none" stroke="#3a2018" stroke-width="1.9" stroke-linecap="round"/>
-            <path class="mouth-s" d="M83 142.5 Q89 149.5 97 141.5" fill="none" stroke="#3a2018" stroke-width="2" stroke-linecap="round"/>
-            <ellipse class="mouth-o" cx="89" cy="145" rx="3.2" ry="2.3" fill="#3a1c16"/>
+            <path d="M78 104 Q74 106 75 116 Q76 128 84 130 L86 116 Z" fill="#5a3423" stroke="#140b07" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M162 104 Q166 106 165 116 Q164 128 156 130 L154 116 Z" fill="#5a3423" stroke="#140b07" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M79 111 Q81 117 80 122 M161 111 Q159 117 160 122" fill="none" stroke="#2e170d" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="80" cy="129.5" r="1.9" fill="#eef1f6" stroke="#5c6470" stroke-width=".5"/><circle cx="160" cy="129.5" r="1.9" fill="#eef1f6" stroke="#5c6470" stroke-width=".5"/>
+            <path d="M83 96 Q82 132 92 150 Q104 166 120 166.5 Q136 166 148 150 Q158 132 157 96 Q157 66 120 64 Q83 66 83 96 Z" fill="url(#fh-skin)" stroke="#140b07" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M84 118 Q86 142 99 156 Q90 138 89 117 Z M156 118 Q154 142 141 156 Q150 138 151 117 Z" fill="#3e2318" opacity=".55"/>
+            <path d="M86 94 Q100 99 120 98 Q140 99 154 94 L154 102 Q140 106 120 105 Q100 106 86 102 Z" fill="#3e2318" opacity=".45"/>
+            <ellipse cx="99" cy="131" rx="7" ry="3" fill="#8a5a42" opacity=".35"/><ellipse cx="141" cy="131" rx="7" ry="3" fill="#8a5a42" opacity=".35"/>
+            <path d="M80 102 Q76 70 90 54 Q104 42 120 42 Q136 42 150 54 Q164 70 160 102 Q157 93 150 90 Q137 85 120 86 Q103 85 90 90 Q83 93 80 102 Z" fill="#150d0a"/>
+            {twists.map((t) => <path d={`M-${t.w} 1.5 C-${t.w + 0.5} -${t.l * 0.5} -0.8 -${t.l} 0.5 -${t.l} C${t.w * 0.7} -${t.l * 0.7} ${t.w + 0.5} -${t.l * 0.35} ${t.w} 1.5 Z`} transform={`translate(${t.x} ${t.y}) rotate(${t.a})`} fill={t.lit ? '#2b1d17' : '#1a110d'} stroke="#0f0806" stroke-width=".9" stroke-linejoin="round"/>)}
+            {twists.filter((t) => t.lit).map((t) => <path d={`M0 0 q-1 -${t.l * 0.3} 0.3 -${t.l * 0.65}`} transform={`translate(${t.x} ${t.y}) rotate(${t.a})`} fill="none" stroke="#5a443a" stroke-width=".9" stroke-linecap="round"/>)}
+            <path d="M89 90 Q102 84 120 86 Q138 84 151 90" fill="none" stroke="#140b07" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M84 101 Q85 93 90 90 M156 101 Q155 93 150 90" fill="none" stroke="#1a110d" stroke-width="2.4" stroke-linecap="round"/>
+            <path class="brow" d="M91 101 Q102 96.5 114 99.5" fill="none" stroke="#140b07" stroke-width="3.4" stroke-linecap="round"/>
+            <path class="brow" d="M149 101 Q138 96.5 126 99.5" fill="none" stroke="#140b07" stroke-width="3.4" stroke-linecap="round"/>
+            <g transform="translate(104 112) scale(1.12) translate(-104 -112)"><g class="eye">
+              <path d="M92 113 Q102 105.5 114 110.5 Q105 117.5 94 115.5 Z" fill="#f1ebe5"/>
+              <g clip-path="url(#fh-eye-l)"><path d="M90 104 L116 104 L116 111 Q103 107.5 90 113 Z" fill="#c4b6ad"/><g class="look"><ellipse cx="104" cy="112" rx="4.6" ry="5.2" fill="#3a2216"/><circle cx="104" cy="112.4" r="2.2" fill="#0c0705"/><circle cx="102.4" cy="110.4" r="1.25" fill="#fff"/><circle cx="105.8" cy="114" r=".55" fill="#fff" opacity=".8"/></g></g>
+              <path d="M90.5 112.5 Q102 104 115.5 110" fill="none" stroke="#140b07" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M95 116 Q105 117.4 112.5 112.8" fill="none" stroke="#2e170d" stroke-width=".9" stroke-linecap="round"/>
+            </g></g>
+            <g transform="translate(136 112) scale(1.12) translate(-136 -112)"><g class="eye">
+              <path d="M148 113 Q138 105.5 126 110.5 Q135 117.5 146 115.5 Z" fill="#f1ebe5"/>
+              <g clip-path="url(#fh-eye-r)"><path d="M150 104 L124 104 L124 111 Q137 107.5 150 113 Z" fill="#c4b6ad"/><g class="look"><ellipse cx="136" cy="112" rx="4.6" ry="5.2" fill="#3a2216"/><circle cx="136" cy="112.4" r="2.2" fill="#0c0705"/><circle cx="134.4" cy="110.4" r="1.25" fill="#fff"/><circle cx="137.8" cy="114" r=".55" fill="#fff" opacity=".8"/></g></g>
+              <path d="M149.5 112.5 Q138 104 124.5 110" fill="none" stroke="#140b07" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M145 116 Q135 117.4 127.5 112.8" fill="none" stroke="#2e170d" stroke-width=".9" stroke-linecap="round"/>
+            </g></g>
+            <path d="M118 116 Q117 126 115.5 131" fill="none" stroke="#3e2318" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>
+            <path d="M112.5 133.5 Q110.5 137.5 114.5 138.5 Q117 137 120 138 Q123 137 125.5 138.5 Q129.5 137.5 127.5 133.5" fill="none" stroke="#2e170d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M107.5 147 Q113.5 142.6 120 144.4 Q126.5 142.6 132.5 147 Q120 148.8 107.5 147 Z" fill="#4e2820" stroke="#2e170d" stroke-width=".9"/>
+            <path d="M108.5 147.6 Q120 158.5 131.5 147.6 Q120 149.6 108.5 147.6 Z" fill="#6a382d" stroke="#2e170d" stroke-width=".9"/>
+            <path d="M114 152.2 Q120 154 126 152.2" fill="none" stroke="#8d5242" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>
+            <path class="mouth-n" d="M108 147.4 Q120 149.4 132 147.4" fill="none" stroke="#24100a" stroke-width="1.2" stroke-linecap="round"/>
+            <path class="mouth-s" d="M107.5 146.4 Q120 152 132.5 146.4" fill="none" stroke="#24100a" stroke-width="1.4" stroke-linecap="round"/>
+            <ellipse class="mouth-o" cx="120" cy="149" rx="6" ry="2.6" fill="#24100a"/>
             <g class="ph-on">
-              <path d="M148 110 Q147 72 132 56 Q112 44 94 66" fill="none" stroke="#1d1820" stroke-width="7" stroke-linecap="round"/>
-              <path d="M144 92 Q142 68 130 59 Q114 49 99 63" fill="none" stroke="#f2a74b" stroke-width="1.5" opacity=".7"/>
-              <rect x="138" y="106" width="21" height="33" rx="9" fill="#1d1820"/><rect class="cup" x="142" y="111" width="13" height="23" rx="6"/>
+              <path d="M82.6 118 L83.4 129" stroke="#9aa1ab" stroke-width="3.4" stroke-linecap="round"/><path d="M82.6 118 L83.4 129" stroke="#f6f7f9" stroke-width="2.2" stroke-linecap="round"/>
+              <ellipse cx="81.6" cy="116.8" rx="3" ry="2.7" fill="#f6f7f9" stroke="#9aa1ab" stroke-width=".7"/><circle class="cup" cx="80.8" cy="116.4" r=".8"/>
+              <path d="M157.4 118 L156.6 129" stroke="#9aa1ab" stroke-width="3.4" stroke-linecap="round"/><path d="M157.4 118 L156.6 129" stroke="#f6f7f9" stroke-width="2.2" stroke-linecap="round"/>
+              <ellipse cx="158.4" cy="116.8" rx="3" ry="2.7" fill="#f6f7f9" stroke="#9aa1ab" stroke-width=".7"/><circle class="cup" cx="159.2" cy="116.4" r=".8"/>
             </g>
           </g>
         </g>
@@ -121,10 +132,10 @@ const braid = ([a, b, c, d, e, f]: number[]) => `M${a} ${b} Q${c} ${d} ${e} ${f}
       raf = requestAnimationFrame(() => {
         const r = svg.getBoundingClientRect();
         if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
-        const cx = r.left + r.width * 0.46, cy = r.top + r.height * 0.5;
+        const cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
         const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / (r.width * 0.8)));
         const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / (r.height * 0.9)));
-        looks.forEach((l) => l.setAttribute('transform', `translate(${(dx * 3).toFixed(2)} ${(dy * 1.6).toFixed(2)})`));
+        looks.forEach((l) => l.setAttribute('transform', `translate(${(dx * 2.6).toFixed(2)} ${(dy * 1.5).toFixed(2)})`));
         head.style.transform = `rotate(${(dx * 3.5).toFixed(2)}deg) translate(${(dx * 1.2).toFixed(2)}px, ${(dy * 1).toFixed(2)}px)`;
       });
     };

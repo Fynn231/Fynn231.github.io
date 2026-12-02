@@ -72,9 +72,9 @@ html[data-radio="playing"][data-station="overclock"] .screen, html[data-radio="p
 html[data-radio="playing"] .host .bob { animation-duration: .86s; }
 .host .eye { animation: host-blink 4.6s infinite; transform-box: fill-box; transform-origin: center; }
 .host.live { cursor: pointer; }
-.host .head { transform-origin: 126px 162px; transition: transform .25s ease-out; }
-.host .ph-on { opacity: 0; transition: opacity .5s; } .host .ph-neck { transition: opacity .5s; }
-html[data-radio="playing"] .host .ph-on { opacity: 1; } html[data-radio="playing"] .host .ph-neck { opacity: 0; }
+.host .head { transform-origin: 120px 170px; transition: transform .25s ease-out; }
+.host .ph-on { opacity: 0; transition: opacity .5s; }
+html[data-radio="playing"] .host .ph-on { opacity: 1; }
 .host .mouth-s, .host .mouth-o { opacity: 0; }
 .host.react .mouth-n { opacity: 0; } .host.react .mouth-o { animation: host-talk .9s steps(1) 1; } .host.react .mouth-s { animation: host-smile 1.9s steps(1) 1; }
 .host.react .brow { transform: translateY(-1.6px); transition: transform .2s; }

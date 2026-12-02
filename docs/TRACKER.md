@@ -22,15 +22,21 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
-## Studio host → illustrated Fynn (2026-12-02, on `main`, published with Fynn's approval)
-- Replaced the original violet-haired host on About › "What's on the monitors" with an anime-style Fynn drawn in SVG.
-  Fynn's own profile avatar was the reference for the cornrows, heart braid, earring and chain. No image file is copied.
-- Interactive: eyes and head follow the pointer (off under reduced motion). Clicking him, or the "Talk to Fynn ↻" button,
-  cycles five true lines (`music.hostLines`) with a talk/smile reaction. Headphones sit around his neck and go on when
-  Studio FM plays. The button is `hidden` until JS runs, so without JS there's no dead control.
-- Verified: `npm run check` 0 errors; `check:public` OK (CSS 16.7 KB gz); `npm test` 98 passed plus 1 flaky 320px
-  overflow on /projects/avion/ (passed 3/3 on rerun, page untouched). Screenshots at desktop and 375×812.
-- Published 2026-12-02 after Fynn said "Merge and publish".
+## Studio host → illustrated Fynn (2026-12-02, published with Fynn's approval)
+- v1 (`3cad36c`) front three-quarter view with cornrows; Fynn found it ugly. v2 side profile and v3 afro were shown
+  and rejected without being published.
+- **v4 (live):** front-facing anime Fynn drawn from his own photos: short sponge twists (190 deterministic twists over a
+  rounded crown), studs in both ears, a maroon sweater over a white collar, and AirPods (he wears AirPods, not
+  headphones) that go in when Studio FM plays. Eyes and head follow the pointer; clicking him or the "Talk to Fynn"
+  button cycles `music.hostLines`; no dead control without JS.
+- Also fixed: the slid-out vinyl (`.lp`) on project pages overflowed at 320px; it now stops at `min(120px, 100% - 196px)`.
+- Verified: `npm run check` 0 errors; world, public, responsive and a11y specs pass (one laptop-size layout check
+  failed once under load, then passed twice on rerun). Screenshots inspected at 2x.
+
+## What's left before "finished" (audit 2026-12-02)
+Needs Fynn: real Studio FM audio (Avion prompt in `handoffs/outbox/`); the Beyond the Track story; optional real
+cover art; real-phone and screen-reader test; visual sign-off on the studio (A1).
+Claude can do: Lighthouse/performance run (A18); refresh this tracker's top checkpoint, which still describes 2026-11-30.
 
 ## Phase 7 — studio world (branch `feat/studio-world`, 2026-12-01)
 Fynn: "build all the other stuff now … for the astronomy window … the skills picked up". Source: résumé PDF
