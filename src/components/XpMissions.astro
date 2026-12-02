@@ -1,0 +1,108 @@
+---
+/* Optional XP + missions (see src/data/missions.ts). Persisted across page swaps. Hidden without JS (it would do
+   nothing), and inert until the visitor opts in. No network calls; progress is stored only in localStorage. */
+import { missions, levels } from '../data/missions';
+import { url } from '../lib/content';
+const total = missions.reduce((n, m) => n + m.xp, 0);
+---
+<div id="xp" class="xp" transition:persist="xp" hidden data-base={import.meta.env.BASE_URL} data-levels={JSON.stringify(levels)} data-total={total}>
+  <button type="button" class="xp-pill" aria-expanded="false" aria-controls="xp-panel"><span class="xp-star" aria-hidden="true">★</span> <span class="xp-label">Missions</span></button>
+  <section id="xp-panel" class="xp-panel" hidden aria-labelledby="xp-h">
+    <header class="xp-head"><h2 id="xp-h">Session missions</h2><button type="button" class="xp-close" aria-label="Close missions">✕</button></header>
+    <div class="xp-off">
+      <p>Optional: earn XP for finding things around the studio. Nothing is locked, and progress is saved only in this browser.</p>
+      <button type="button" class="btn xp-start">Start missions</button>
+    </div>
+    <div class="xp-on" hidden>
+      <p class="xp-level"><b class="xp-title">Visitor</b> <span class="xp-num">0 / {total} XP</span></p>
+      <div class="xp-bar" role="progressbar" aria-label="Mission progress" aria-valuemin="0" aria-valuemax={total} aria-valuenow="0"><i></i></div>
+      <ol class="xp-list">
+        {missions.map((m) => (
+          <li data-mission={m.id}>
+            <span class="xp-check" aria-hidden="true"></span>
+            <span class="xp-text"><b>{m.title}</b>{m.href !== null ? <a href={url(m.href)}>{m.hint}</a> : <button type="button" class="xp-radio">{m.hint}</button>}</span>
+            <span class="xp-pts">+{m.xp}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="xp-foot"><button type="button" class="xp-reset">Reset progress</button> · <button type="button" class="xp-stop">Turn missions off</button></p>
+    </div>
+  </section>
+  <p class="xp-toast" role="status" aria-live="polite"></p>
+</div>
+<script>
+  type State = { on: boolean; done: string[] };
+  const KEY = 'studio-xp';
+  const root = document.getElementById('xp')!;
+  if (root && !root.dataset.ready) {
+    root.dataset.ready = '1';
+    root.hidden = false;
+    const base = root.dataset.base || '/';
+    const levels: [number, string][] = JSON.parse(root.dataset.levels || '[]');
+    const total = Number(root.dataset.total);
+    const q = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const pill = q<HTMLButtonElement>('.xp-pill'), panel = q<HTMLElement>('.xp-panel'), toast = q<HTMLElement>('.xp-toast');
+    const pts = (id: string) => Number(root.querySelector(`[data-mission="${id}"] .xp-pts`)?.textContent?.replace('+', '') || 0);
+    const name = (id: string) => root.querySelector(`[data-mission="${id}"] b`)?.textContent || id;
+    let st: State = { on: false, done: [] };
+    try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+    const xp = () => st.done.reduce((n, id) => n + pts(id), 0);
+    const level = (n: number) => levels.reduce((l, [min, t]) => (n >= min ? t : l), levels[0][1]);
+    let toastTimer = 0;
+    const say = (msg: string) => { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = window.setTimeout(() => toast.classList.remove('show'), 3200); };
+    function render() {
+      const n = xp();
+      q<HTMLElement>('.xp-off').hidden = st.on; q<HTMLElement>('.xp-on').hidden = !st.on;
+      const lab = q<HTMLElement>('.xp-label'); lab.replaceChildren(); if (st.on) { const lv = document.createElement('span'); lv.className = 'xp-lv'; lv.textContent = `${level(n)} · `; lab.append(lv, `${n} XP`); } else lab.textContent = 'Missions';
+      q('.xp-title').textContent = level(n); q('.xp-num').textContent = `${n} / ${total} XP`;
+      const bar = q<HTMLElement>('.xp-bar'); bar.setAttribute('aria-valuenow', String(n)); q<HTMLElement>('.xp-bar i').style.width = `${(n / total) * 100}%`;
+      root.querySelectorAll<HTMLElement>('[data-mission]').forEach((li) => li.classList.toggle('done', st.done.includes(li.dataset.mission!)));
+      root.classList.toggle('on', st.on);
+    }
+    function complete(id: string) {
+      if (!st.on || st.done.includes(id)) return;
+      const before = level(xp());
+      st.done.push(id); save(); render();
+      const after = level(xp());
+      if (st.done.length === root.querySelectorAll('[data-mission]').length) say(`+${pts(id)} XP · ${name(id)}. All missions done. Thanks for exploring!`);
+      else say(after !== before ? `+${pts(id)} XP · ${name(id)}. Level up: ${after}!` : `+${pts(id)} XP · ${name(id)}`);
+      pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop');
+    }
+    const open = (on: boolean) => { panel.hidden = !on; pill.setAttribute('aria-expanded', String(on)); if (on) (st.on ? q<HTMLElement>('.xp-list a, .xp-list button') : q<HTMLElement>('.xp-start')).focus({ preventScroll: true }); };
+    pill.addEventListener('click', () => open(!!panel.hidden));
+    q('.xp-close').addEventListener('click', () => { open(false); pill.focus(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); open(false); pill.focus(); } }, true);
+    document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !root.contains(e.target as Node)) open(false); });
+    q('.xp-start').addEventListener('click', () => { st.on = true; save(); render(); checkPage(); if (document.documentElement.dataset.radio === 'playing') complete('radio'); q<HTMLElement>('.xp-list a').focus({ preventScroll: true }); });
+    q('.xp-reset').addEventListener('click', () => { st.done = []; save(); render(); checkPage(); });
+    q('.xp-stop').addEventListener('click', () => { st = { on: false, done: [] }; save(); render(); });
+    q('.xp-radio').addEventListener('click', () => { open(false); document.dispatchEvent(new CustomEvent('radio:open')); });
+    root.addEventListener('click', (e) => { if ((e.target as Element).closest('.xp-list a')) open(false); });
+
+    // Missions done by visiting a page.
+    function checkPage() {
+      const p = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname;
+      const map: [RegExp, string][] = [[/^resume\/$/, 'resume'], [/^experience\/$/, 'records'], [/^contact\/$/, 'phone'], [/^projects\/[^/]+\/$/, 'case']];
+      for (const [re, id] of map) if (re.test(p)) complete(id);
+      if (location.hash === '#sky-aws') complete('aws');
+    }
+    document.addEventListener('astro:page-load', checkPage);
+    document.addEventListener('astro:before-swap', () => open(false));
+    // Missions done by doing something.
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t.closest('a[href$="#sky-aws"]')) complete('aws');
+      if (t.closest('button.solo')) complete('solo');
+      if (t.closest('.host-talk, svg.host')) complete('host');
+      if (t.closest('.daw .zoom-in, .zoom-in')) complete('zoom');
+      if (t.closest('a.lp-sleeve.pl')) complete('playlist');
+    });
+    document.addEventListener('submit', (e) => { const f = e.target as HTMLFormElement; if (f.matches('.term-form') && (f.querySelector('input') as HTMLInputElement)?.value.trim()) complete('terminal'); }, true);
+    const chordCheck = () => setTimeout(() => { if (/chord/.test(document.querySelector('#synth-keys .synth-lcd')?.textContent || '')) complete('chord'); }, 30);
+    document.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('#synth-keys')) chordCheck(); });
+    document.addEventListener('keydown', (e) => { if ((e.target as Element).closest?.('#synth-keys')) chordCheck(); });
+    new MutationObserver(() => { if (document.documentElement.dataset.radio === 'playing') complete('radio'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-radio'] });
+    render();
+  }
+</script>

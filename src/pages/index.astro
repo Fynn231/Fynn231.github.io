@@ -25,7 +25,6 @@ const map = [
   <div class="cta-row">
     <a class="btn" href={url('resume/')}>Résumé</a>
     <a class="btn ghost" href={url('projects/')}>Projects</a>
-    <a class="btn ghost zoom-out" href={url('world/')}>Zoom out ⤢</a>
   </div>
   <ul class="studio-map" aria-label="In this studio">
     {map.map(([target, href, tag, label]) => <li><a href={url(href)} data-studio-target={target}><i>{tag}</i>{label}</a></li>)}

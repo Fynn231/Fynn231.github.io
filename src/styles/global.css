@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; }
 
 /* ============ Professional bar ============ */
 .probar { position: fixed; inset: 0 0 auto 0; height: var(--bar-h); z-index: 30; display: flex; align-items: center; gap: 24px; padding: 0 22px;
-  background: linear-gradient(rgba(13,10,12,.92), rgba(13,10,12,.72)); border-bottom: 1px solid rgba(242,167,75,.12); backdrop-filter: blur(10px); }
+  background: linear-gradient(rgba(13,10,12,.97), rgba(13,10,12,.9)); border-bottom: 1px solid rgba(242,167,75,.12); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 18px/1 var(--display); letter-spacing: .01em; white-space: nowrap; }
 .mark { width: 20px; height: 20px; border-radius: 50%; background: repeating-radial-gradient(circle, #111 0 1.2px, #2a2a2a 1.2px 2.2px); box-shadow: inset 0 0 0 6px #111, inset 0 0 0 7px var(--amber); position: relative; }
 .probar nav { display: flex; gap: 2px; margin-left: auto; }
@@ -179,13 +179,17 @@ html[data-radio="playing"] .onair { color: #ffd2b0; background: #b8321e; box-sha
 
 /* ---- interaction states ---- */
 .obj.hot { cursor: pointer; }
-.obj.hot .face { transition: filter .18s ease-out, box-shadow .18s ease-out; }
-.obj.hover .face, .obj.hot:focus-visible .face, .obj.focused .face { filter: brightness(1.22) saturate(1.05); }
+/* Highlights and dimming use a colour overlay on ::before (opacity only), never CSS filters: filters on 3D faces
+   make WebKit/Safari re-rasterise and flicker the scene whenever something is hovered, focused or soloed. */
+.face::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgb(255,214,160); opacity: 0; transition: opacity .18s ease-out, background-color .18s ease-out; }
+.obj.hot .face { transition: box-shadow .18s ease-out; }
+.obj.hover .face::before, .obj.hot:focus-visible .face::before, .obj.focused .face::before { opacity: .14; }
 .obj.hot:focus-visible .face, .obj.focused .face { box-shadow: inset 0 0 0 2px rgba(255,207,133,.95), 0 0 24px rgba(255,180,90,.45); }
 .obj.hover .face { box-shadow: inset 0 0 0 1px rgba(255,207,133,.6); }
 .obj.hover .records-panel, .obj.focused .records-panel { background: linear-gradient(rgba(255,190,110,.10), rgba(255,170,80,.04)); }
-.solo-dim .face { filter: brightness(.38) saturate(.4) !important; }
-.solo-match .face { box-shadow: inset 0 0 0 2px var(--amber-glow), 0 0 26px rgba(255,180,90,.75) !important; filter: brightness(1.25); }
+.solo-dim .face::before { background: rgb(6,4,3) !important; opacity: .62 !important; }
+.solo-match .face { box-shadow: inset 0 0 0 2px var(--amber-glow), 0 0 26px rgba(255,180,90,.75) !important; }
+.solo-match .face::before { opacity: .16; }
 .stage.zoomed .hint { opacity: 0; }
 .tip { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 6px 11px; border-radius: 999px; pointer-events: none;
   background: rgba(20,14,12,.92); border: 1px solid rgba(242,167,75,.4); color: var(--amber-glow); font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
@@ -307,7 +311,7 @@ html[data-radio="playing"] .onair { color: #ffd2b0; background: #b8321e; box-sha
 .night .mullion-v, .night .mullion-h { position: absolute; background: #3a2416; }
 .night .mullion-v { left: calc(50% - 3px); top: 0; bottom: 0; width: 6px; } .night .mullion-h { top: calc(50% - 3px); left: 0; right: 0; height: 6px; }
 .moonwash { background: radial-gradient(ellipse 50% 45% at 50% 50%, rgba(150,140,255,.16), transparent 70%); pointer-events: none; }
-.obj.hot .moonwash { filter: none !important; box-shadow: none !important; }
+.obj.hot .moonwash { box-shadow: none !important; } .moonwash::before, .led-strip::before, .wash::before, .pool::before { display: none; }
 .tw { animation: tw 3.2s ease-in-out infinite; }
 @keyframes tw { 50% { opacity: .35; } }
 .cork { position: absolute; inset: 7px; background: radial-gradient(circle at 30% 30%, #b98a58, #9b6c3e); box-shadow: inset 0 0 12px rgba(0,0,0,.35); }

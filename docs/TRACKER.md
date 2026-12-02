@@ -50,6 +50,32 @@
   Duck and Cover (Fynn). Left out: the wiki's toxicity remark; the "greatest Arrows player" claim (no source yet).
 - Arena wording approved by Fynn 2026-12-02 (`BONK_APPROVED = true`). Next: Arcade mini-game; quiet opt-in XP and missions.
 
+## Session missions (2026-12-02, published)
+- Optional XP layer (`src/components/XpMissions.astro`, `src/data/missions.ts`, `src/styles/xp.css`): a "★ Missions"
+  pill beside the radio dock. It does nothing until the visitor presses "Start missions". 12 missions (175 XP), each
+  done by visiting or doing something real (résumé, case study, AWS star, solo, chord, talk to the host, Studio FM,
+  terminal command, World of Fynn, Arena, contact). Levels: Visitor → Session guest → Engineer → Producer →
+  Executive producer. Progress lives only in localStorage; there's a reset and an off switch. Hidden without JS.
+- Verified: `npm run check` 0 errors; `check:public` OK; `npm test` 111 passed. Screenshots at 1440×900 and 375×812.
+
+## Refocus (2026-12-02, published with Fynn's approval): portfolio first
+- Fynn dropped the World of Fynn ("doesn't correlate well with the studio"): `/world/*`, WorldMap, worlds data and
+  styles are removed, along with the "Zoom out" button. The bonk.io Arena page went with it (its sourced copy is in
+  git history at f2fdcef if it returns, e.g. as an About note). XP missions stay; "Zoom out" and "Arena" were
+  replaced by "Zoom the timeline" and "Crate dig" (open a playlist).
+- Phones: one-row bar (Résumé first, the rest scrolls sideways; GitHub and LinkedIn left to Contact), scene 30vh on
+  inner pages and 50vh on home, compact XP pill.
+- Safari: hover, focus, solo and zoom dimming used CSS `filter` on 3D faces, which makes WebKit re-rasterise and
+  flicker. They're now opacity-only `::before` overlays. `backdrop-filter` is removed from the bar and intro card.
+  **Verified in real Safari 26** (safaridriver/WebDriver; Playwright's WebKit 27.2 segfaults on macOS 26.0). Root
+  cause of the "glitchy when you press stuff" report: native View Transitions. During each page swap, WebKit showed
+  a mostly blank snapshot of the 3D studio for ~250 ms. Fix in `Base.astro`: on WebKit (Safari and all iPhone
+  browsers) `document.startViewTransition` is hidden, so Astro's router uses its instant swap. Chromium keeps the fade.
+  Safari projects → album: frame p95 went from 74 ms (12 stalls >50 ms) to 17 ms, and mid-flight screenshots show
+  the whole room. Each navigation still has one ~170 ms frame (the DOM swap itself), with no blanking.
+- Projects: repo buttons for StudyRoom and CareerOS (public repos). Avion's repo is private, so no link.
+- Verified: `npm run check` 0 errors; `check:public` OK; `npm test` 102 passed, plus a new repo-link test.
+
 ## What's left before "finished" (audit 2026-12-02)
 Needs Fynn: real Studio FM audio (Avion prompt in `handoffs/outbox/`); the Beyond the Track story; optional real
 cover art; real-phone and screen-reader test; visual sign-off on the studio (A1).

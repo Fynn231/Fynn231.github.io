@@ -1,0 +1,40 @@
+/* ============ Session missions (optional XP) ============ */
+.xp { position: fixed; left: 362px; bottom: 22px; z-index: 26; }
+.xp-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(242,167,75,.4); background: rgba(24,18,16,.88); color: var(--paper); font: 600 12px/1 var(--ui); cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+.xp-pill:hover, .xp-pill[aria-expanded="true"] { border-color: var(--amber-glow); }
+.xp-star { color: var(--amber-glow); }
+.xp.on .xp-pill { border-color: rgba(255,207,133,.6); }
+.xp-pill.pop { animation: xp-pop .5s ease-out; }
+@keyframes xp-pop { 40% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255,207,133,.25); } }
+.xp-panel { position: absolute; left: 0; bottom: calc(100% + 10px); width: min(360px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow-y: auto; padding: 14px 16px; border-radius: 16px; background: linear-gradient(#26201c, #1a1613); border: 1px solid rgba(239,230,216,.12); box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.xp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.xp-head h2 { margin: 0; font: 500 18px/1.2 var(--display); }
+.xp-close { background: none; border: 0; color: var(--paper-dim); font-size: 14px; cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+.xp-off p { margin: 0 0 12px; color: var(--paper-dim); font-size: 13.5px; }
+.xp-level { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 6px; }
+.xp-title { color: var(--amber-glow); font-weight: 600; } .xp-num { font: 600 11px/1 var(--mono); color: var(--paper-faint); }
+.xp-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 12px; }
+.xp-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f2a74b, #ffcf85); transition: width .5s ease; }
+.xp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.xp-list li { display: grid; grid-template-columns: 18px 1fr auto; gap: 10px; align-items: start; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.03); }
+.xp-check { width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; border: 1.5px solid rgba(239,230,216,.35); }
+.xp-list li.done .xp-check { background: #f2a74b; border-color: #f2a74b; box-shadow: inset 0 0 0 3px #1a1613; }
+.xp-list li.done b { color: var(--paper-faint); text-decoration: line-through; }
+.xp-text { display: grid; gap: 2px; } .xp-text b { font-size: 13.5px; font-weight: 600; }
+.xp-text a, .xp-text button { justify-self: start; font-size: 12.5px; color: var(--amber); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-family: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.xp-pts { font: 600 11px/1 var(--mono); color: var(--paper-faint); margin-top: 3px; }
+.xp-foot { margin: 12px 0 0; font-size: 12px; color: var(--paper-faint); }
+.xp-foot button { background: none; border: 0; padding: 0; color: var(--paper-dim); text-decoration: underline; cursor: pointer; font: inherit; }
+.xp-toast { position: absolute; left: 0; bottom: calc(100% + 10px); margin: 0; padding: 8px 12px; border-radius: 10px; background: #f2a74b; color: #24160b; font: 600 12.5px/1.3 var(--ui); white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.xp-toast.show { opacity: 1; transform: none; }
+.xp-panel:not([hidden]) ~ .xp-toast { bottom: 2px; left: calc(100% + 10px); }
+html.entering .xp { display: none; }
+@media (max-width: 760px), (max-height: 520px) {
+  .xp { left: auto; right: 12px; bottom: 92px; }
+  .xp-pill { padding: 6px 10px; font-size: 11.5px; }
+  .xp-lv { display: none; }
+  .xp-panel, .xp-toast { left: auto; right: 0; }
+  .xp-panel { max-height: calc(100vh - 300px); }
+  .xp-panel:not([hidden]) ~ .xp-toast { left: auto; right: 0; bottom: calc(100% + 10px); z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .xp-pill.pop { animation: none; } .xp-toast, .xp-bar i { transition: none; } }

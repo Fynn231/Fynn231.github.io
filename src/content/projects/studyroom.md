@@ -15,6 +15,8 @@ cover: { alt: "A moonlit reading room: rain on a tall window, an open book and a
 visibility: public
 approvedBy: fynn
 approvedOn: 2026-11-30
+links:
+  - { label: 'Source code on GitHub', href: 'https://github.com/Fynn231/StudyRoom', kind: repo }
 evidence: [S01, S02, S03]
 openGates:
   - Approve title and narrative

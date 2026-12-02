@@ -22,14 +22,6 @@ test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ p
   for (const draft of ['beyond-the-track']) {
     expect((await page.request.get(`projects/${draft}/`)).status(), draft).toBe(404);
   }
-  // World of Fynn: the bonk.io world (wording approved by Fynn 2026-12-02) ships without a draft flag; the arcade stays a sign.
-  await page.goto('world/');
-  await expect(page.locator('.wm-list a[href$="world/bonk/"]')).toHaveCount(1);
-  await expect(page.locator('.wm-list li[data-place="arcade"]')).toContainText('Opening soon');
-  await page.goto('world/bonk/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fynn231 on bonk.io');
-  await expect(page.locator('.caveat')).toHaveCount(0);
-  await expect(page.getByText(/toxic/i)).toHaveCount(0);
   await page.goto('experience/');
   await expect(page.locator('.record-list li')).toHaveCount(9);
   await expect(page.locator('.record-list').getByText('Division I Track & Field', { exact: true })).toBeVisible();
@@ -75,4 +67,13 @@ test('public: radio still works', async ({ page }) => {
   await page.goto('');
   await page.locator('.dock-bar .dock-play').click();
   await expect(page.locator('.dock-bar .dock-state')).toHaveText('On air · dev signal');
+});
+
+test('public: projects with public repositories link to their source', async ({ page }) => {
+  for (const [slug, repo] of [['studyroom', 'StudyRoom'], ['careeros', 'CareerOS']]) {
+    await page.goto(`projects/${slug}/`);
+    await expect(page.locator('.proj-links a')).toHaveAttribute('href', `https://github.com/Fynn231/${repo}`);
+  }
+  await page.goto('projects/avion/');
+  await expect(page.locator('.proj-links')).toHaveCount(0); // private repository: no link
 });

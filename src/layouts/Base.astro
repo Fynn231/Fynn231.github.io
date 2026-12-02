@@ -4,6 +4,7 @@ import ProBar from '../components/ProBar.astro';
 import StudioScene from '../components/StudioScene.astro';
 import RadioDock from '../components/RadioDock.astro';
 import Entrance from '../components/Entrance.astro';
+import XpMissions from '../components/XpMissions.astro';
 import { url } from '../lib/content';
 import '../styles/global.css';
 import '../styles/pages.css';
@@ -11,7 +12,7 @@ import '../styles/fm.css';
 import '../styles/entrance.css';
 import '../styles/daw.css';
 import '../styles/world.css';
-import '../styles/worldmap.css';
+import '../styles/xp.css';
 
 interface Props {
   title: string;
@@ -20,14 +21,12 @@ interface Props {
   focus?: string;
   home?: boolean;
   current?: string;
-  /** World of Fynn pages: the studio zooms out of view and the page takes the whole screen. */
-  world?: boolean;
 }
-const { title, description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.', focus, home = false, current, world = false } = Astro.props;
+const { title, description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.', focus, home = false, current } = Astro.props;
 const fullTitle = home ? title : `${title} — Fynn Anderson`;
 ---
 <!doctype html>
-<html lang="en" data-home={home ? '' : undefined} data-world={world ? '' : undefined}>
+<html lang="en" data-home={home ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,10 +41,11 @@ const fullTitle = home ? title : `${title} — Fynn Anderson`;
       (function () { try { var d = document.documentElement, q = location.search;
         if (d.hasAttribute('data-home') && !/[?&]intro=0/.test(q) && (/[?&]intro=1/.test(q) || (!localStorage.getItem('studio-intro') && localStorage.getItem('studio-view') !== 'classic'))) d.classList.add('entering');
       } catch (e) {} })();
+      // WebKit (Safari, and every iPhone browser) renders the 3D studio as a blank snapshot during native View
+      // Transitions, so the room vanished for a moment on every page change. Measured in Safari 26 on 2026-12-02. On
+      // WebKit, hide the API so the router uses its instant-swap fallback. Chromium keeps the cross-fade.
+      (function () { var ua = navigator.userAgent; if (/AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg)\//.test(ua)) { try { Object.defineProperty(document, 'startViewTransition', { value: undefined, configurable: true }); } catch (e) {} } })();
       document.addEventListener('astro:after-swap', function () { try { document.documentElement.classList.toggle('classic', localStorage.getItem('studio-view') === 'classic'); } catch (e) {} });
-      // On World of Fynn pages the studio is zoomed out of view: keep it out of the tab order and accessibility tree.
-      (function () { var sync = function () { var s = document.getElementById('stage'); if (!s) return; if (document.documentElement.hasAttribute('data-world')) { s.inert = true; s.dataset.worldInert = '1'; } else if (s.dataset.worldInert) { s.inert = false; delete s.dataset.worldInert; } };
-        document.addEventListener('DOMContentLoaded', sync); document.addEventListener('astro:after-swap', sync); })();
     </script>
     <ClientRouter fallback="swap" />
   </head>
@@ -54,10 +54,11 @@ const fullTitle = home ? title : `${title} — Fynn Anderson`;
     <a class="skip" href="#content">Skip to content</a>
     <ProBar current={current} />
     <StudioScene />
-    <main id="content" class={home ? 'intro' : world ? 'page world-page' : 'page'} data-studio-focus={focus || ''} tabindex="-1">
+    <main id="content" class={home ? 'intro' : 'page'} data-studio-focus={focus || ''} tabindex="-1">
       {!home && <a class="page-close" href={url('')} aria-label="Close and return to the studio">Esc</a>}
       <slot />
     </main>
     <RadioDock />
+    <XpMissions />
   </body>
 </html>

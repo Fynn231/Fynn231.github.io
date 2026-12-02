@@ -15,6 +15,8 @@ cover: { alt: "A winding stone staircase climbing through emerald haze toward a 
 visibility: public
 approvedBy: fynn
 approvedOn: 2026-11-30
+links:
+  - { label: 'Source code on GitHub', href: 'https://github.com/Fynn231/CareerOS', kind: repo }
 evidence: [S09, S10, S11, S12]
 openGates:
   - Approve feature copy
