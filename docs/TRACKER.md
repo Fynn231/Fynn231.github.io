@@ -33,6 +33,23 @@
 - Verified: `npm run check` 0 errors; world, public, responsive and a11y specs pass (one laptop-size layout check
   failed once under load, then passed twice on rerun). Screenshots inspected at 2x.
 
+## World of Fynn + copy pass (2026-12-02, published with Fynn's approval)
+- Copy: every public line is first person (bio, project attributions, Avion terminal, "About me"). The footer credit
+  "Built by Fynn with AI-assisted engineering and review" is removed at Fynn's request; project pages still state
+  truthfully that implementation was AI-assisted. Guard test in `public.spec.ts`.
+- Studio phone on the right wall → Contact (the one professional page with no studio object). Covers: more scene
+  detail, a series vignette and an "FA-00x" imprint.
+- Avion prompt: `handoffs/outbox/2026-12-02-avion-instrumentals-prompt.md` (instrumentals inspired by Fynn's artists,
+  station by station, with no sampling, interpolation or voice cloning; replaces the 2026-12-01 prompt).
+- **World of Fynn** (`/world/`): "Zoom out ⤢" on the studio home; the persistent studio scales away and the planet,
+  held in Fynn's hands, zooms in. Places: Observatory → skills/#sky, Music world → `/world/music/` (new),
+  Studio → home, Workshop → projects/, The Arena → `/world/bonk/` (review build only until `BONK_APPROVED`),
+  Arcade → "Opening soon" sign (mini-game not built yet).
+- Bonk.io evidence (2026-12-02): Fynn231 wiki page and Classic Skill Leaderboard (community-made, Fynn listed #3 and
+  among its editors), plus Fynn's "Final DAC List" doc (#1; not linked, as it contains offensive usernames). DAC =
+  Duck and Cover (Fynn). Left out: the wiki's toxicity remark; the "greatest Arrows player" claim (no source yet).
+- Arena wording approved by Fynn 2026-12-02 (`BONK_APPROVED = true`). Next: Arcade mini-game; quiet opt-in XP and missions.
+
 ## What's left before "finished" (audit 2026-12-02)
 Needs Fynn: real Studio FM audio (Avion prompt in `handoffs/outbox/`); the Beyond the Track story; optional real
 cover art; real-phone and screen-reader test; visual sign-off on the studio (A1).

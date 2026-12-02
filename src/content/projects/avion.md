@@ -10,7 +10,7 @@ statusNote: In active development
 role: Operating design and AI-assisted customization
 stack: [Hermes Agent, Python, Local STT/TTS]
 channels: [ai, auto, swe]
-attribution: Built on Hermes Agent by Nous Research. Fynn designed Avion's operating layer and customized it with AI assistance; Hermes and third-party providers are not Fynn's work.
+attribution: Built on Hermes Agent by Nous Research. I designed Avion's operating layer and customized it with AI assistance; Hermes and third-party providers are not my work.
 cover: { alt: "Fine white geometric lines converging on nested, rotating squares around a glowing core.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
 visibility: public
 approvedBy: fynn

@@ -10,7 +10,7 @@ statusNote: Paused to prioritize StudyRoom
 role: Product direction and AI-assisted engineering
 stack: [Next.js, TypeScript, Supabase]
 channels: [swe, product, auto]
-attribution: Product direction by Fynn; engineering and review were AI-assisted.
+attribution: I led product direction; engineering and review were AI-assisted.
 cover: { alt: "A winding stone staircase climbing through emerald haze toward a gold-lit tower.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
 visibility: public
 approvedBy: fynn

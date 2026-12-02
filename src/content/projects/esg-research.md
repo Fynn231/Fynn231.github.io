@@ -22,7 +22,7 @@ openGates:
 ---
 
 ## The concept
-A team consulting project producing ESG-focused equity research, using Bloomberg data. Fynn worked as a business analyst on the team.
+A team consulting project producing ESG-focused equity research, using Bloomberg data. I worked as a business analyst on the team.
 
 ## The problem
 The project's data arrived in formats that took manual effort to prepare before analysis.

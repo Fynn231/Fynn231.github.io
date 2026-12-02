@@ -8,7 +8,7 @@ status: personal
 statusNote: Personal collection
 collection: personal
 channels: []
-attribution: Fynn's own story.
+attribution: My own story.
 cover: { alt: "Running-track lanes converging toward a sunrise on the horizon.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
 evidence: []
 openGates:

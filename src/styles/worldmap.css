@@ -1,0 +1,75 @@
+/* ============ World of Fynn ============ */
+/* Zoom: on world pages the persistent studio shrinks into its spot on the planet and fades; coming back reverses it. */
+#stage { transition: transform .9s cubic-bezier(.6,0,.2,1), opacity .7s ease; transform-origin: 50% 55%; }
+html[data-world] #stage { transform: scale(.08); opacity: 0; pointer-events: none; }
+html[data-world] .page.world-page { left: 0; right: 0; width: auto; max-width: none; border-left: 0; background: transparent; backdrop-filter: none; padding: 0; box-shadow: none; }
+html[data-world] .world-page .page-close { position: absolute; right: 16px; top: 14px; z-index: 3; }
+.world-head { position: relative; z-index: 2; max-width: 520px; padding: 22px 28px 0; }
+.world-head h1 { margin: 6px 0 8px; }
+.wm { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 8px 22px; align-items: center; padding: 0 28px 110px; }
+.wm-svg { width: 100%; height: auto; max-height: calc(100vh - var(--bar-h) - 150px); display: block; animation: wm-in 1.1s cubic-bezier(.2,.7,.2,1) both; transform-origin: 50% 44%; border-radius: 18px; }
+@keyframes wm-in { from { transform: scale(2.6); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+.wm-star { animation: twinkle 3.2s ease-in-out infinite; }
+.wm-clouds { animation: wm-drift 40s linear infinite; }
+@keyframes wm-drift { to { transform: translateX(120px); } }
+.wm-place.wm-link { cursor: pointer; }
+.wm-place .wm-pill { fill: rgba(16,10,24,.82); stroke: rgba(242,167,75,.45); stroke-width: 1.2; transition: stroke .2s, fill .2s; }
+.wm-place .wm-name { font: 600 11.5px/1 var(--ui, system-ui); fill: #fff6e8; }
+.wm-place .wm-soon-t { font: 700 8.5px/1 var(--mono, monospace); letter-spacing: .12em; text-transform: uppercase; fill: #e7c27c; }
+.wm-place.wm-soon { cursor: default; }
+.wm-place.wm-soon .wm-pill { stroke-dasharray: 3 3; stroke: rgba(231,194,124,.5); }
+.wm-place > g { transition: transform .25s; }
+g.wm-link.lit .wm-pill, g.wm-link:hover .wm-pill { stroke: var(--amber-glow); fill: rgba(60,34,20,.9); }
+.wm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-self: center; }
+.wm-list a, .wm-soon-card { display: grid; gap: 3px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(239,230,216,.12); background: rgba(20,14,24,.72); text-decoration: none; color: var(--paper); }
+.wm-list a:hover, .wm-list a:focus-visible, .wm-list li.lit a { border-color: var(--amber-glow); background: rgba(60,34,20,.75); }
+.wm-list b { font-weight: 600; } .wm-list span { font-size: 13px; color: var(--paper-dim); }
+.wm-soon-card { border-style: dashed; opacity: .8; } .wm-soon-card em { font: 700 9px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #e7c27c; font-style: normal; margin-left: 6px; }
+@media (max-width: 1000px) { .wm { grid-template-columns: minmax(0, 1fr); padding: 0 14px 120px; } }
+@media (max-width: 760px), (max-height: 520px) {
+  html[data-world] #stage { display: none; }
+  html[data-world] .page.world-page { border-radius: 0; }
+  .world-head { padding: 18px 16px 0; }
+}
+@media (prefers-reduced-motion: reduce) { #stage { transition: none; } .wm-svg, .wm-star, .wm-clouds { animation: none; } }
+
+/* World sub-pages: a centred column over the starfield instead of the studio's side panel. */
+html[data-world] body { background: radial-gradient(ellipse at 50% 30%, #1d1433, #07050d 70%); }
+.world-inner { max-width: 1100px; margin: 0 auto; padding: 24px 28px 130px; }
+.world-inner .kicker a { color: inherit; }
+.mw-sea { width: 100%; height: auto; display: block; margin: 6px 0 18px; }
+.mw-isle { cursor: pointer; transition: transform .25s; }
+.mw-isle:hover > path { filter: brightness(1.15); }
+.mw-isle-name { font: 600 13px/1 var(--ui, system-ui); fill: #fff6e8; }
+.mw-families { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.mw-fam { padding: 16px 18px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 14%, #120c1c), #0e0a16); transition: box-shadow .3s; }
+.mw-fam.lit { box-shadow: 0 0 0 2px var(--c), 0 0 30px color-mix(in srgb, var(--c) 40%, transparent); }
+.mw-fam h2 { margin: 0 0 4px; font: 500 20px/1.2 var(--display); }
+.mw-tags { margin: 0 0 10px; font: 600 11px/1.4 var(--mono); letter-spacing: .04em; color: var(--c); }
+.mw-label { margin: 0 0 6px; font-size: 12px; color: var(--paper-faint); text-transform: uppercase; letter-spacing: .08em; }
+.mw-artists { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mw-artists li { padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); font-size: 13px; }
+.mw-tune { display: grid; gap: 6px; } .mw-tune-btn { justify-self: start; font-size: 13px; }
+.mw-fine { margin: 2px 0 0; font-size: 11.5px; color: var(--paper-faint); }
+.music-world .shelf { margin-top: 10px; }
+@media (max-width: 760px) { .world-inner { padding: 18px 16px 130px; } }
+
+/* The Arena (bonk.io) */
+.arena-hero { width: 100%; height: auto; display: block; margin: 6px 0 16px; }
+.ar-tag { font: 700 13px/1 var(--mono, monospace); fill: #fff6e8; }
+.ar-crown { font: 800 10px/1 var(--ui, system-ui); fill: #3a2410; }
+.ar-shot { animation: ar-dash 1.6s linear infinite; }
+@keyframes ar-dash { to { stroke-dashoffset: -30; } }
+.arena-stats { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.arena-stats li { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: rgba(255,224,138,.07); border: 1px solid rgba(255,224,138,.25); }
+.arena-stats b { font: 600 24px/1.1 var(--display); color: #ffe08a; } .arena-stats span { font-size: 13px; color: var(--paper-dim); }
+.arena-timeline { list-style: none; margin: 0 0 22px; padding: 0 0 0 18px; border-left: 2px dashed rgba(255,224,138,.35); display: grid; gap: 16px; }
+.arena-timeline li { position: relative; }
+.arena-timeline li::before { content: ""; position: absolute; left: -26px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #ff7a59; border: 2px solid #0b0710; }
+.arena-timeline .when { font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #ffe08a; }
+.arena-timeline h2 { margin: 4px 0 4px; font: 500 19px/1.2 var(--display); }
+.arena-timeline p { margin: 0; color: var(--paper-dim); max-width: 70ch; }
+.arena-take { padding: 16px 18px; border-radius: 14px; background: rgba(89,184,255,.07); border: 1px solid rgba(89,184,255,.25); margin-bottom: 14px; }
+.arena-take h2 { margin: 0 0 6px; font: 500 19px/1.2 var(--display); } .arena-take p { margin: 0; color: var(--paper-dim); }
+.arena-sources { font-size: 12px; color: var(--paper-faint); }
+@media (prefers-reduced-motion: reduce) { .ar-shot { animation: none; } }

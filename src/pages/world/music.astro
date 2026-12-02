@@ -1,0 +1,77 @@
+---
+/* Music world: a deeper dive into Fynn's listening. Content comes only from his music brief (src/data/music.ts) and
+   Studio FM's stations. "Tune in" buttons switch Studio FM to an original sketch station in that mood: they never play
+   these artists' recordings, and nothing plays until the visitor presses one. */
+import Base from '../../layouts/Base.astro';
+import ListeningShelf from '../../components/ListeningShelf.astro';
+import { music } from '../../data/music';
+import { getRadioConfig, url } from '../../lib/content';
+const stations = await getRadioConfig();
+const tune: Record<string, string[]> = { 'R&B & soul': ['after'], 'Japanese & Korean electronic': ['tokyo', 'overclock'], 'Jazz & keys': ['pocket'], 'Underground & hip-hop': ['below'], Wildcards: [] };
+const isles = music.families.map((f, i) => ({ ...f, i, x: 90 + i * 205, y: i % 2 ? 150 : 110, st: (tune[f.name] || []).map((id) => stations.find((s) => s.id === id)).filter(Boolean) as typeof stations }));
+---
+<Base title="Music world" description="A deeper dive into what I listen to: R&B and soul, Japanese and Korean electronic, jazz and keys, underground hip-hop, and wildcards." world current="world">
+  <div class="world-inner music-world">
+    <p class="kicker"><a href={url('world/')}>World of Fynn</a> · Music world</p>
+    <h1>Music world</h1>
+    <p class="lede">{music.intro} {music.thread}</p>
+    <svg class="mw-sea" viewBox="0 0 1100 260" role="img" aria-label="Five islands, one for each corner of my listening">
+      <defs><linearGradient id="mw-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a4a"/><stop offset="1" stop-color="#0b1222"/></linearGradient></defs>
+      <rect width="1100" height="260" rx="18" fill="url(#mw-water)"/>
+      {Array.from({ length: 18 }, (_, k) => <path d={`M${(k * 61) % 1100} ${40 + ((k * 37) % 190)} q10 -5 20 0 q10 5 20 0`} fill="none" stroke="#7fd3ff" stroke-opacity=".18" stroke-width="1.4"/>)}
+      {isles.map((f) => (
+        <g class="mw-isle" data-fam={f.i} transform={`translate(${f.x} ${f.y})`}>
+          <ellipse cx="0" cy="34" rx="86" ry="24" fill="#0a1426" opacity=".6"/>
+          <path d="M-80 30 Q-70 -6 -30 -14 Q0 -34 34 -16 Q76 -8 82 28 Q40 46 0 44 Q-44 46 -80 30 Z" fill={f.color} fill-opacity=".85" stroke="#0b0710" stroke-width="2"/>
+          <circle cx="0" cy="-10" r="20" fill="#111" stroke="#0b0710" stroke-width="2"/><circle cx="0" cy="-10" r="7" fill={f.color}/><circle cx="0" cy="-10" r="1.8" fill="#111"/>
+          <text y="74" text-anchor="middle" class="mw-isle-name">{f.name}</text>
+        </g>
+      ))}
+    </svg>
+    <div class="mw-families">
+      {isles.map((f) => (
+        <section class="mw-fam" id={`fam-${f.i}`} data-fam={f.i} style={`--c:${f.color}`} aria-labelledby={`fam-${f.i}-h`}>
+          <h2 id={`fam-${f.i}-h`}>{f.name}</h2>
+          <p class="mw-tags">{f.tags}</p>
+          <p class="mw-label">Artists I keep coming back to</p>
+          <ul class="mw-artists">{f.refs.map((r) => <li>{r}</li>)}</ul>
+          {f.st.length > 0 ? (
+            <div class="mw-tune">
+              {f.st.map((s) => <button type="button" class="btn ghost mw-tune-btn" data-station={s.id} hidden>Tune Studio FM to {s.freq} · {s.name}</button>)}
+              <p class="mw-fine">Studio FM plays original sketches in this mood, never these artists’ recordings.{f.st.map((s) => ` ${s.name}: ${s.mood}.`).join('')}</p>
+            </div>
+          ) : <p class="mw-fine">No Studio FM station for this corner yet.</p>}
+        </section>
+      ))}
+    </div>
+    <ListeningShelf />
+  </div>
+</Base>
+<script>
+  import { radio } from '../../scripts/radio/engine';
+  function initMusicWorld() {
+    const root = document.querySelector<HTMLElement>('.music-world');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    root.querySelectorAll<HTMLButtonElement>('.mw-tune-btn').forEach((b) => {
+      b.hidden = false;
+      b.addEventListener('click', () => {
+        const id = b.dataset.station!;
+        if (radio.snapshot().station !== id) radio.setStation(id);
+        if (radio.snapshot().state !== 'playing') radio.play();
+        document.dispatchEvent(new CustomEvent('radio:open'));
+      });
+    });
+    // Islands scroll to their family and light it up.
+    root.querySelectorAll<SVGGElement>('.mw-isle').forEach((g) => {
+      g.setAttribute('tabindex', '-1');
+      g.addEventListener('click', () => {
+        const sec = root.querySelector<HTMLElement>(`.mw-fam[data-fam="${g.dataset.fam}"]`);
+        sec?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+        sec?.classList.add('lit'); setTimeout(() => sec?.classList.remove('lit'), 1400);
+      });
+    });
+  }
+  initMusicWorld();
+  document.addEventListener('astro:page-load', initMusicWorld);
+</script>

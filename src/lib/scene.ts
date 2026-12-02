@@ -190,6 +190,13 @@ export function studioHTML(d: SceneData): string {
     box({ x: 790, y: 260, z: 80, w: 180, d: 70, h: 16 }, { all: 'synth', html: { top: `<div class="keys">${keys}</div>` } }),
     { href: d.href('about/#next'), label: 'Synth — Next session' }));
 
+  // ---------- Studio phone on the right wall, beside the session sheet (Contact) ----------
+  at(0, 0);
+  parts.push(obj('phone',
+    rightWall(1180, 206, 74, 118, 'wallphone', '<div class="ph-body"><i class="ph-handset"></i><b class="ph-dial"></b><span class="ph-label">CALL</span></div>') +
+    rightWall(1212, 150, 10, 60, 'ph-cord'),
+    { href: d.href('contact/'), label: 'Studio phone — Contact' }));
+
   at(0, 0);
   return parts.join('');
 }

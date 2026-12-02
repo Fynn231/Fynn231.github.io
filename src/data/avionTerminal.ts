@@ -10,7 +10,7 @@ export const topics: Topic[] = [
   { cmd: 'about', title: 'What Avion is', lines: [
     'Avion is a personal AI operating layer built on Hermes Agent (by Nous Research).',
     'It combines persistent project context, tool execution, task-scoped coordination and evidence-backed verification.',
-    "Fynn designed the operating layer and customized it with AI assistance. Hermes and third-party providers are not Fynn's work.",
+    "I designed the operating layer and customized it with AI assistance. Hermes and third-party providers are not my work.",
   ] },
   { cmd: 'architecture', title: 'Architecture', lines: [
     '[implemented]  portable control-plane repository: skills, authority, source-preservation and recovery procedures',

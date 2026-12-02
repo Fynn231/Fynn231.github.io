@@ -103,3 +103,9 @@ test('illustrated Fynn: talks when asked, AirPods follow the radio, no dead cont
   await expect(p.getByRole('button', { name: /Talk to Fynn/ })).toHaveCount(0);
   await ctx.close();
 });
+
+test('studio phone on the wall leads to Contact', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('a.obj[data-id="phone"]')).toHaveAttribute('href', /contact\/$/);
+  await expect(page.locator('.studio-map a[data-studio-target="phone"]')).toHaveText(/Studio phone/);
+});

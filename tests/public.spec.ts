@@ -22,6 +22,14 @@ test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ p
   for (const draft of ['beyond-the-track']) {
     expect((await page.request.get(`projects/${draft}/`)).status(), draft).toBe(404);
   }
+  // World of Fynn: the bonk.io world (wording approved by Fynn 2026-12-02) ships without a draft flag; the arcade stays a sign.
+  await page.goto('world/');
+  await expect(page.locator('.wm-list a[href$="world/bonk/"]')).toHaveCount(1);
+  await expect(page.locator('.wm-list li[data-place="arcade"]')).toContainText('Opening soon');
+  await page.goto('world/bonk/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fynn231 on bonk.io');
+  await expect(page.locator('.caveat')).toHaveCount(0);
+  await expect(page.getByText(/toxic/i)).toHaveCount(0);
   await page.goto('experience/');
   await expect(page.locator('.record-list li')).toHaveCount(9);
   await expect(page.locator('.record-list').getByText('Division I Track & Field', { exact: true })).toBeVisible();
@@ -46,6 +54,14 @@ test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ p
   await expect(page.getByText('To be written with Fynn')).toHaveCount(0);
   await page.goto('skills/');
   await expect(page.locator('#sky .star')).toHaveCount(23);
+  await page.goto('contact/');
+  await expect(page.getByText(/AI-assisted engineering and review/)).toHaveCount(0);
+  // Everything on the public site speaks in Fynn's own first-person voice.
+  for (const r of ['about/', 'projects/studyroom/', 'projects/careeros/', 'projects/avion/', 'projects/esg-research/', 'projects/municipal-data/', 'contact/']) {
+    await page.goto(r);
+    const body = await page.locator('main').innerText();
+    expect(body, r).not.toMatch(/\bFynn('s)? (designed|worked|translated|is a|led)|by Fynn\b|\bnot Fynn's\b|About Fynn/);
+  }
   await page.goto('contact/');
   await expect(page.getByRole('link', { name: 'github.com/Fynn231' })).toHaveAttribute('href', 'https://github.com/Fynn231');
   await expect(page.getByRole('link', { name: 'fynnanderson231@gmail.com' })).toHaveAttribute('href', 'mailto:fynnanderson231@gmail.com');

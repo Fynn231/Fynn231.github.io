@@ -323,3 +323,12 @@ html[data-radio="playing"] .onair { color: #ffd2b0; background: #b8321e; box-sha
 @keyframes blink { 50% { opacity: 0; } }
 .crate-sleeve { position: absolute; inset: 2px; background: linear-gradient(135deg, #c99ac0, #6b3a8a 60%, #f2a74b); }
 @media (prefers-reduced-motion: reduce) { .tw, .term-face b { animation: none; } }
+
+/* Studio phone (Contact): a retro wall phone beside the session sheet. */
+.wallphone { border-radius: 10px; background: linear-gradient(160deg, #3a1d24, #22100f); border: 1px solid rgba(242,167,75,.25); box-shadow: 0 6px 14px rgba(0,0,0,.5); }
+.wallphone .ph-body { position: absolute; inset: 0; }
+.wallphone .ph-handset { position: absolute; left: 6px; top: 8px; bottom: 8px; width: 16px; border-radius: 9px; background: linear-gradient(90deg, #571622, #7a2331); box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
+.wallphone .ph-dial { position: absolute; right: 9px; top: 18px; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #e9dfcf 0 22%, #1a1210 23% 30%, transparent 31%), repeating-conic-gradient(#e9dfcf 0 9deg, #3a2a22 9deg 36deg); border: 2px solid #1a1210; }
+.wallphone .ph-label { position: absolute; right: 10px; bottom: 12px; font: 700 9px/1 var(--mono); letter-spacing: .14em; color: var(--amber-glow); }
+.ph-cord { background: repeating-linear-gradient(180deg, #571622 0 3px, transparent 3px 5px); border-radius: 4px; }
+.obj.hot[data-id="phone"]:hover .wallphone, .obj.hot[data-id="phone"]:focus-visible .wallphone { border-color: var(--amber-glow); }

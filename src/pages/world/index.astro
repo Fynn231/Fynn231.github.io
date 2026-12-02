@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorldMap from '../../components/WorldMap.astro';
+import { url } from '../../lib/content';
+---
+<Base title="World of Fynn" description="Zoom out of the studio: the World of Fynn, a small planet with my studio, music, workshop, observatory and more." world current="world">
+  <header class="world-head">
+    <p class="kicker">Zoomed out</p>
+    <h1>The World of Fynn</h1>
+    <p class="lede">The studio is one place on a small planet I keep in my hands. Pick somewhere to go, or <a href={url('')}>zoom back into the studio</a>.</p>
+  </header>
+  <WorldMap />
+</Base>

@@ -7,11 +7,10 @@ const rows = [
   ['LinkedIn', profile.linkedin, profile.linkedin?.replace(/^https?:\/\//, '')],
 ] as const;
 ---
-<Base title="Contact" focus="resume" current="contact">
+<Base title="Contact" focus="phone" current="contact">
   <p class="kicker">Contact</p>
   <h1>Get in touch</h1>
   <ul class="contact">
     {rows.map(([label, href, text]) => <li><span>{label}</span>{href ? <a href={href} rel="noopener">{text}</a> : <em>Coming soon</em>}</li>)}
   </ul>
-  <p class="footer-credit">{profile.credit}</p>
 </Base>

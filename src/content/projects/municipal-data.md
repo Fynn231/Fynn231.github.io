@@ -11,7 +11,7 @@ period: Aug 2025 – May 2026
 role: Project coordination and backend contributor
 stack: [Docker]
 channels: [data, swe, cloud]
-attribution: A University of Maryland team capstone. Fynn's part was project coordination and backend contributions; teammates' work is theirs.
+attribution: A University of Maryland team capstone. My part was project coordination and backend contributions; teammates' work is theirs.
 cover: { alt: "An isometric lattice of dark metal modules and brass conduits.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
 visibility: public
 approvedBy: fynn
@@ -29,7 +29,7 @@ A small town's open-data publishing depended on manual steps and limited staff.
 
 ## The architecture
 The team's documented objective covered dataset preparation, formatting and metadata for a municipal data-inventory application.
-- **Résumé-reported:** Fynn translated municipal and county stakeholder feedback into requirements and workflows, contributed to database integration, Docker configuration and backend debugging, and documented setup and county handoff procedures.
+- **Résumé-reported:** I translated municipal and county stakeholder feedback into requirements and workflows, contributed to database integration, Docker configuration and backend debugging, and documented setup and county handoff procedures.
 
 ## The challenges
 Turning feedback from both municipal and county stakeholders into one set of requirements, and leaving the town with setup and handoff documentation it can actually use.
