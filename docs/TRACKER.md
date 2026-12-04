@@ -22,7 +22,7 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
-## Avion's world + scripted guide (2026-12-04, local, NOT published)
+## Avion's world + scripted guide (2026-12-04, published with Fynn's approval)
 - **Choice:** opening Avion's album shows Avion's Eclipse orb (Fynn picked concept B from `concepts/avion/`) asking
   Light or Dark. Native `<dialog>`; Skip and Escape go to the plain case study. The pick is remembered
   (`localStorage avion-side`); Skip lasts for the browser session.
@@ -42,7 +42,8 @@
   leave/return, Skip/Escape, guide, no-JS); `check:public` OK; budget JS 16.2 KB / CSS 21.3 KB gz. Real Safari 26
   via safaridriver: choice, Dark, Light, leave all correct, frame p95 23–27 ms. Phone layout (320px) inspected.
 - Note: earlier test time-outs were caused by a full disk (ENOSPC), not the code.
-- **Not done:** real iPhone, screen-reader pass, Fynn's approval to publish.
+- **Published:** `23c910b`, CI run 47302743230 (test ✅, deploy ✅); live public tests 13/13; live choice → Dark checked in the browser. Fynn confirmed the StudyRoom line.
+- **Not done:** real iPhone, screen-reader pass.
 
 ## Studio host → illustrated Fynn (2026-12-02, published with Fynn's approval)
 - v1 (`3cad36c`) front three-quarter view with cornrows; Fynn found it ugly. v2 side profile and v3 afro were shown
