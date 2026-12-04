@@ -58,14 +58,35 @@ export const stops: Stop[] = [
     source: 'Public Avion repository; checkpoint of 18 Nov 2026',
   },
   {
-    id: 'projects', obj: 'discography', label: 'Projects wall — what Avion helped build',
-    title: 'The projects wall',
+    id: 'projects', obj: 'discography', label: "Track record — what Avion has done",
+    title: 'The track record',
     body: [
-      "This portfolio: Avion prepared the sourced evidence package that every case study here is checked against, and it reviews milestones. It's also composing original Studio FM music, which isn't on air yet.",
+      "This portfolio: Avion prepared the sourced evidence package that every case study here is checked against, and it reviews milestones. It also composed original instrumentals for Studio FM; I've picked three, and they go on air once I've signed off on the final loops.",
       'StudyRoom: Avion is part of the development setup I use for StudyRoom.',
-      "Avion itself: it maintains its own control plane, skills and patches, including the routing patch and its regression tests, proposed back to Hermes.",
+      'Avion itself: it maintains its own control plane, skills and patches, including the routing patch and its regression tests, proposed back to Hermes.',
+      'Voice: dictation in, a spoken reply out, and interrupting an answer mid-stream, all checked on my Mac in November 2026.',
     ],
-    source: 'Project records for this portfolio; public Avion repository',
+    source: 'Project records for this portfolio; public Avion repository; dated Avion checkpoints (Nov 2026)',
+  },
+  {
+    id: 'final-form', obj: 'synth', label: 'Final form — where Avion is headed',
+    title: 'The final form (where it\'s headed)',
+    body: [
+      "Roadmap, not built yet. Avion is one intelligence with two looks: the compact orb you've met on this site, for everyday use on the desktop, and an original anime-inspired character for conversation and immersive modes. The character design isn't chosen yet.",
+      'Six modes share that identity: Compact, Conversation, Command Center, Development, Research and Mobile, each in the Light or Dark theme you just picked. Its visuals should always show its real state: listening, speaking, researching, running a task, waiting for my approval, or hitting an error.',
+      'Voice comes in steps: reliable push-to-talk first, then a local "Hey Avion" wake word, with a visible mic status, mute and quiet hours. On my phone, a dedicated Avion web app plus Siri and Shortcuts.',
+    ],
+    source: "Avion product decisions, 3–4 Dec 2026 (direction set; designs still need approval)",
+  },
+  {
+    id: 'game-world', obj: 'board', label: 'Game world — in development',
+    title: 'The game world (in development)',
+    body: [
+      "In development with Claude as a side project, and I expect it to be far more fleshed out in 2027. It turns Avion's real task board into a small fantasy RPG.",
+      'Avion is the guild master who hands out quests, which are real tasks. When it joins a party it leads the team. Each task plays out as a boss fight, with agents taking roles like lead attack, defense, scouting and support. Avion rests in a small "kid" form and switches to a full-power form while it works, with cutscenes between.',
+      "The rule I care about most: XP only comes from verified outcomes, so the game can't reward work that didn't actually happen. The game only visualizes what's going on; Avion stays the real orchestrator. The inspiration is classic party RPGs: guild halls, quest boards and boss fights.",
+    ],
+    source: 'Avion product decisions, 3 Dec 2026 (in development; nothing public yet)',
   },
 ];
 

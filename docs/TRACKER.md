@@ -22,6 +22,43 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Avion's world: paths, locking and new stops (2026-12-04, published with Fynn's approval)
+- Fynn found glitches: clicking albums dropped you out of the world, and it wasn't clear what to press.
+- **Locked studio:** in Avion's world every object that isn't a stop is greyed, `aria-disabled`, out of the tab
+  order, and does nothing on click except show "That's part of my studio, not Avion's world…" on the stage
+  (capture-phase handler, so the camera and router never see it). Every album sleeve now opens the track record
+  instead of leaving.
+- **Guidance:** stops glow (soft pulse; static with reduced motion) and carry numbered pins matching the tour. A status
+  line on the stage says what to do. The panel has "Start the tour →" and "Next: … →" on every stop; the camera and
+  keyboard focus follow. Entering the world scrolls the tour into view.
+- **New stops:** track record (what Avion has done), final form (roadmap: orb + future character, six modes, voice
+  steps, phone; labelled not built), game world (in development, expected to be fleshed out in 2027: guild
+  master, quests as boss fights, kid/full-power forms, XP only from verified outcomes). Sources: Dec 3–4 decisions.
+  Stops: desk 1, records wall 2, window 3, booth 4, album wall 5, synth 6, idea board 7, terminal 8.
+- **Paths covered by tests** (`tests/avion.spec.ts`, 6 tests): choice/skip/Escape; album click stays inside; locked
+  click; Start/Next tour; leave via top bar → studio restored; browser Back → world restored without asking again;
+  Escape closes to the normal studio; guide link back in; Leave restores every object; no-JS tour (7 stops).
+- **Verified:** suite 112/113 then the one failure (my own hint rewording) fixed, avion spec 6/6; `check:public` OK;
+  budget JS 18.3 KB / CSS 21.7 KB gz. Real Safari 26: same paths pass (album → `#projects` in Dark, locked hint,
+  Next → records, 8 pins, leaving clears everything). Desktop and 390px phone inspected.
+
+## Studio FM player + importer fixes (2026-12-04, published with Fynn's approval)
+- **Importer** (`scripts/import-audio.mjs`): station IDs are read from `src/data/stations.yaml` (was a stale
+  lounge/after/archives/focus list, so pocket and tokyo were refused). It also checks that the asset ID's station
+  matches, validates loop frames against the audio length, ignores non-metadata JSON in a delivery folder, and
+  accepts `--dry-run` in any position.
+- **Player** (`src/scripts/radio/engine.ts` + new `loop.ts`): loop frames are converted to seconds with the
+  delivery's own sample rate (decodeAudioData resamples to the context rate, so dividing by the buffer rate put loops in
+  the wrong place). Playback starts at the loop start (deliveries put a short encoder guard before it). Position
+  tracking wraps inside the loop. Bad loop metadata falls back to looping the whole file, with a console warning.
+- **Tests:** `tests/radio-loop.spec.ts` covers the pure maths (Avion's real Pocket numbers, fallbacks, 100 wraps) and
+  the real engine with a 22.05 kHz fixture. Against the old engine the browser test fails (progress 0 instead of ≥48).
+  Full suite 110/111; the one failure was the tablet layout check under parallel load, which passed on rerun.
+- **Dry runs on Avion's three loop candidates:** refused only for asset IDs without `-v<n>` (and Tokyo's MP3 name not
+  matching its ID) and for approval flags still false. A scratch copy renamed `-v1` with flags set passes every check.
+- **Still needed before music goes live:** Avion repackages with `-v1` IDs (same audio bytes); Fynn listens and
+  flips both flags; then import, set `source: files`, check in Safari and on a phone.
+
 ## Avion's world + scripted guide (2026-12-04, published with Fynn's approval)
 - **Choice:** opening Avion's album shows Avion's Eclipse orb (Fynn picked concept B from `concepts/avion/`) asking
   Light or Dark. Native `<dialog>`; Skip and Escape go to the plain case study. The pick is remembered
