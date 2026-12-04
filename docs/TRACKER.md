@@ -22,6 +22,28 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Avion's world + scripted guide (2026-12-04, local, NOT published)
+- **Choice:** opening Avion's album shows Avion's Eclipse orb (Fynn picked concept B from `concepts/avion/`) asking
+  Light or Dark. Native `<dialog>`; Skip and Escape go to the plain case study. The pick is remembered
+  (`localStorage avion-side`); Skip lasts for the browser session.
+- **Alternate reality:** `<html data-reality="light|dark">` re-dresses the persistent studio. Light is the celestial
+  palette plus gold; Dark is black and red plus obsidian, per Fynn's Dec 3 Avion decisions. Five objects become tour
+  stops (desk → Routing desk, records wall → Skills wall, window → Verification, booth → Boundaries, album wall →
+  Projects wall); the camera frames the whole room. Leaving the page restores the studio (Base.astro head script).
+- **Tour:** "Inside Avion" section on the case study, plain HTML without JS. Sourced to the public Avion README and
+  the evidence package; no model names, chain counts, savings or availability claims. Projects-wall wording
+  ("Avion is part of the development setup I use for StudyRoom") needs Fynn's confirmation before publishing.
+- **Guide:** Eclipse orb bottom-right on every page (persisted). Fixed answers from `src/data/avionWorld.ts`
+  with links, keyword matching for typed questions, a fallback, and the label "Scripted guide · not the live Avion".
+  No network or model calls. Idle orb doesn't animate (no constant repaint).
+- XP mission "Pick a side" (+15; top level now 190). Avion album links its public repo (made public 2026-12-04).
+- Fonts are system stacks (Didot / Avenir Next Condensed); self-hosted free fonts are a later option.
+- **Verified:** `npm run check` 0 errors; full Playwright suite 107/107 (new `tests/avion.spec.ts`: choice, reality,
+  leave/return, Skip/Escape, guide, no-JS); `check:public` OK; budget JS 16.2 KB / CSS 21.3 KB gz. Real Safari 26
+  via safaridriver: choice, Dark, Light, leave all correct, frame p95 23–27 ms. Phone layout (320px) inspected.
+- Note: earlier test time-outs were caused by a full disk (ENOSPC), not the code.
+- **Not done:** real iPhone, screen-reader pass, Fynn's approval to publish.
+
 ## Studio host → illustrated Fynn (2026-12-02, published with Fynn's approval)
 - v1 (`3cad36c`) front three-quarter view with cornrows; Fynn found it ugly. v2 side profile and v3 afro were shown
   and rejected without being published.

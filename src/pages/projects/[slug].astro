@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import DraftNote from '../../components/DraftNote.astro';
 import AvionTerminal from '../../components/AvionTerminal.astro';
+import AvionWorld from '../../components/AvionWorld.astro';
 import { getProjects, url, STATUS_LABEL } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -14,7 +15,7 @@ const { p } = Astro.props;
 const { Content } = await render(p);
 const d = p.data;
 ---
-<Base title={d.title} description={d.tagline} focus={`album:${p.id}`} current="projects">
+<Base title={d.title} description={d.tagline} focus={`album:${p.id}`} realityFocus={p.id === 'avion' ? 'room' : undefined} current="projects">
   <a class="back" href={url('projects/')}>← Discography</a>
   <div class="album-hero">
     <div class="sleeve-lg"><Cover slug={p.id} alt={d.cover.alt} image={d.cover.image} /></div>
@@ -32,6 +33,7 @@ const d = p.data;
   )}
   <DraftNote visibility={d.visibility} gates={d.openGates} evidence={d.evidence} />
   <div class="tracks"><Content /></div>
+  {p.id === 'avion' && <AvionWorld />}
   {p.id === 'avion' && <AvionTerminal />}
   <section class="liner">
     <h2>Liner notes</h2>

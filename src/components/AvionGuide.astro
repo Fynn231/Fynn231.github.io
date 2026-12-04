@@ -1,0 +1,81 @@
+---
+/* Avion as a quiet, scripted guide in the corner. Persisted across page changes. Hidden without JS (nothing to do then).
+   Answers are fixed text from src/data/avionWorld.ts; there is no model call and no connection to the real Avion. */
+import { intents, FALLBACK, GUIDE_NOTICE } from '../data/avionWorld';
+import { url } from '../lib/content';
+const data = { intents: intents.map((i) => ({ ...i, links: i.links.map(([h, l]) => [url(h), l]) })), fallback: FALLBACK };
+---
+<div class="guide" id="avion-guide" transition:persist="avion-guide" hidden>
+  <svg width="0" height="0" class="av-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="av-coreM"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9b949" stop-opacity=".55"/><stop offset=".72" stop-color="#ff2b3a" stop-opacity=".3"/><stop offset="1" stop-color="#ff2b3a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="av-coreL"><stop offset="0" stop-color="#fff6d6"/><stop offset=".45" stop-color="#e9b949" stop-opacity=".75"/><stop offset="1" stop-color="#e9b949" stop-opacity="0"/></radialGradient>
+      <radialGradient id="av-coreD"><stop offset="0" stop-color="#ffb3b8"/><stop offset=".45" stop-color="#c4121f" stop-opacity=".7"/><stop offset="1" stop-color="#c4121f" stop-opacity="0"/></radialGradient>
+      <symbol id="av-eclipse" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="74" fill="var(--o-halo)" class="av-breathe"/>
+        <g class="av-spin"><circle cx="100" cy="100" r="50" fill="none" stroke="var(--o-accent)" stroke-width="3" stroke-dasharray="40 14 4 14" stroke-linecap="round"/></g>
+        <circle cx="100" cy="100" r="40" fill="var(--o-core)"/>
+        <circle class="av-shadow" cx="110" cy="96" r="36" fill="var(--o-dim)"/>
+        <g class="av-spin av-rev"><circle cx="100" cy="100" r="66" fill="none" stroke="var(--o-line)" stroke-width="1.2" stroke-dasharray="1 9"/></g>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="guide-panel" id="guide-panel" role="region" aria-label="Avion, scripted guide" hidden>
+    <div class="guide-log" aria-live="polite"></div>
+    <div class="guide-chips">
+      {intents.filter((i) => i.chip).map((i) => <button type="button" data-intent={i.id}>{i.chip}</button>)}
+    </div>
+    <form class="guide-form" autocomplete="off">
+      <label class="sr" for="guide-in">Ask Avion about Fynn</label>
+      <input id="guide-in" name="q" placeholder="Ask about Fynn…" maxlength="120" />
+      <button type="submit" aria-label="Ask">↵</button>
+    </form>
+    <p class="guide-note">{GUIDE_NOTICE}</p>
+  </div>
+  <button type="button" class="guide-orb" aria-expanded="false" aria-controls="guide-panel">
+    <svg class="av-orb" viewBox="0 0 200 200" aria-hidden="true"><use href="#av-eclipse" /></svg>
+    <span class="sr">Ask Avion, a scripted guide to this portfolio</span>
+  </button>
+  <script type="application/json" class="guide-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
+</div>
+
+<script>
+  type Intent = { id: string; keys: string[]; say: string; links: [string, string][] };
+  function init() {
+    const root = document.getElementById('avion-guide');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    root.hidden = false;
+    const { intents, fallback } = JSON.parse(root.querySelector('.guide-data')!.textContent!) as { intents: Intent[]; fallback: string };
+    const orb = root.querySelector<HTMLButtonElement>('.guide-orb')!, panel = root.querySelector<HTMLElement>('.guide-panel')!;
+    const log = root.querySelector<HTMLElement>('.guide-log')!, input = root.querySelector<HTMLInputElement>('#guide-in')!;
+    const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+
+    function say(text: string, links: [string, string][] = []) {
+      const m = el('div', 'g-msg g-avion'); m.appendChild(el('p', '', text));
+      if (links.length) { const l = el('p', 'g-links'); links.forEach(([h, t]) => { const a = document.createElement('a'); a.href = h; a.textContent = t + ' →'; l.appendChild(a); }); m.appendChild(l); }
+      log.appendChild(m); log.scrollTop = log.scrollHeight;
+    }
+    function ask(q: string) {
+      log.appendChild(el('div', 'g-msg g-you', q));
+      const words = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+      let best: Intent | null = null, score = 0;
+      for (const it of intents) { const s = it.keys.reduce((n, k) => n + (k.includes(' ') ? +q.toLowerCase().includes(k) * 2 : +words.includes(k)), 0); if (s > score) { score = s; best = it; } }
+      if (best) say(best.say, best.links); else say(fallback);
+    }
+    function open(on: boolean) {
+      panel.hidden = !on; orb.setAttribute('aria-expanded', String(on)); root!.classList.toggle('open', on);
+      if (on && !log.childElementCount) say("Hi, I'm Avion, Fynn's AI. Here I'm a scripted guide: want the short version, or somewhere specific?");
+      if (on) input.focus({ preventScroll: true });
+    }
+    orb.addEventListener('click', () => open(!!panel.hidden));
+    root.querySelectorAll<HTMLButtonElement>('[data-intent]').forEach((b) => b.addEventListener('click', () => {
+      const it = intents.find((i) => i.id === b.dataset.intent)!;
+      log.appendChild(el('div', 'g-msg g-you', b.textContent!)); say(it.say, it.links);
+    }));
+    root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) { ask(q); input.value = ''; } });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); open(false); orb.focus(); } });
+    document.addEventListener('astro:before-swap', () => open(false));
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

@@ -67,13 +67,10 @@ test('public: radio still works', async ({ page }) => {
 });
 
 test('public: projects with public repositories link to their source', async ({ page }) => {
-  for (const [slug, repo] of [['studyroom', 'StudyRoom'], ['careeros', 'CareerOS']]) {
+  for (const [slug, repo] of [['studyroom', 'StudyRoom'], ['careeros', 'CareerOS'], ['avion', 'Avion']]) {
     await page.goto(`projects/${slug}/`);
     await expect(page.locator('.proj-links a').first()).toHaveAttribute('href', new RegExp(`^https://github\\.com/Fynn231/${repo}(/tree/production)?$`));
   }
-  await page.goto('projects/avion/');
-  await expect(page.locator('.proj-links')).toHaveCount(0); // private repository: no link
-  await expect(page.getByText('Private repository')).toBeVisible();
   await expect(page.getByText('Not published yet')).toHaveCount(0);
   await page.goto('projects/encore/');
   await expect(page.locator('.proj-links').getByRole('link', { name: /Try the live demo/ })).toHaveAttribute('href', 'https://fynn231.github.io/encore/');

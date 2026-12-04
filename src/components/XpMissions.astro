@@ -102,6 +102,7 @@ const total = missions.reduce((n, m) => n + m.xp, 0);
     const chordCheck = () => setTimeout(() => { if (/chord/.test(document.querySelector('#synth-keys .synth-lcd')?.textContent || '')) complete('chord'); }, 30);
     document.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('#synth-keys')) chordCheck(); });
     document.addEventListener('keydown', (e) => { if ((e.target as Element).closest?.('#synth-keys')) chordCheck(); });
+    document.addEventListener('avion:side', () => complete('side'));
     new MutationObserver(() => { if (document.documentElement.dataset.radio === 'playing') complete('radio'); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-radio'] });
     render();
   }

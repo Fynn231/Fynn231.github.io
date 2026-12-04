@@ -1,0 +1,129 @@
+---
+/* Avion's world, on Avion's album page.
+   No JS: the tour below is a plain, readable section of the case study.
+   With JS: entering the page opens the Light/Dark choice (once; the pick is remembered), then the persistent studio
+   switches into Avion's alternate reality: <html data-reality="light|dark">, with five studio objects re-labelled as
+   the tour's stops. Leaving the page returns the normal studio (see Base.astro). */
+import { stops, SIDES } from '../data/avionWorld';
+---
+<section class="av-tour" id="avion-world" aria-labelledby="av-tour-h">
+  <div class="av-tour-head">
+    <h2 id="av-tour-h">Inside Avion</h2>
+    <div class="av-controls" hidden>
+      <button type="button" class="btn ghost av-enter" data-av-open>Enter Avion's world</button>
+      <button type="button" class="btn ghost av-switch" data-av-switch hidden>Switch side</button>
+      <button type="button" class="btn ghost av-leave" data-av-leave hidden>Leave Avion's world</button>
+    </div>
+  </div>
+  <p class="av-intro">Five stops around Avion's side of the studio. In the studio view, each one is an object in the room.</p>
+  <ol class="av-stops">
+    {stops.map((s, i) => (
+      <li id={s.id} data-studio-obj={s.obj}>
+        <h3><span class="av-n">0{i + 1}</span> {s.title}</h3>
+        {s.body.map((p) => <p>{p}</p>)}
+        <p class="av-src">Source: {s.source}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<dialog class="av-choice" aria-labelledby="av-ask" data-stops={JSON.stringify(stops.map((s) => [s.obj, s.id, s.label]))}>
+  <div class="av-choice-inner">
+    <div class="av-center">
+      <svg class="av-orb av-orb-xl" viewBox="0 0 200 200" aria-hidden="true"><use href="#av-eclipse" /></svg>
+      <p class="av-ask" id="av-ask"><b>Avion:</b> You're entering my side of the studio. Which way do you want to see it?</p>
+    </div>
+    {(['light', 'dark'] as const).map((k) => (
+      <button type="button" class={`av-side av-${k}`} data-side={k}>
+        <span class="av-sigil">{SIDES[k].sigil}</span>
+        <span class="av-word">{SIDES[k].name}</span>
+        <span class="av-line">{SIDES[k].line}</span>
+      </button>
+    ))}
+    <button type="button" class="av-skip" data-av-skip>Skip to the case study</button>
+  </div>
+</dialog>
+
+<script>
+  import type { Side } from '../data/avionWorld';
+  const KEY = 'avion-side';
+  const html = document.documentElement;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = { get: (k: string, s = localStorage) => { try { return s.getItem(k); } catch { return null; } }, set: (k: string, v: string, s = localStorage) => { try { s.setItem(k, v); } catch {} } };
+
+  function relabel(on: boolean) {
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.av-choice');
+    const map: [string, string, string][] = dlg ? JSON.parse(dlg.dataset.stops!) : [];
+    const ids = new Set(map.map((m) => m[0]));
+    document.querySelectorAll<HTMLAnchorElement>('#stage a.obj.hot').forEach((a) => {
+      const id = a.dataset.id!, m = map.find((x) => x[0] === id);
+      if (on && m) {
+        if (!a.dataset.avHref) { a.dataset.avHref = a.getAttribute('href')!; a.dataset.avLabel = a.dataset.label!; }
+        a.setAttribute('href', `#${m[1]}`); a.dataset.label = m[2]; a.setAttribute('aria-label', m[2]); a.classList.add('av-stop');
+      } else if (a.dataset.avHref) {
+        a.setAttribute('href', a.dataset.avHref); a.dataset.label = a.dataset.avLabel!; a.setAttribute('aria-label', a.dataset.avLabel!);
+        delete a.dataset.avHref; delete a.dataset.avLabel; a.classList.remove('av-stop');
+      }
+      a.classList.toggle('av-dim', on && !ids.has(id) && !a.classList.contains('sleeve') && !['resume', 'phone', 'terminal'].includes(id));
+    });
+  }
+  function controls() {
+    const side = html.dataset.reality as Side | undefined;
+    const box = document.querySelector<HTMLElement>('.av-controls'); if (!box) return;
+    box.hidden = false;
+    box.querySelector<HTMLElement>('[data-av-open]')!.hidden = !!side;
+    const sw = box.querySelector<HTMLElement>('[data-av-switch]')!; sw.hidden = !side; sw.textContent = side === 'light' ? 'Switch to the dark side' : 'Switch to the light side';
+    box.querySelector<HTMLElement>('[data-av-leave]')!.hidden = !side;
+  }
+  function wipe(side: Side) {
+    if (reduce()) return;
+    const w = document.createElement('div'); w.className = `av-wipe av-wipe-${side}`; w.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(w); w.addEventListener('animationend', () => w.remove());
+  }
+  function enter(side: Side, animate = true) {
+    store.set(KEY, side);
+    if (animate) wipe(side);
+    html.dataset.reality = side;
+    relabel(true); controls();
+    document.dispatchEvent(new CustomEvent('studio:refocus'));
+    document.dispatchEvent(new CustomEvent('avion:side', { detail: side }));
+  }
+  function leave() {
+    try { localStorage.removeItem(KEY); } catch {}
+    store.set('avion-skip', '1', sessionStorage);
+    delete html.dataset.reality; relabel(false); controls();
+    document.dispatchEvent(new CustomEvent('studio:refocus'));
+  }
+  function choose() {
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.av-choice');
+    if (!dlg || dlg.open) return;
+    html.classList.add('av-choosing');
+    dlg.showModal();
+    dlg.querySelector<HTMLElement>('.av-side')?.focus();
+  }
+  function close(dlg: HTMLDialogElement) { if (dlg.open) dlg.close(); html.classList.remove('av-choosing'); }
+
+  function init() {
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.av-choice');
+    if (!dlg || dlg.dataset.ready) return;
+    dlg.dataset.ready = '1';
+    dlg.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      const side = t.closest<HTMLElement>('[data-side]')?.dataset.side as Side | undefined;
+      if (side) { close(dlg); enter(side); return; }
+      if (t.closest('[data-av-skip]')) { close(dlg); store.set('avion-skip', '1', sessionStorage); controls(); }
+    });
+    dlg.addEventListener('cancel', () => { html.classList.remove('av-choosing'); store.set('avion-skip', '1', sessionStorage); controls(); });
+    document.querySelector('[data-av-open]')?.addEventListener('click', choose);
+    document.querySelector('[data-av-switch]')?.addEventListener('click', () => enter(html.dataset.reality === 'light' ? 'dark' : 'light'));
+    document.querySelector('[data-av-leave]')?.addEventListener('click', leave);
+
+    const saved = store.get(KEY) as Side | null;
+    if (saved === 'light' || saved === 'dark') { if (html.dataset.reality !== saved) html.dataset.reality = saved; relabel(true); controls(); document.dispatchEvent(new CustomEvent('studio:refocus')); }
+    else if (!store.get('avion-skip', sessionStorage)) { controls(); setTimeout(choose, reduce() ? 0 : 450); }
+    else controls();
+  }
+  document.addEventListener('astro:page-load', init);
+  // Leaving Avion's page: put the studio's own labels back (the reality attribute itself is cleared in Base.astro).
+  document.addEventListener('astro:after-swap', () => { if (!document.querySelector('dialog.av-choice')) { relabel(false); html.classList.remove('av-choosing'); } });
+</script>

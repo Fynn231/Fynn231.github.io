@@ -15,7 +15,8 @@ cover: { alt: "Fine white geometric lines converging on nested, rotating squares
 visibility: public
 approvedBy: fynn
 approvedOn: 2026-11-30
-linksNote: Private repository
+links:
+  - { label: 'Source code on GitHub', href: 'https://github.com/Fynn231/Avion', kind: repo }
 evidence: [S04, S05, S06, S07, S08]
 openGates:
   - Approve assistant identity and how much architecture to show

@@ -5,6 +5,7 @@ import StudioScene from '../components/StudioScene.astro';
 import RadioDock from '../components/RadioDock.astro';
 import Entrance from '../components/Entrance.astro';
 import XpMissions from '../components/XpMissions.astro';
+import AvionGuide from '../components/AvionGuide.astro';
 import { url } from '../lib/content';
 import '../styles/global.css';
 import '../styles/pages.css';
@@ -13,6 +14,7 @@ import '../styles/entrance.css';
 import '../styles/daw.css';
 import '../styles/world.css';
 import '../styles/xp.css';
+import '../styles/avion.css';
 
 interface Props {
   title: string;
@@ -21,8 +23,10 @@ interface Props {
   focus?: string;
   home?: boolean;
   current?: string;
+  /** Scene object to frame while Avion's world is active (Avion's page only). */
+  realityFocus?: string;
 }
-const { title, description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.', focus, home = false, current } = Astro.props;
+const { title, description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.', focus, home = false, current, realityFocus } = Astro.props;
 const fullTitle = home ? title : `${title} — Fynn Anderson`;
 // Absolute URLs for link previews (LinkedIn, iMessage, email) and the canonical link.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -59,7 +63,12 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
       // Transitions, so the room vanished for a moment on every page change. Measured in Safari 26 on 2026-12-02. On
       // WebKit, hide the API so the router uses its instant-swap fallback. Chromium keeps the cross-fade.
       (function () { var ua = navigator.userAgent; if (/AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg)\//.test(ua)) { try { Object.defineProperty(document, 'startViewTransition', { value: undefined, configurable: true }); } catch (e) {} } })();
-      document.addEventListener('astro:after-swap', function () { try { document.documentElement.classList.toggle('classic', localStorage.getItem('studio-view') === 'classic'); } catch (e) {} });
+      // Avion's world: on Avion's album page, re-enter the remembered side before paint; anywhere else, the normal studio.
+      window.__reality = function () { var d = document.documentElement, side = null;
+        try { side = localStorage.getItem('avion-side'); } catch (e) {}
+        if (/\/projects\/avion\/?$/.test(location.pathname) && (side === 'light' || side === 'dark')) d.dataset.reality = side; else delete d.dataset.reality; };
+      window.__reality();
+      document.addEventListener('astro:after-swap', function () { try { document.documentElement.classList.toggle('classic', localStorage.getItem('studio-view') === 'classic'); } catch (e) {} window.__reality(); });
     </script>
     <ClientRouter fallback="swap" />
   </head>
@@ -68,11 +77,12 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
     <a class="skip" href="#content">Skip to content</a>
     <ProBar current={current} />
     <StudioScene />
-    <main id="content" class={home ? 'intro' : 'page'} data-studio-focus={focus || ''} tabindex="-1">
+    <main id="content" class={home ? 'intro' : 'page'} data-studio-focus={focus || ''} data-reality-focus={realityFocus} tabindex="-1">
       {!home && <a class="page-close" href={url('')} aria-label="Close and return to the studio">Esc</a>}
       <slot />
     </main>
     <RadioDock />
     <XpMissions />
+    <AvionGuide />
   </body>
 </html>

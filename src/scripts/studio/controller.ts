@@ -77,7 +77,7 @@ export function initStudio() {
   // ---- page sync: each page declares its focus on <main data-studio-focus> ----
   function pageFocus(): string | null {
     const main = document.querySelector<HTMLElement>('main[data-studio-focus]');
-    const f = main?.dataset.studioFocus || null;
+    const f = (document.documentElement.dataset.reality && main?.dataset.realityFocus) || main?.dataset.studioFocus || null;
     const m = location.hash.match(/^#rec-([\w-]+)$/);
     if (f === 'records' && m && base?.objs['record:' + m[1]]) return 'record:' + m[1];
     // A section can point the camera at a different object, e.g. About #music → the monitors.
@@ -90,6 +90,7 @@ export function initStudio() {
   // Same-page anchors go through the router's pushState (no hashchange), so also re-sync on clicks and history moves.
   const refocus = () => setTimeout(() => focus(pageFocus()), 0);
   addEventListener('hashchange', refocus);
+  document.addEventListener('studio:refocus', refocus);
   addEventListener('popstate', refocus);
   document.addEventListener('click', (e) => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
@@ -109,6 +110,7 @@ export function initStudio() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (document.querySelector('.dock.open')) return; // the dock handles its own Escape
+    if (document.querySelector('dialog[open]')) return; // a modal handles its own Escape
     if (document.querySelector('main.page')) navigate(document.querySelector<HTMLAnchorElement>('.page-close')!.href);
   });
 

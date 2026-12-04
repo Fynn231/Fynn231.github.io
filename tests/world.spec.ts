@@ -47,6 +47,7 @@ test('synth: silent until played, keys and chords respond', async ({ page }) => 
 
 test('Avion terminal: prewritten, labelled, never touches the network', async ({ page }) => {
   await page.goto('projects/avion/#terminal');
+  await page.locator('dialog.av-choice').getByRole('button', { name: 'Skip to the case study' }).click();
   const term = page.locator('#terminal');
   const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
