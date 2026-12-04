@@ -76,6 +76,25 @@
 - Projects: repo buttons for StudyRoom and CareerOS (public repos). Avion's repo is private, so no link.
 - Verified: `npm run check` 0 errors; `check:public` OK; `npm test` 102 passed, plus a new repo-link test.
 
+## Polish + projects from evidence (2026-12-03, published with Fynn's approval)
+- Link previews: Open Graph/Twitter tags, a canonical link and `public/og.png` (1200×630 render of the studio).
+  `sitemap.xml` (public pages and published case studies only) and `robots.txt`.
+- "Not published yet" is gone: a Liner-notes "Code" row now shows `linksNote` (Avion: Private repository;
+  ESG/Landover: no public repository). Cover credit is now "Original cover art, drawn in code for this site".
+- Avion: removed the "3,058 message chunks" count (Fynn: keep personal memory counts private).
+- StudyRoom rewritten from `~/Developer/StudyRoom-Handoff-20261203/02-…` (Dec 3 readback): full stack, Party
+  rooms, planning, six named destinations, 10 presets/12 atmospheres, the Stage A "green tests aren't correct"
+  story, and the 325 unit / 69 browser Stage B release. Repo link → `tree/production` (live code; `main` is a
+  24 Oct snapshot). Approved by Fynn 2026-12-03. Live app (studyroom-xbro.onrender.com) is
+  sign-in only and signed-in behaviour is untested, so it isn't linked yet.
+- encore (FA-007) added as an album with live demo and repo links and its own cover. Approved by Fynn 2026-12-03
+  with the role "Product direction and AI-assisted engineering".
+- Vault: most Obsidian notes are iCloud placeholders (dataless). Fynn needs to "Download Now" for them to be read.
+- Track dropped from the site at Fynn's request ("too small a part of my life"): the Beyond the Track album, the
+  Division I record and timeline clip, the About athletics note, the track cover and the Athletics lane. The
+  résumé PDF still lists it, so it needs an updated PDF from Fynn.
+- Verified: `npm run check` 0 errors; `check:public` OK; full `npm test` run.
+
 ## What's left before "finished" (audit 2026-12-02)
 Needs Fynn: real Studio FM audio (Avion prompt in `handoffs/outbox/`); the Beyond the Track story; optional real
 cover art; real-phone and screen-reader test; visual sign-off on the studio (A1).

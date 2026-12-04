@@ -17,16 +17,13 @@ for (const r of ROUTES) {
 
 test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ page }) => {
   await page.goto('projects/');
-  await expect(page.locator('.album-tile .t')).toHaveText(['StudyRoom', 'Avion', 'CareerOS', 'ESG Equity Research', 'Town of Landover Hills Capstone']);
-  await expect(page.locator('.obj.sleeve')).toHaveCount(5);
-  for (const draft of ['beyond-the-track']) {
-    expect((await page.request.get(`projects/${draft}/`)).status(), draft).toBe(404);
-  }
+  await expect(page.locator('.album-tile .t')).toHaveText(['StudyRoom', 'encore', 'Avion', 'CareerOS', 'ESG Equity Research', 'Town of Landover Hills Capstone']);
+  await expect(page.locator('.obj.sleeve')).toHaveCount(6);
   await page.goto('experience/');
-  await expect(page.locator('.record-list li')).toHaveCount(9);
-  await expect(page.locator('.record-list').getByText('Division I Track & Field', { exact: true })).toBeVisible();
+  await expect(page.locator('.record-list li')).toHaveCount(8);
+  await expect(page.getByText(/track & field/i)).toHaveCount(0);
   // Timeline: approved 2026-12-01 entries only; pending inventory items never ship.
-  await expect(page.locator('.lane .clip')).toHaveCount(13);
+  await expect(page.locator('.lane .clip')).toHaveCount(12);
   await expect(page.locator('.bin-clip')).toHaveCount(6);
   await expect(page.getByText(/Bloomberg[^.]*(employ|intern|job)/i)).toHaveCount(0);
   for (const pending of ['Gilead', 'Fountain Group', '240', '421-8130'])
@@ -72,8 +69,12 @@ test('public: radio still works', async ({ page }) => {
 test('public: projects with public repositories link to their source', async ({ page }) => {
   for (const [slug, repo] of [['studyroom', 'StudyRoom'], ['careeros', 'CareerOS']]) {
     await page.goto(`projects/${slug}/`);
-    await expect(page.locator('.proj-links a')).toHaveAttribute('href', `https://github.com/Fynn231/${repo}`);
+    await expect(page.locator('.proj-links a').first()).toHaveAttribute('href', new RegExp(`^https://github\\.com/Fynn231/${repo}(/tree/production)?$`));
   }
   await page.goto('projects/avion/');
   await expect(page.locator('.proj-links')).toHaveCount(0); // private repository: no link
+  await expect(page.getByText('Private repository')).toBeVisible();
+  await expect(page.getByText('Not published yet')).toHaveCount(0);
+  await page.goto('projects/encore/');
+  await expect(page.locator('.proj-links').getByRole('link', { name: /Try the live demo/ })).toHaveAttribute('href', 'https://fynn231.github.io/encore/');
 });

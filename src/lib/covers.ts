@@ -4,7 +4,7 @@
 let uid = 0;
   const rng = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   // Shared finish for the series: a soft vignette and a small "FA" catalog imprint, like a label's record line.
-  const CAT = { studyroom: 'FA-001', avion: 'FA-002', careeros: 'FA-003', esg: 'FA-004', municipal: 'FA-005', track: 'FA-006' };
+  const CAT = { studyroom: 'FA-001', avion: 'FA-002', careeros: 'FA-003', esg: 'FA-004', municipal: 'FA-005', encore: 'FA-007' };
   const svg = (inner, defs = '', cat = '') => {
     const v = ++uid;
     return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}<radialGradient id="vig${v}" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>${inner}<rect width="300" height="300" fill="url(#vig${v})"/>${cat ? `<g opacity=".72"><circle cx="22" cy="280" r="9" fill="none" stroke="#f3e6cf" stroke-width="1"/><text x="22" y="283.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="7.5" font-weight="700" fill="#f3e6cf">FA</text><text x="36" y="283.2" font-family="ui-monospace, Menlo, monospace" font-size="8" letter-spacing="1.2" fill="#f3e6cf">${cat}</text></g>` : ''}</svg>`;
@@ -130,21 +130,24 @@ let uid = 0;
       `<radialGradient id="bg${i}"><stop offset="0" stop-color="#1c232a"/><stop offset="1" stop-color="#07090b"/></radialGradient>`, CAT.municipal);
   }
 
-  function track() {
-    const i = ++uid; let lanes = '';
-    const vx = 150, vy = 168;
-    for (let k = -4; k <= 4; k++) lanes += `<line x1="${vx + k * 3}" y1="${vy}" x2="${vx + k * 80}" y2="300" stroke="#fff" stroke-width="${1.6 - Math.abs(k) * 0.08}" opacity=".85"/>`;
-    return svg(`<rect width="300" height="300" fill="url(#sky${i})"/>
-      <path d="M0 110 Q70 92 130 120 T300 100" stroke="#3d5f9e" stroke-width="14" fill="none" opacity=".5"/>
-      <path d="M20 140 Q120 120 200 142 T300 132" stroke="#ff9b4a" stroke-width="6" fill="none" opacity=".5"/>
-      <circle cx="${vx}" cy="${vy - 4}" r="70" fill="url(#sun${i})"/><circle cx="${vx}" cy="${vy - 2}" r="11" fill="#fff4cf"/>
-      <rect y="${vy}" width="300" height="${300 - vy}" fill="#1d4a1a"/>
-      <polygon points="${vx - 14},${vy} ${vx + 14},${vy} 300,300 0,300" fill="url(#tr${i})"/>${lanes}
-      ${[[200, 0.5], [236, 0.75], [276, 1]].map(([y, s]) => { const t = (y - vy) / (300 - vy); return [-3, -1, 1, 3].map(k => { const x0 = vx + (k - 0.5) * (3 + 77 * t), x1 = vx + (k + 0.5) * (3 + 77 * t), w = (x1 - x0) * 0.8, cx = (x0 + x1) / 2, h = 22 * s; return `<g stroke="#f4f1e6" stroke-width="${(1.4 * s).toFixed(1)}"><line x1="${(cx - w / 2).toFixed(1)}" y1="${y}" x2="${(cx - w / 2).toFixed(1)}" y2="${(y - h).toFixed(1)}"/><line x1="${(cx + w / 2).toFixed(1)}" y1="${y}" x2="${(cx + w / 2).toFixed(1)}" y2="${(y - h).toFixed(1)}"/></g><rect x="${(cx - w / 2).toFixed(1)}" y="${(y - h).toFixed(1)}" width="${w.toFixed(1)}" height="${(5 * s).toFixed(1)}" fill="#f4f1e6"/><rect x="${(cx - w / 4).toFixed(1)}" y="${(y - h).toFixed(1)}" width="${(w / 2).toFixed(1)}" height="${(5 * s).toFixed(1)}" fill="#1f1f1f"/>`; }).join(''); }).join('')}`,
-      `<linearGradient id="sky${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16326e"/><stop offset=".45" stop-color="#5a6aa0"/><stop offset=".75" stop-color="#f08a3a"/><stop offset="1" stop-color="#ffcf6b"/></linearGradient>
-       <radialGradient id="sun${i}"><stop offset="0" stop-color="#fff0b8" stop-opacity=".95"/><stop offset=".3" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
-       <linearGradient id="tr${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8693f"/><stop offset="1" stop-color="#8f2f22"/></linearGradient>`, CAT.track);
+  function encore() {
+    const i = ++uid, r = rng(77); let cells = '';
+    // A listening heatmap (weeks × weekdays) glowing behind the record.
+    for (let w = 0; w < 20; w++) for (let d = 0; d < 7; d++) {
+      const v = Math.max(0, Math.sin(w * 0.55 + d * 0.9) * 0.5 + r() * 0.7 - 0.15);
+      cells += `<rect x="${18 + w * 13.4}" y="${196 + d * 13.4}" width="11" height="11" rx="2.5" fill="#ff8a5c" opacity="${(0.08 + v * 0.8).toFixed(2)}"/>`;
+    }
+    const grooves = Array.from({ length: 16 }, (_, k) => `<circle cx="150" cy="118" r="${44 + k * 4.4}" fill="none" stroke="#fff" stroke-opacity="${k % 4 ? 0.05 : 0.11}"/>`).join('');
+    return svg(`<rect width="300" height="300" fill="url(#bg${i})"/>${cells}
+      <circle cx="150" cy="118" r="118" fill="url(#halo${i})"/>
+      <circle cx="150" cy="118" r="116" fill="#0d0a0c"/>${grooves}
+      <path d="M58 70 A116 116 0 0 1 120 10" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="150" cy="118" r="38" fill="url(#lbl${i})"/><circle cx="150" cy="118" r="26" fill="none" stroke="#2a1208" stroke-opacity=".35" stroke-width="5"/><circle cx="150" cy="118" r="4" fill="#0d0a0c"/>
+      <path d="M262 40 L236 150" stroke="#cfc6b8" stroke-width="4" stroke-linecap="round"/><circle cx="262" cy="40" r="9" fill="#2a2430" stroke="#cfc6b8" stroke-width="2"/><rect x="226" y="146" width="14" height="22" rx="3" fill="#cfc6b8" transform="rotate(14 233 157)"/>`,
+      `<linearGradient id="bg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1014"/><stop offset="1" stop-color="#0a0608"/></linearGradient>
+       <radialGradient id="halo${i}"><stop offset=".8" stop-color="#ff8a5c" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/></radialGradient>
+       <radialGradient id="lbl${i}" cx=".4" cy=".35"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#e2582c"/></radialGradient>`, CAT.encore);
   }
 
-  const map = { studyroom, avion, careeros, 'esg-research': esg, 'municipal-data': municipal, 'beyond-the-track': track };
+  const map = { studyroom, encore, avion, careeros, 'esg-research': esg, 'municipal-data': municipal };
 export function coverSVG(slug: string): string { return map[slug] ? map[slug]() : ''; }

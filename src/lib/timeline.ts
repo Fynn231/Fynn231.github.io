@@ -3,7 +3,6 @@ export const LANE_META: Record<string, { label: string; color: string }> = {
   education: { label: 'Education', color: '#f2a74b' },
   work: { label: 'Work', color: '#8fc27a' },
   leadership: { label: 'Leadership', color: '#c99ac0' },
-  athletics: { label: 'Athletics', color: '#ff8a64' },
   research: { label: 'Research', color: '#7fd3ff' },
   awards: { label: 'Awards', color: '#ffd28f' },
   certifications: { label: 'Certifications', color: '#b65cf0' },

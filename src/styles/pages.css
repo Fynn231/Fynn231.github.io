@@ -174,4 +174,5 @@ body:has(main.page) .hint { display: none; }
   html[data-home] .stage { height: 50vh; }
 }
 .proj-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
-.proj-links .btn { font-size: 13.5px; }
+.proj-links .btn { font-size: 13.5px; max-width: 100%; white-space: normal; text-align: center; }
+.liner dd { overflow-wrap: anywhere; }

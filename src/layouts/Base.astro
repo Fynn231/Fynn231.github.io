@@ -24,6 +24,9 @@ interface Props {
 }
 const { title, description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.', focus, home = false, current } = Astro.props;
 const fullTitle = home ? title : `${title} — Fynn Anderson`;
+// Absolute URLs for link previews (LinkedIn, iMessage, email) and the canonical link.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(url('og.png'), Astro.site).href;
 ---
 <!doctype html>
 <html lang="en" data-home={home ? '' : undefined}>
@@ -32,6 +35,17 @@ const fullTitle = home ? title : `${title} — Fynn Anderson`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fynn Anderson" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Fynn Anderson's portfolio: an isometric late-night recording studio." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="color-scheme" content="dark" />
     <script is:inline>

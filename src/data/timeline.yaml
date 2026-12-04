@@ -1,6 +1,6 @@
 # Session timeline (Experience page, DAW view). Titles, organisations and dates only: duties stay out until confirmed.
 # Approval: entries from the 2026-11-30 approval (education, TA, case competitions, certifications, projects) and
-# Fynn's timeline approval on 2026-12-01 (jobs, leadership, athletics, lab, education dates).
+# Fynn's timeline approval on 2026-12-01 (jobs, leadership, lab, education dates).
 # Dates: "YYYY-MM", or "YYYY" for year-only precision (drawn with soft edges). No start = undated (shown in the UNDATED zone).
 - id: umd
   lane: education
@@ -89,17 +89,6 @@
   org: Alpha Kappa Psi
   start: "2024-02"
   end: "2024-05"
-  visibility: public
-  approvedBy: fynn
-  approvedOn: 2026-12-01
-  evidence: [inventory-2026-11-30, chat-2026-12-01]
-- id: d1
-  lane: athletics
-  order: 9
-  title: Division I Track & Field
-  start: "2022"
-  end: "2023"
-  link: experience/#rec-d1
   visibility: public
   approvedBy: fynn
   approvedOn: 2026-12-01

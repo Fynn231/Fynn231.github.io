@@ -25,7 +25,7 @@ export const ideas: Idea[] = [
     body: 'A recreation of the ESG research formatting workflow using made-up data, so it can be shown without anything proprietary.',
     link: { href: 'projects/esg-research/', label: 'ESG Equity Research' } },
   { id: 'flow', title: 'The neuroscience of flow', stage: 'curiosity', public: true, evidence: ['brief-2026-12-01'],
-    body: "Athletic and creative flow states fascinate me: concentration, and what's happening in the brain when you enter the zone." },
+    body: "Flow states fascinate me: concentration, and what's happening in the brain when you enter the zone." },
   { id: 'sky', title: 'Astronomy and complex systems', stage: 'curiosity', public: true, evidence: ['brief-2026-12-01', 'P1'],
     body: 'I minored in astronomy, and I still read about space exploration, human cognition and complex systems.',
     link: { href: 'skills/#sky', label: 'Look out the window' } },

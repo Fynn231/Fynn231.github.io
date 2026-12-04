@@ -91,7 +91,7 @@ test('studio map points at scene objects and opens the radio', async ({ page }) 
 
 test('about page renders the personal archive from content', async ({ page }) => {
   await page.goto('about/');
-  await expect(page.locator('.notebook h2')).toHaveText(["What's on the monitors", 'The listening shelf', 'Next session', 'What I work on', 'Education', 'Athletics', 'Why I build', 'Idea board']);
+  await expect(page.locator('.notebook h2')).toHaveText(["What's on the monitors", 'The listening shelf', 'Next session', 'What I work on', 'Education', 'Why I build', 'Idea board']);
   await expect(page.locator('#stage')).toHaveAttribute('data-focus', 'booth');
 });
 

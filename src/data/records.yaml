@@ -41,20 +41,6 @@
   approvedOn: 2026-11-30
   evidence: [P1, P4]
   caveat: User-reported; not issuer-verified.
-- id: d1
-  order: 4
-  kind: athletics
-  frame: vinyl
-  label: "#8fc27a"
-  title: Division I Track & Field
-  period: 2022 – 2023
-  summary: Competed in Division I track & field.
-  channels: []
-  visibility: public
-  approvedBy: fynn
-  approvedOn: 2026-12-01
-  evidence: [inventory-2026-11-30, chat-2026-12-01]
-  caveat: Years approved by Fynn 2026-12-01; event and school not stated.
 - id: ta
   order: 5
   kind: experience

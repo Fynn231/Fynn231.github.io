@@ -11,10 +11,11 @@ role: Operating design and AI-assisted customization
 stack: [Hermes Agent, Python, Local STT/TTS]
 channels: [ai, auto, swe]
 attribution: Built on Hermes Agent by Nous Research. I designed Avion's operating layer and customized it with AI assistance; Hermes and third-party providers are not my work.
-cover: { alt: "Fine white geometric lines converging on nested, rotating squares around a glowing core.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
+cover: { alt: "Fine white geometric lines converging on nested, rotating squares around a glowing core.", credit: "Original cover art, drawn in code for this site", licence: "Original" }
 visibility: public
 approvedBy: fynn
 approvedOn: 2026-11-30
+linksNote: Private repository
 evidence: [S04, S05, S06, S07, S08]
 openGates:
   - Approve assistant identity and how much architecture to show
@@ -31,7 +32,7 @@ General-purpose assistants forget context between sessions, and they can't tell 
 ## The architecture
 - **Implemented:** a portable control-plane repository with skills, authority, source-preservation and recovery procedures, a deterministic task-complexity upgrade and bounded notification retries.
 - **Configuration verified (30 Nov 2026):** an ordered fallback chain for the main agent and an identical chain for delegated workers. This is configuration, not proof that a provider is available or that money is saved.
-- **Résumé-reported:** knowledge retrieval over 3,058 message chunks indexed in SQLite.
+- **Résumé-reported:** knowledge retrieval over message history indexed in SQLite.
 - **Verified historically:** a local verification runner records pinned sources and policies, real exits and output, rejects stale inputs and handles timeouts and cleanup, all in an isolated worktree.
 
 ## The challenges

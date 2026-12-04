@@ -26,11 +26,6 @@
   title: Education
   body: Information Science, with a minor in Astronomy.
   evidence: [P1, P4]
-- id: athletics
-  order: 5
-  title: Athletics
-  body: I competed in Division I track & field. The full story is on its way.
-  evidence: [brief-2026-11-30]
 - id: why
   order: 6
   title: Why I build

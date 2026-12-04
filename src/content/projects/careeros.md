@@ -11,7 +11,7 @@ role: Product direction and AI-assisted engineering
 stack: [Next.js, TypeScript, Supabase]
 channels: [swe, product, auto]
 attribution: I led product direction; engineering and review were AI-assisted.
-cover: { alt: "A winding stone staircase climbing through emerald haze toward a gold-lit tower.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
+cover: { alt: "A winding stone staircase climbing through emerald haze toward a gold-lit tower.", credit: "Original cover art, drawn in code for this site", licence: "Original" }
 visibility: public
 approvedBy: fynn
 approvedOn: 2026-11-30

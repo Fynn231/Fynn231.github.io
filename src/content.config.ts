@@ -36,6 +36,8 @@ const projects = defineCollection({
     attribution: z.string(),
     /** image: approved final artwork under public/ (e.g. art/covers/avion.webp, 1200² WebP). Omit to use the code-drawn concept cover. */
     cover: z.object({ alt: z.string(), credit: z.string(), licence: z.string(), image: z.string().regex(/^art\/covers\/[a-z0-9-]+\.(webp|avif|jpg|png)$/).optional() }),
+    /** Shown in Liner notes when there are no public links (e.g. "Private repository"). Without it, the row is hidden. */
+    linksNote: z.string().optional(),
     links: z.array(z.object({ label: z.string(), href: z.url(), kind: z.enum(['repo', 'demo', 'doc', 'video']) })).default([]),
     openGates: z.array(z.string()).default([]),
     ...gate,
@@ -111,7 +113,7 @@ const archive = defineCollection({
 });
 
 const ym = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/);
-export const LANES = ['education', 'work', 'leadership', 'athletics', 'research', 'awards', 'certifications', 'projects'] as const;
+export const LANES = ['education', 'work', 'leadership', 'research', 'awards', 'certifications', 'projects'] as const;
 const timeline = defineCollection({
   loader: file('src/data/timeline.yaml'),
   schema: z.object({

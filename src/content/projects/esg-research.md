@@ -12,10 +12,11 @@ role: Business Analyst (team member)
 stack: [Python]
 channels: [data, ba, auto]
 attribution: A team consulting project. Not Bloomberg employment or an internship. Teammates' contributions are theirs.
-cover: { alt: "Angular green planes and a glowing rising line on black.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
+cover: { alt: "Angular green planes and a glowing rising line on black.", credit: "Original cover art, drawn in code for this site", licence: "Original" }
 visibility: public
 approvedBy: fynn
 approvedOn: 2026-12-01
+linksNote: Team project; no public repository
 evidence: [P1, resume-2026-12-01, chat-2026-12-01]
 openGates:
   - Permission for any artifacts; no proprietary data or Terminal exports

@@ -12,10 +12,11 @@ role: Project coordination and backend contributor
 stack: [Docker]
 channels: [data, swe, cloud]
 attribution: A University of Maryland team capstone. My part was project coordination and backend contributions; teammates' work is theirs.
-cover: { alt: "An isometric lattice of dark metal modules and brass conduits.", credit: "Concept cover, code-drawn for this site", licence: "Original" }
+cover: { alt: "An isometric lattice of dark metal modules and brass conduits.", credit: "Original cover art, drawn in code for this site", licence: "Original" }
 visibility: public
 approvedBy: fynn
 approvedOn: 2026-12-01
+linksNote: Team capstone; no public repository
 evidence: [P2, resume-2026-12-01, chat-2026-12-01]
 openGates:
   - Data and disclosure permission for any screenshots

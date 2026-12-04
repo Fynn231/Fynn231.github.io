@@ -40,7 +40,7 @@ const d = p.data;
       {d.period && <><dt>Period</dt><dd>{d.period}</dd></>}
       {d.stack.length > 0 && <><dt>Stack</dt><dd>{d.stack.join(' · ')}</dd></>}
       <dt>Status</dt><dd>{d.statusNote}</dd>
-      <dt>Links</dt><dd>{d.links.length ? d.links.map((l) => <a href={l.href} rel="noopener" target="_blank">{l.label} ↗</a>) : 'Not published yet'}</dd>
+      {d.links.length > 0 ? <><dt>Links</dt><dd>{d.links.map((l) => <a href={l.href} rel="noopener" target="_blank">{l.label} ↗</a>)}</dd></> : d.linksNote && <><dt>Code</dt><dd>{d.linksNote}</dd></>}
       <dt>Cover</dt><dd>{d.cover.credit}</dd>
     </dl>
     <p class="attribution">{d.attribution}</p>

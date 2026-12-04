@@ -17,7 +17,7 @@ export const topics: Topic[] = [
     '[implemented]  deterministic task-complexity upgrade',
     '[implemented]  bounded notification retries',
     '[configured · 30 Nov 2026]  ordered fallback chain for the main agent, identical chain for delegated workers',
-    '[résumé-reported]  knowledge retrieval over 3,058 message chunks indexed in SQLite',
+    '[résumé-reported]  knowledge retrieval over message history indexed in SQLite',
   '[verified historically]  local verification runner in an isolated worktree',
     '[experimental · not activated]  least-privilege note reader and session-scoped tool access (12 bounded checks passed)',
   ] },
