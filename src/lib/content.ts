@@ -20,13 +20,18 @@ export async function getRadioConfig() {
     freq: s.data.freq, description: s.data.description, mood: s.data.mood, accent: s.data.accent, refs: s.data.refs,
     tracks: s.data.tracks.map((t) => ({
       title: t.title, artist: t.artist, url: url(t.file), duration: t.durationSeconds,
-      loopStartFrame: t.loopStartFrame, loopEndFrame: t.loopEndFrameExclusive,
+      sampleRate: t.sampleRate, loopStartFrame: t.loopStartFrame, loopEndFrame: t.loopEndFrameExclusive,
     })),
   }));
   if (import.meta.env.PUBLIC_AUDIO_FIXTURE === 'true') {
     list.push({ id: 'fixture', n: '99', name: 'Test Fixture', source: 'files', note: undefined, freq: '107.9', description: 'Test fixture', mood: 'Test fixture', accent: '#8fc27a', refs: [], tracks: [
-      { title: 'Fixture Tone', artist: 'Test fixture', url: url('audio/fixture/tone.wav'), duration: 2, loopStartFrame: null, loopEndFrame: null },
-      { title: 'Fixture Missing', artist: 'Test fixture', url: url('audio/fixture/missing.wav'), duration: 2, loopStartFrame: null, loopEndFrame: null },
+      { title: 'Fixture Tone', artist: 'Test fixture', url: url('audio/fixture/tone.wav'), duration: 2, sampleRate: 44100, loopStartFrame: null, loopEndFrame: null },
+      { title: 'Fixture Missing', artist: 'Test fixture', url: url('audio/fixture/missing.wav'), duration: 2, sampleRate: 44100, loopStartFrame: null, loopEndFrame: null },
+    ] });
+    // Loop points in SOURCE frames at 22.05 kHz (1.0 s → 2.0 s of a 2 s tone): catches playback that ignores the
+    // loop start or converts frames with the decoded (resampled) rate.
+    list.push({ id: 'fixture-loop', n: '98', name: 'Test Loop', source: 'files', note: undefined, freq: '107.5', description: 'Test fixture', mood: 'Test fixture', accent: '#8fc27a', refs: [], tracks: [
+      { title: 'Fixture Loop', artist: 'Test fixture', url: url('audio/fixture/loop.wav'), duration: 2, sampleRate: 22050, loopStartFrame: 22050, loopEndFrame: 44100 },
     ] });
   }
   return list;

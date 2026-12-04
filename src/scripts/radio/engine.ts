@@ -4,6 +4,7 @@
    AudioContext / scheduler state, never optimistic. Production swaps this for the manifest-driven
    HTMLAudioElement controller described in docs/AUDIO_CONTRACT.md, keeping the same interface. */
 // @ts-nocheck — Web Audio synthesis graph; behaviour covered by tests/radio.spec.ts.
+import { loopWindow, loopPosition } from './loop';
 const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : undefined;
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const rng = (seed) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -257,7 +258,7 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
   // At most two decoded buffers are kept (current + previous) to bound memory.
   const FILES = {};            // stationId -> [{ title, artist, url, duration, loopStartFrame, loopEndFrame }]
   const cache = new Map();     // url -> AudioBuffer (LRU, max 2)
-  let fileSrc = null, fileGain = null, fileStart = 0, fileBuf = null, fileTrack = null, failures = 0, loadToken = 0;
+  let fileSrc = null, fileGain = null, fileStart = 0, fileOffset = 0, fileWin = null, fileBuf = null, fileTrack = null, failures = 0, loadToken = 0;
   const isFiles = () => !!FILES[S.station];
   const tracks = () => FILES[S.station] || [];
 
@@ -275,7 +276,7 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
     const src = fileSrc, g = fileGain, now = ctx.currentTime;
     g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + fade);
     try { src.stop(now + fade + 0.02); } catch {}
-    fileSrc = null; fileGain = null; fileBuf = null; fileTrack = null;
+    fileSrc = null; fileGain = null; fileBuf = null; fileTrack = null; fileWin = null;
   }
   async function startFile(keepMsg = false) {
     stopFile();
@@ -292,18 +293,19 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
     if (token !== loadToken) return;           // user moved on while it was loading
     failures = 0;
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-    if (t.loopStartFrame != null && t.loopEndFrame != null) { src.loopStart = t.loopStartFrame / buf.sampleRate; src.loopEnd = t.loopEndFrame / buf.sampleRate; }
+    // Loop points are source-rate frames; convert with the metadata rate (the decoded buffer may be resampled).
+    const win = loopWindow(t, buf.duration);
+    if (win.reason) console.warn(`Studio FM: "${t.title}" loop metadata ignored (${win.reason}); looping the whole file.`);
+    src.loopStart = win.start; src.loopEnd = win.end;
     const g = ctx.createGain(); g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.25);
     src.connect(g); g.connect(master);
-    src.start(); fileStart = ctx.currentTime; fileSrc = src; fileGain = g; fileBuf = buf; fileTrack = t;
+    // Start at the loop start: deliveries put a short guard (encoder priming) before it.
+    src.start(0, win.start); fileStart = ctx.currentTime; fileOffset = win.start; fileWin = win; fileSrc = src; fileGain = g; fileBuf = buf; fileTrack = t;
     S.state = 'playing'; emit();
   }
   function filePosition() {
-    if (!fileBuf) return 0;
-    const el = ctx.currentTime - fileStart, dur = fileBuf.duration;
-    if (el < dur) return el;
-    const ls = fileSrc.loopStart || 0, le = fileSrc.loopEnd || dur, span = Math.max(0.001, le - ls);
-    return ls + ((el - le) % span + span) % span;
+    if (!fileBuf || !fileWin) return 0;
+    return loopPosition(ctx.currentTime - fileStart, fileOffset, fileWin);
   }
   function setCrackle(on) { if (crackleGain) crackleGain.gain.setTargetAtTime(on ? 0.18 : 0, ctx.currentTime, 0.05); }
 
@@ -373,7 +375,7 @@ export interface RadioState {
   track: { title: string; artist: string; n: number; of: number } | null;
   progress: number; durationSec: number; empty: boolean; kind: 'synth' | 'files' | 'none';
 }
-export interface RadioTrack { title: string; artist: string; url: string; duration: number; loopStartFrame: number | null; loopEndFrame: number | null }
+export interface RadioTrack { title: string; artist: string; url: string; duration: number; sampleRate?: number; loopStartFrame: number | null; loopEndFrame: number | null }
 export interface Radio {
   stations: string[]; bins: number;
   configure(list: { id: string; source: string; tracks?: RadioTrack[] }[]): void;
