@@ -176,3 +176,7 @@ body:has(main.page) .hint { display: none; }
 .proj-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
 .proj-links .btn { font-size: 13.5px; max-width: 100%; white-space: normal; text-align: center; }
 .liner dd { overflow-wrap: anywhere; }
+
+.replay { margin: 10px 0 0; font-size: 13px; }
+.replay a { color: var(--paper-dim); text-underline-offset: 3px; }
+.replay a:hover { color: var(--amber-glow); }

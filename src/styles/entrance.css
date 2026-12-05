@@ -27,9 +27,14 @@ html.ent-push .hall { transform: scale(4.2); filter: brightness(1.6); }
 
 .onair-sign { position: absolute; left: 50%; bottom: calc(100% + 2.6vh); transform: translateX(-50%); white-space: nowrap;
   display: flex; align-items: center; gap: .5em; padding: .45em .9em; border-radius: 6px; font: 700 clamp(14px, 3.2vh, 26px)/1 var(--mono); letter-spacing: .18em;
-  color: #e59a82; background: #3b1a14; border: 2px solid #6a2c22; box-shadow: 0 0 14px rgba(200,70,40,.35); animation: onair 3.2s ease-in-out infinite; }
-.onair-sign i { width: .45em; height: .45em; border-radius: 50%; background: #ff6a48; box-shadow: 0 0 8px #ff6a48; }
+  color: #e59a82; background: #3b1a14; border: 2px solid #6a2c22; box-shadow: 0 0 14px rgba(200,70,40,.35); animation: onair-in 1.6s linear .3s both, onair 3.2s ease-in-out 1.9s infinite; }
+/* The sign buzzes on like a real neon tube. */
+@keyframes onair-in { 0%, 8% { color: #b98172; background: #1e100d; border-color: #3a1c16; box-shadow: none; }
+  10%, 14% { color: #ffd2c2; background: #a52a18; box-shadow: 0 0 30px rgba(255,90,50,.8); } 16%, 30% { color: #b98172; background: #1e100d; box-shadow: none; }
+  32%, 36% { color: #ffd2c2; background: #a52a18; box-shadow: 0 0 30px rgba(255,90,50,.8); } 38%, 44% { color: #c48a7a; background: #2a120e; box-shadow: none; } }
+.onair-sign i { animation: rec 1.2s steps(1) 1.9s infinite; width: .45em; height: .45em; border-radius: 50%; background: #ff6a48; box-shadow: 0 0 8px #ff6a48; }
 html.ent-open .onair-sign { color: #ffe0cc; background: #b8321e; border-color: #ff8a64; box-shadow: 0 0 28px rgba(255,90,50,.9), 0 0 80px rgba(255,90,50,.4); animation: none; }
+@keyframes rec { 50% { opacity: .25; } }
 @keyframes onair { 50% { box-shadow: 0 0 22px rgba(220,80,45,.6); color: #f4b39c; } }
 
 .door-frame { position: absolute; left: 50%; bottom: 18%; width: min(25vh, 42vw); height: min(42vh, 72vw); transform: translateX(-50%);
@@ -45,8 +50,45 @@ html.ent-open .door-spill { opacity: 1; }
 .door { position: absolute; inset: 0; transform-origin: 0 50%; transition: transform 1.15s cubic-bezier(.55,.05,.25,1); transform-style: preserve-3d; }
 html.ent-open .door { transform: rotateY(-104deg); }
 .door-face { position: absolute; inset: 0; background: linear-gradient(90deg, #3a2415, #6a4527 48%, #3a2415); box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); backface-visibility: hidden; }
-.door-window { position: absolute; left: 13%; right: 13%; top: 7%; height: 32%; border: 4px solid #8a6040; border-radius: 4px; background: #1f1924; overflow: hidden; }
-.door-window svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.door-window { position: absolute; left: 13%; right: 13%; top: 7%; height: 32%; border: 4px solid #8a6040; border-radius: 4px; background: #160f1c; overflow: hidden; }
+/* A glimpse of the session inside: drifting stage light, an LED strip and level meters keeping time. */
+.win-light { position: absolute; inset: -40%; background: radial-gradient(30% 30% at 30% 60%, rgba(255,150,70,.75), transparent 70%), radial-gradient(30% 30% at 75% 40%, rgba(190,90,230,.65), transparent 70%);
+  animation: win-drift 7s ease-in-out infinite alternate; }
+@keyframes win-drift { to { transform: translate(14%, -6%) rotate(12deg); } }
+.win-led { position: absolute; left: 0; right: 0; top: 14%; height: 2px; background: #f3a6ff; box-shadow: 0 0 8px 2px rgba(194,74,217,.85); }
+.win-meters { position: absolute; left: 10%; right: 10%; bottom: 10%; height: 46%; display: flex; align-items: flex-end; gap: 6%; }
+.win-meters i { flex: 1; height: 100%; transform-origin: bottom; background: linear-gradient(to top, #6fd08c 0 55%, #f2c14b 55% 80%, #ff6a48 80%);
+  box-shadow: 0 0 6px rgba(255,200,120,.4); animation: meter calc(.42s + var(--i) * .07s) ease-in-out calc(var(--i) * -.13s) infinite alternate; }
+@keyframes meter { 0% { transform: scaleY(.18); } 40% { transform: scaleY(.75); } 70% { transform: scaleY(.35); } 100% { transform: scaleY(.92); } }
+.win-glass { position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255,255,255,.16) 0 18%, transparent 18% 30%, rgba(255,255,255,.07) 30% 36%, transparent 36%); }
+.door-plate { position: absolute; left: 50%; top: 41.5%; transform: translateX(-50%); padding: .3em .7em; border-radius: 2px; white-space: nowrap;
+  font: 700 clamp(7px, 1.1vh, 10px)/1 var(--mono); letter-spacing: .22em; color: #2a1a0e; background: linear-gradient(#e6c88f, #b48a52); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+/* Light leaking under the door, pulsing like the bass on the other side. */
+.door-leak { position: absolute; left: 50%; top: 82%; width: min(25vh, 42vw); height: 18%; transform: translateX(-50%); transform-origin: 50% 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(55% 60% at 50% 0%, rgba(255,170,90,.42), transparent 75%); clip-path: polygon(6% 0, 94% 0, 120% 100%, -20% 100%); animation: leak .62s ease-out infinite; }
+@keyframes leak { 0% { opacity: 1; } 60%, 100% { opacity: .55; } }
+html.ent-open .door-leak { opacity: 0; transition: opacity .4s; animation: none; }
+/* Dust drifting through the light. */
+.motes { position: absolute; left: 50%; bottom: 18%; width: min(46vh, 70vw); height: 62%; transform: translateX(-50%); pointer-events: none; z-index: 2; }
+.motes i { position: absolute; bottom: 0; left: calc(8% + var(--i) * 7.4%); width: 2px; height: 2px; border-radius: 50%; background: rgba(255,214,160,.7); box-shadow: 0 0 4px rgba(255,190,120,.8); opacity: 0;
+  animation: mote calc(7s + var(--i) * .9s) linear calc(var(--i) * -1.3s) infinite; }
+@keyframes mote { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .8; } 85% { opacity: .5; } 100% { opacity: 0; transform: translate(calc(var(--i) * 3px - 16px), -46vh); } }
+/* Framed gold and platinum records on the hallway walls. */
+.plaques { position: absolute; top: 19%; display: flex; gap: min(2.4vh, 1.6vw); }
+.plaques.l { left: 9%; } .plaques.r { right: 9%; }
+.plaque { position: relative; width: min(8vh, 6.6vw); aspect-ratio: 3 / 4; background: #1b120c; border: 3px solid #6b4a2c; box-shadow: 0 8px 14px rgba(0,0,0,.55), inset 0 0 0 4px #0e0907; }
+.plaque b { position: absolute; left: 14%; right: 14%; top: 12%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, #1a1410 0 9%, var(--disc-hi) 10% 30%, var(--disc) 31% 33%, var(--disc-hi) 34% 60%, var(--disc) 61% 63%, var(--disc-hi) 64%); box-shadow: 0 0 10px var(--disc-glow); }
+.plaque em { position: absolute; left: 22%; right: 22%; bottom: 10%; height: 9%; background: linear-gradient(#e6c88f, #a07a46); }
+.plaque.gold { --disc: #9a7020; --disc-hi: #e9c25a; --disc-glow: rgba(233,194,90,.35); }
+.plaque.plat { --disc: #8a8f99; --disc-hi: #e4e8ef; --disc-glow: rgba(220,226,240,.3); }
+.plaque::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,.14) 0 22%, transparent 22%); }
+/* Depth: far layers drift opposite the pointer, the door a little with it. */
+.hall-walls, .plaques, .ent-shelf, .sconce { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -5px); transition: translate .5s ease-out; }
+.door-frame, .door-leak, .motes { translate: calc(var(--px, 0) * 6px) calc(var(--py, 0) * 3px); transition: translate .5s ease-out; }
+/* Hovering the button: the door cracks open and more light gets out. */
+.entrance:has(.ent-go:hover) .door { transform: rotateY(-14deg); transition-duration: .6s; }
+.entrance:has(.ent-go:hover) .door-leak { animation-duration: .45s; filter: brightness(1.35); }
 .door-panel { position: absolute; left: 13%; right: 13%; top: 46%; bottom: 7%; border: 3px solid #8a6040; border-radius: 2px; }
 .door-knob { position: absolute; right: 10%; top: 50%; width: 9%; aspect-ratio: 1; border-radius: 50%; background: #c9a473; box-shadow: 0 0 6px rgba(255,200,130,.4); }
 .door-sill { position: absolute; left: 6%; right: 6%; bottom: 0; height: 4px; background: #c9a473; opacity: .8; }
@@ -76,7 +118,16 @@ html.ent-open .ent-copy, html.ent-open .ent-skip { opacity: 0; pointer-events: n
 @media (max-height: 560px) { .ent-copy { gap: 4px; padding-top: 10px; } .ent-name { font-size: 30px; } .ent-go { padding: 11px 30px; } }
 @media (prefers-reduced-motion: reduce) {
   .hall, .door, .door-spill, .entrance { transition: none !important; }
-  .onair-sign { animation: none; }
+  .onair-sign, .onair-sign i, .win-light, .win-meters i, .door-leak, .motes i { animation: none !important; }
+  .motes { display: none; }
+  .win-meters i { transform: scaleY(.6); }
+  .entrance:has(.ent-go:hover) .door { transform: none; }
   #stage.power-on, #stage.power-on * { animation: none !important; }
   html.entering .entrance { transition: opacity .3s; }
+}
+@media (max-width: 600px) {
+  .plaques { top: 44%; }
+  .plaques.l { left: 6%; } .plaques.r { right: 6%; }
+  .plaques.l .plaque:last-child, .plaques.r .plaque:first-child { display: none; }
+  .plaque { width: 13vw; }
 }

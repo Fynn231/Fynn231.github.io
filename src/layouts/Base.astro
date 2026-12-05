@@ -75,7 +75,7 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
   <body>
     {home && <Entrance />}
     <a class="skip" href="#content">Skip to content</a>
-    <ProBar current={current} />
+    <ProBar current={home ? 'home' : current} />
     <StudioScene />
     <main id="content" class={home ? 'intro' : 'page'} data-studio-focus={focus || ''} data-reality-focus={realityFocus} tabindex="-1">
       {!home && <a class="page-close" href={url('')} aria-label="Close and return to the studio">Esc</a>}

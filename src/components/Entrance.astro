@@ -11,14 +11,23 @@ const slats = Array.from({ length: 18 }, (_, i) => i);
     <div class="hall-floor"></div>
     <div class="hall-runner"></div>
     <div class="sconce l"></div><div class="sconce r"></div>
-    <div class="ent-shelf l"></div><div class="ent-shelf r"></div>
+    <div class="plaques l"><span class="plaque gold"><b></b><em></em></span><span class="plaque plat"><b></b><em></em></span></div>
+    <div class="plaques r"><span class="plaque plat"><b></b><em></em></span><span class="plaque gold"><b></b><em></em></span></div>
+    <div class="door-leak"></div>
+    <div class="motes">{Array.from({ length: 12 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
     <div class="door-frame">
       <div class="onair-sign"><i></i>ON AIR</div>
       <div class="door-spill"></div>
       <div class="door-inside"><span class="in-led"></span><span class="in-desk"></span><span class="in-glow"></span></div>
       <div class="door">
         <div class="door-face">
-          <div class="door-window"><svg viewBox="0 0 100 56" preserveAspectRatio="none"><path d="M0 40 Q 30 10 60 18 T 100 14 V56 H0Z" fill="#3a2a48" opacity=".9"/><polyline points="4,46 22,30 36,42 58,20 80,40 96,34" fill="none" stroke="#8a6fa8" stroke-width="1.2" opacity=".8"/></svg></div>
+          <div class="door-window">
+            <span class="win-light"></span>
+            <span class="win-led"></span>
+            <span class="win-meters">{Array.from({ length: 9 }, (_, i) => <i style={`--i:${i}`}></i>)}</span>
+            <span class="win-glass"></span>
+          </div>
+          <div class="door-plate">STUDIO A</div>
           <div class="door-panel"></div>
           <i class="door-knob"></i>
         </div>
@@ -54,6 +63,8 @@ const slats = Array.from({ length: 18 }, (_, i) => i);
     function finish() {
       if (done) return; done = true;
       remember();
+      // Drop ?intro=1 (from /start/ or the front-door link) so a reload doesn't replay the door.
+      if (/[?&]intro=/.test(location.search)) { const u = new URL(location.href); u.searchParams.delete('intro'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
       others.forEach((c) => (c.inert = false));
       root.classList.remove('entering', 'ent-open', 'ent-push', 'ent-fade');
       document.getElementById('content')?.focus({ preventScroll: true });
@@ -75,6 +86,20 @@ const slats = Array.from({ length: 18 }, (_, i) => i);
     el.querySelector('.ent-pro')!.addEventListener('click', () => { remember(); others.forEach((c) => (c.inert = false)); root.classList.remove('entering'); done = true; });
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); finish(); } });
   }
-  run();
-  document.addEventListener('astro:page-load', run);
+  // Slight depth as the pointer moves (mouse/trackpad only; off with reduced motion).
+  function depth() {
+    const hall = document.querySelector<HTMLElement>('#entrance .hall');
+    if (!hall || hall.dataset.depth || !matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    hall.dataset.depth = '1';
+    let raf = 0;
+    document.getElementById('entrance')!.addEventListener('pointermove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0;
+        hall.style.setProperty('--px', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+        hall.style.setProperty('--py', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+      });
+    });
+  }
+  run(); depth();
+  document.addEventListener('astro:page-load', () => { run(); depth(); });
 </script>

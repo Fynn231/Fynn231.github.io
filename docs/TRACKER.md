@@ -11,8 +11,8 @@
   `PAGES_ENABLED=true`, `SITE_URL=https://fynn231.github.io`, `BASE_PATH=/`.
 - **Approved by Fynn 2026-11-30:** StudyRoom, Avion, CareerOS; education and certifications; TA role; both case
   competitions; GitHub link. Still draft: ESG, Municipal, Beyond the Track, Division I record, About notes.
-- **Known limitations:** dev-signal radio only (no approved tracks); code-drawn concept covers; no LinkedIn, email
-  or résumé PDF yet; not tested on real iOS/Android devices or with a screen reader; no Lighthouse run yet.
+- **Known limitations:** dev-signal radio only (no approved tracks); code-drawn concept covers; not tested on
+  Android or with a screen reader; no Lighthouse run yet. (Real iPhone checked by Fynn 2026-12-04, liked it.)
 - **Maintenance:** edit content in `src/content` / `src/data`, set `visibility: public` + `approvedBy` +
   `approvedOn` only with Fynn's approval, push to `main`. To pause publishing set `PAGES_ENABLED=false`.
 
@@ -21,6 +21,22 @@
 |---|---|---|
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
+
+## Entrance, Home and the recruiter link (2026-12-04, published with Fynn's approval)
+- Fynn checked the site on his real iPhone (Avion's world included) and liked it.
+- **Recruiter link:** `/start/` (e.g. https://fynn231.github.io/start/) always opens at the front door, even for
+  returning visitors; it carries the home page's link preview, is `noindex`, canonical → home. After entering,
+  `?intro=1` is removed from the address so a reload doesn't replay the door.
+- **Home:** "Home" (house icon) is the first item in the top bar, marked current on the home page. The home page
+  has "↺ Back to the front door" (full reload so the entrance runs).
+- **Entrance:** gold/platinum records on the hallway walls (one per side on phones), a live glimpse through the door
+  window (drifting stage light, LED strip, level meters), a STUDIO A plate, light leaking under the door on a bass
+  pulse, drifting dust, ON AIR neon flicker-on and blinking dot, slight pointer depth (fine pointers only), and the door
+  cracks open when hovering "Enter the studio". All off under reduced motion. Empty shelves removed.
+- **Verified:** `npm run check` 0 errors; entrance spec 8/8 (new: /start/ door + clean URL; Home + front-door link;
+  axe still clean after raising the sign's flicker contrast); full suite 112/115 then the three 320/390/tablet layout
+  checks passed on rerun (load timing; no overflow when measured). Budget JS 18.3 KB / CSS 22.9 KB gz; `check:public`
+  OK. Real Safari 26: /start/ → door, frame p95 18 ms with 0 long frames, URL clean after entering. 390px phone inspected.
 
 ## Avion's world: paths, locking and new stops (2026-12-04, published with Fynn's approval)
 - Fynn found glitches: clicking albums dropped you out of the world, and it wasn't clear what to press.

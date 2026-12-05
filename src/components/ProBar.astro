@@ -2,14 +2,14 @@
 import { url, REVIEW } from '../lib/content';
 import { profile } from '../data/profile';
 const { current } = Astro.props as { current?: string };
-const nav = [['about', 'About'], ['experience', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'], ['resume', 'Résumé'], ['contact', 'Contact']];
+const nav = [['', 'Home'], ['about', 'About'], ['experience', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'], ['resume', 'Résumé'], ['contact', 'Contact']];
 ---
 <header class="probar">
   <a class="brand" href={url('')} aria-label={`${profile.name} — studio home`}><span class="mark" aria-hidden="true"></span><span>{profile.name}</span></a>
   {REVIEW && <span class="review-flag" title="This build includes unapproved draft content for review.">Review build · drafts</span>}
   <nav aria-label="Professional">
     {nav.map(([k, label]) => (
-      <a href={url(k + '/')} class={k === 'resume' ? 'hl' : undefined} aria-current={current === k ? 'page' : undefined}>{label}</a>
+      <a href={url(k ? k + '/' : '')} class={k === 'resume' ? 'hl' : undefined} aria-current={(k === '' ? current === 'home' : current === k) ? 'page' : undefined}>{k === '' && <svg class="home-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7.5 8 2.5l6 5V14H10v-4H6v4H2z" fill="currentColor"/></svg>}{label}</a>
     ))}
   </nav>
   <div class="ext">

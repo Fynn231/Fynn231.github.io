@@ -69,3 +69,27 @@ test('entrance passes axe (no serious or critical issues)', async ({ page }) => 
   const r = await new AxeBuilder({ page }).include('#entrance').analyze();
   expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
 });
+
+test('recruiter link /start/ always opens at the front door, then the address is clean', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: 'Skip intro' }).click();          // a returning visitor…
+  await page.goto('start/');                                                // …still gets the door from the link
+  await expect(page).toHaveURL(/\?intro=1$/);
+  await expect(page.getByRole('dialog', { name: 'Fynn Anderson' })).toBeVisible();
+  await page.getByRole('button', { name: 'Enter the studio' }).click();
+  await expect(page.locator('#entrance')).toBeHidden({ timeout: 6000 });
+  await expect(page).not.toHaveURL(/intro=/);
+  await page.reload();
+  await expect(page.locator('#entrance')).toBeHidden();
+});
+
+test('Home in the top bar, and the front-door link on the home page', async ({ page }) => {
+  await page.goto('about/');
+  const home = page.locator('.probar nav a', { hasText: 'Home' });
+  await expect(home).not.toHaveAttribute('aria-current', /./);
+  await home.click();
+  await expect(page).toHaveURL(/\/studio-test\/$|^[^?]*\/$/);
+  await expect(home).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: /Back to the front door/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Fynn Anderson' })).toBeVisible();
+});

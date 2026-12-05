@@ -1,0 +1,35 @@
+---
+/* Recruiter link: fynn231.github.io/start/ always opens the site at the studio's front door (the entrance), even
+   for someone who has visited before. It carries the home page's link preview so it looks right when shared. */
+import { url } from '../../lib/content';
+import { profile } from '../../data/profile';
+const target = url('?intro=1');
+const home = new URL(url(''), Astro.site).href;
+const title = `${profile.name} — Studio`;
+const description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.';
+const ogImage = new URL(url('og.png'), Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={home} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fynn Anderson" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={home} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <script is:inline define:vars={{ target }}>location.replace(target);</script>
+    <style>body { margin: 0; background: #0c0908; color: #efe6d8; font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; } a { color: #f2a74b; }</style>
+  </head>
+  <body><p>Opening the studio… <a href={target}>Enter here</a>.</p></body>
+</html>
