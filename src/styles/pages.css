@@ -274,4 +274,6 @@ html.classic .page:has(.showcase) h1 { font: 600 clamp(38px, 5vw, 56px)/1.05 var
   html.classic .intro h1 { font-size: clamp(40px, 6.2vw, 60px); }
   .studio-card { grid-template-columns: 280px minmax(0, 1fr); }
 }
-@media (min-width: 761px) and (max-width: 1140px) { .ext > a { display: none; } .probar nav a { white-space: nowrap; } }
+@media (min-width: 761px) and (max-width: 1140px) { .ext > a { display: none; } .probar nav a { white-space: nowrap; padding-inline: 7px; font-size: 13px; }
+  /* With wider system fonts the menu scrolls instead of pushing the button off screen. */
+  .probar nav { min-width: 0; overflow-x: auto; scrollbar-width: none; } .probar .ext { flex: none; } }
