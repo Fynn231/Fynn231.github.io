@@ -22,6 +22,12 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## StudyRoom screenshots + grad photo (2026-12-07, published with Fynn's approval)
+- Four screenshots from the live app in guest mode (sample goal only), added to the StudyRoom page. 120/120 tests pass.
+- Grad photo: Fynn picked it from his favorites; on the classic home beside his name (`public/art/fynn-grad.webp`,
+  metadata stripped). The studio card moved below as a wide banner. Also: GitHub/LinkedIn leave the top bar at 761–1140 px so Studio view fits.
+- Open: whether to add a "Try the live app" link (https://studyroom-xbro.onrender.com).
+
 ## Classic view layout (2026-12-07, published with Fynn's approval)
 - Fynn asked to learn from parsasedghi.com (ideas, not a copy). Classic view only; the studio is unchanged.
 - Home: large two-line name (surname outlined), pausable tools strip built from project stacks, project rows.

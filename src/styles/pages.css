@@ -187,7 +187,10 @@ html.classic .view-toggle { color: #2a1606; background: var(--amber); border-col
 html.classic .view-toggle:hover { color: #2a1606; background: var(--amber-glow); }
 @keyframes invite { 0% { box-shadow: 0 0 0 0 rgba(242,167,75,.55); } 70%, 100% { box-shadow: 0 0 0 12px rgba(242,167,75,0); } }
 html.classic .intro { max-width: 1040px; }
-html.classic .home-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
+html.classic .home-hero { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 56px; align-items: center; }
+.portrait { order: -1; margin: 0; position: relative; }
+.portrait::before { content: ""; position: absolute; inset: -12px 12px 12px -12px; border: 2px solid var(--amber); border-radius: 18px; opacity: .55; }
+.portrait img { position: relative; display: block; width: 100%; height: auto; border-radius: 14px; }
 .home-lead { font-size: 19px; color: var(--paper) !important; }
 .studio-card { display: block; overflow: hidden; border-radius: 16px; border: 1px solid rgba(242,167,75,.5); background: #120d0b; color: var(--paper); text-decoration: none; box-shadow: 0 0 36px rgba(242,167,75,.12); transition: border-color .25s, box-shadow .25s; }
 .studio-card:hover, .studio-card:focus-visible { border-color: var(--amber-glow); box-shadow: 0 0 52px rgba(242,167,75,.3); }
@@ -195,7 +198,7 @@ html.classic .home-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 44
 .studio-card:hover img { transform: scale(1.04); }
 .studio-card-text { position: relative; display: grid; gap: 4px; padding: 14px 18px 16px; background: #1b120c; font-size: 14px; line-height: 1.45; color: var(--paper-dim); }
 .studio-card b { font-size: 17px; color: var(--amber-glow); } .studio-card i { font-style: normal; }
-@media (max-width: 760px) { html.classic .home-hero { grid-template-columns: 1fr; gap: 26px; } }
+@media (max-width: 760px) { html.classic .home-hero { grid-template-columns: 1fr; gap: 30px; } .portrait { order: 0; width: 100%; max-width: 360px; margin: 0 auto; } }
 @media (prefers-reduced-motion: reduce) { html.classic .view-toggle { animation: none; } .studio-card img { transition: none; } .studio-card:hover img { transform: none; } }
 
 /* Project screenshots */
@@ -260,3 +263,15 @@ html.classic .intro h1 span + span { color: transparent; -webkit-text-stroke: 1.
   .show-art, .show-art:hover { transition: none; transform: none; }
 }
 html.classic .page:has(.showcase) h1 { font: 600 clamp(38px, 5vw, 56px)/1.05 var(--display); margin: 12px 0 0; }
+/* The studio invitation sits under the introduction as a wide banner. */
+.studio-card { display: grid; grid-template-columns: 360px minmax(0, 1fr); align-items: center; margin-top: 44px; }
+.studio-card .studio-card-text { align-self: stretch; align-content: center; padding: 24px 30px; }
+@media (max-width: 760px) { .studio-card { grid-template-columns: 1fr; margin-top: 30px; } .studio-card .studio-card-text { padding: 14px 18px 16px; } }
+/* Tablet widths: narrower photo and smaller name; GitHub/LinkedIn make way so the Studio view button fits. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  html.classic .home-hero { grid-template-columns: 280px minmax(0, 1fr); gap: 36px; }
+  html.classic .intro { margin-inline: 24px; }
+  html.classic .intro h1 { font-size: clamp(40px, 6.2vw, 60px); }
+  .studio-card { grid-template-columns: 280px minmax(0, 1fr); }
+}
+@media (min-width: 761px) and (max-width: 1140px) { .ext > a { display: none; } .probar nav a { white-space: nowrap; } }

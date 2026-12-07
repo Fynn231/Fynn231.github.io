@@ -38,11 +38,14 @@ const map = [
         <a class="btn ghost only-classic" href={url('contact/')}>Contact</a>
       </div>
     </div>
-    <a class="studio-card only-classic" href={url('?intro=1')} data-astro-reload>
-      <img src={url('studio-preview.jpg')} alt="" width="960" height="640" loading="lazy" decoding="async" />
-      <span class="studio-card-text"><b>Step into the studio <i aria-hidden="true">→</i></b><span>See this same portfolio as a recording studio you can walk around.</span></span>
-    </a>
+    <figure class="portrait only-classic">
+      <img src={url('art/fynn-grad.webp')} alt={`${profile.name} in a cap and gown with a red University of Maryland stole`} width="720" height="900" fetchpriority="high" />
+    </figure>
   </div>
+  <a class="studio-card only-classic" href={url('?intro=1')} data-astro-reload>
+    <img src={url('studio-preview.jpg')} alt="" width="960" height="640" loading="lazy" decoding="async" />
+    <span class="studio-card-text"><b>Step into the studio <i aria-hidden="true">→</i></b><span>See this same portfolio as a recording studio you can walk around.</span></span>
+  </a>
   {stack.length > 0 && (
     <div class="ticker only-classic">
       <div class="ticker-window">

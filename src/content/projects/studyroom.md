@@ -17,10 +17,16 @@ approvedBy: fynn
 approvedOn: 2026-12-03
 links:
   - { label: 'Source code on GitHub', href: 'https://github.com/Fynn231/StudyRoom/tree/production', kind: repo }
-evidence: [S01, S02, S03, studyroom-handoff-2026-12-03]
+evidence: [S01, S02, S03, studyroom-handoff-2026-12-03, studyroom-guest-capture-2026-12-07]
+screensNote: From the live app in guest mode. The study goal shown is a sample.
+screens:
+  - { file: studyroom-focus, alt: "StudyRoom focus timer over an illustrated greenhouse at dusk, with study methods below", caption: "Focus: a timer inside an animated room, with eight study methods" }
+  - { file: studyroom-plan, alt: "StudyRoom planning page with a study goal and a button to break it into steps", caption: "Plan: turn a goal into steps, tasks and deadlines" }
+  - { file: studyroom-music, alt: "StudyRoom music page with the original soundtrack, rain and volume controls", caption: "Music: an original soundtrack with optional rain" }
+  - { file: studyroom-together, alt: "StudyRoom page for solo or party study and for sharing a session with a class", caption: "Together: study rooms, and sessions you can share as a link" }
 openGates:
   - Approve title and narrative
-  - Choose screenshots (no private rooms, profiles or plans) and confirm music rights
+  - Confirm music rights
   - Decide whether to show historical test counts
   - Repository and live URLs
 ---

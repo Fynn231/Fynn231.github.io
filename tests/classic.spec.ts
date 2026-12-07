@@ -11,6 +11,9 @@ test('a first visit (also from /start/) opens in classic view with the studio on
     await expect(page.locator('#stage')).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Selected projects' })).toBeVisible();
     await expect(page.locator('.home-work .showcase > li')).toHaveCount(3);
+    const photo = page.getByRole('img', { name: /cap and gown/ });
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(720);
     await expect(page.locator('.xp-pill')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Studio view', exact: true })).toBeVisible();
   }
@@ -82,4 +85,16 @@ test('classic projects page: a row per project with story and links; the tools s
   await page.goto('');
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.locator('.ticker ul').first()).toHaveCSS('animation-play-state', 'paused');
+});
+
+test('tablet widths: the name and the Studio view button stay fully on screen', async ({ page }) => {
+  for (const width of [761, 800, 900, 1024, 1140, 1200]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('');
+    for (const el of [page.locator('.intro h1 span').last(), page.getByRole('button', { name: 'Studio view', exact: true })]) {
+      const box = (await el.boundingBox())!;
+      expect(box.x + box.width, `${width}`).toBeLessThanOrEqual(width);
+    }
+    expect(await page.locator('.intro h1 span').last().evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().right <= innerWidth - 8; }), `${width} name`).toBe(true);
+  }
 });
