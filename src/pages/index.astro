@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import Cover from '../components/Cover.astro';
+import Showcase from '../components/Showcase.astro';
 import { getProjects, url } from '../lib/content';
 import { profile } from '../data/profile';
-const featured = (await getProjects()).filter((p) => p.data.collection === 'discography').slice(0, 3);
+const projects = await getProjects();
+const featured = projects.filter((p) => p.data.collection === 'discography').slice(0, 3);
+const stack = [...new Set(projects.flatMap((p) => p.data.stack.map((t) => t.replace(/ \(.*\)/, ''))))];
+const [first, ...rest] = profile.name.split(' ');
 const about = profile.bio.slice(0, profile.bio.indexOf('. ') + 1); // first sentence of the approved bio
 const map = [
   ['discography', 'projects/', 'LP', 'Album wall'],
@@ -25,7 +28,7 @@ const map = [
   <div class="home-hero">
     <div>
       <p class="kicker">Portfolio<span class="only-studio"> · Studio session</span></p>
-      <h1>{profile.name}</h1>
+      <h1><span>{first}</span> <span>{rest.join(' ')}</span></h1>
       <p class="only-studio">{profile.headline} Every project here is an album. Walk around the studio, or go straight to what you need.</p>
       <p class="only-classic home-lead">{profile.headline}</p>
       <p class="only-classic">{about}</p>
@@ -40,16 +43,33 @@ const map = [
       <span class="studio-card-text"><b>Step into the studio <i aria-hidden="true">→</i></b><span>See this same portfolio as a recording studio you can walk around.</span></span>
     </a>
   </div>
+  {stack.length > 0 && (
+    <div class="ticker only-classic">
+      <div class="ticker-window">
+        <ul aria-label="Tools used in these projects">{stack.map((t) => <li>{t}</li>)}</ul>
+        <ul aria-hidden="true">{stack.map((t) => <li>{t}</li>)}</ul>
+      </div>
+      <button type="button" class="ticker-pause" aria-pressed="false">Pause</button>
+    </div>
+  )}
   <section class="only-classic home-work" aria-labelledby="home-work-h">
+    <p class="kicker">My work</p>
     <h2 id="home-work-h">Selected projects</h2>
-    <ul>
-      {featured.map((p) => (
-        <li><a href={url(`projects/${p.id}/`)}><Cover slug={p.id} alt={p.data.cover.alt} image={p.data.cover.image} /><b>{p.data.title}</b><span>{p.data.tagline}</span></a></li>
-      ))}
-    </ul>
+    <Showcase projects={featured} heading="h3" />
+    <p class="show-all"><a class="btn ghost" href={url('projects/')}>All projects →</a></p>
   </section>
   <p class="replay only-studio"><a href={url('?intro=1')} data-astro-reload>↺ Back to the front door</a></p>
   <ul class="studio-map only-studio" aria-label="In this studio">
     {map.map(([target, href, tag, label]) => <li><a href={url(href)} data-studio-target={target}><i>{tag}</i>{label}</a></li>)}
   </ul>
 </Base>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest?.('.ticker-pause');
+    if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Play' : 'Pause';
+  });
+</script>

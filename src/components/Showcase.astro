@@ -1,0 +1,33 @@
+---
+/* Classic view's project rows: large picture beside the story, alternating sides. Picture is the first approved
+   screenshot where there is one, else the cover. Copy is the case study's own "The concept" paragraph. */
+import Cover from './Cover.astro';
+import { url, type Project } from '../lib/content';
+const { projects, heading = 'h2' } = Astro.props as { projects: Project[]; heading?: 'h2' | 'h3' };
+const H = heading;
+const concept = (p: Project) => p.body?.match(/## The concept\s+([^\n]+)/)?.[1] ?? p.data.tagline;
+---
+<ul class="showcase">
+  {projects.map((p) => {
+    const d = p.data, shot = d.screens[0];
+    return (
+      <li>
+        <a class:list={['show-art', { shot }]} href={url(`projects/${p.id}/`)} tabindex="-1" aria-hidden="true">
+          {shot
+            ? <img src={url(`art/screens/${shot.file}-800.webp`)} alt="" width="800" height="500" loading="lazy" decoding="async" />
+            : <Cover slug={p.id} alt="" image={d.cover.image} />}
+        </a>
+        <div class="show-text">
+          <H><a href={url(`projects/${p.id}/`)}>{d.title}</a></H>
+          <ul class="show-stack" aria-label="Built with">{(d.stack.length ? d.stack : d.genre).slice(0, 5).map((s) => <li>{s.replace(/ \(.*\)/, '')}</li>)}</ul>
+          <p>{concept(p)}</p>
+          <p class="show-status">{d.statusNote}</p>
+          <p class="show-links">
+            <a href={url(`projects/${p.id}/`)} aria-label={`Case study: ${d.title}`}>Case study →</a>
+            {d.links.map((l) => <a href={l.href} rel="noopener" target="_blank" aria-label={`${l.kind === 'demo' ? 'Live demo' : 'Code'}: ${d.title}`}>{l.kind === 'demo' ? 'Live demo' : 'Code'} ↗</a>)}
+          </p>
+        </div>
+      </li>
+    );
+  })}
+</ul>

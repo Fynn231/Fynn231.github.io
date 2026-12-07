@@ -10,7 +10,7 @@ test('a first visit (also from /start/) opens in classic view with the studio on
     await expect(page.locator('#entrance')).toBeHidden();
     await expect(page.locator('#stage')).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Selected projects' })).toBeVisible();
-    await expect(page.locator('.home-work li')).toHaveCount(3);
+    await expect(page.locator('.home-work .showcase > li')).toHaveCount(3);
     await expect(page.locator('.xp-pill')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Studio view', exact: true })).toBeVisible();
   }
@@ -70,4 +70,16 @@ test('classic view: no horizontal overflow at phone widths, no serious axe issue
       expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`), `${width} /${r}`).toEqual([]);
     }
   }
+});
+
+test('classic projects page: a row per project with story and links; the tools strip can be paused', async ({ page }) => {
+  await page.goto('projects/');
+  await expect(page.locator('.showcase > li')).toHaveCount(6);
+  await expect(page.locator('.album-tile').first()).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Live demo: CareerOS' })).toBeVisible();
+  await page.getByRole('link', { name: 'Case study: StudyRoom' }).click();
+  await expect(page).toHaveURL(/projects\/studyroom\/$/);
+  await page.goto('');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.locator('.ticker ul').first()).toHaveCSS('animation-play-state', 'paused');
 });

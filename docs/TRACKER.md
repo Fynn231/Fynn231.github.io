@@ -22,6 +22,12 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Classic view layout (2026-12-07, published with Fynn's approval)
+- Fynn asked to learn from parsasedghi.com (ideas, not a copy). Classic view only; the studio is unchanged.
+- Home: large two-line name (surname outlined), pausable tools strip built from project stacks, project rows.
+- Projects: alternating picture/story rows (`src/components/Showcase.astro`), stack tags, case study / demo / code links.
+- **Verified:** suite 120/120 (new classic test), `check:public` OK. No photo of Fynn is on the site (none approved).
+
 ## Project screenshots (2026-12-07, published with Fynn's approval)
 - CareerOS: the four screenshots Fynn approved 2026-12-03 and a "Try the live demo" link. "What's next" now says the
   demo's quest deck is an early look; XP and rewards are still unreleased.
