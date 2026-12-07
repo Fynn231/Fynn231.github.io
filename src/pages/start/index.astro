@@ -1,9 +1,9 @@
 ---
-/* Recruiter link: fynn231.github.io/start/ always opens the site at the studio's front door (the entrance), even
-   for someone who has visited before. It carries the home page's link preview so it looks right when shared. */
+/* Recruiter link: fynn231.github.io/start/ opens the home page (classic view unless the visitor has chosen the
+   studio before). It carries the home page's link preview so it looks right when shared. */
 import { url } from '../../lib/content';
 import { profile } from '../../data/profile';
-const target = url('?intro=1');
+const target = url('');
 const home = new URL(url(''), Astro.site).href;
 const title = `${profile.name} — Studio`;
 const description = 'Fynn Anderson — software, data and business systems, presented as a late-night recording studio.';
@@ -31,5 +31,5 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
     <script is:inline define:vars={{ target }}>location.replace(target);</script>
     <style>body { margin: 0; background: #0c0908; color: #efe6d8; font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; } a { color: #f2a74b; }</style>
   </head>
-  <body><p>Opening the studio… <a href={target}>Enter here</a>.</p></body>
+  <body><p>Opening the portfolio… <a href={target}>Enter here</a>.</p></body>
 </html>

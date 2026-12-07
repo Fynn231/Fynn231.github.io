@@ -1,7 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/content';
+import Cover from '../components/Cover.astro';
+import { getProjects, url } from '../lib/content';
 import { profile } from '../data/profile';
+const featured = (await getProjects()).filter((p) => p.data.collection === 'discography').slice(0, 3);
+const about = profile.bio.slice(0, profile.bio.indexOf('. ') + 1); // first sentence of the approved bio
 const map = [
   ['discography', 'projects/', 'LP', 'Album wall'],
   ['records', 'experience/', 'REC', 'Wall of records'],
@@ -19,15 +22,34 @@ const map = [
 ] as const;
 ---
 <Base title={`${profile.name} — Studio`} home>
-  <p class="kicker">Portfolio · Studio session</p>
-  <h1>{profile.name}</h1>
-  <p>{profile.headline} Every project here is an album. Walk around the studio, or go straight to what you need.</p>
-  <div class="cta-row">
-    <a class="btn" href={url('resume/')}>Résumé</a>
-    <a class="btn ghost" href={url('projects/')}>Projects</a>
+  <div class="home-hero">
+    <div>
+      <p class="kicker">Portfolio<span class="only-studio"> · Studio session</span></p>
+      <h1>{profile.name}</h1>
+      <p class="only-studio">{profile.headline} Every project here is an album. Walk around the studio, or go straight to what you need.</p>
+      <p class="only-classic home-lead">{profile.headline}</p>
+      <p class="only-classic">{about}</p>
+      <div class="cta-row">
+        <a class="btn" href={url('resume/')}>Résumé</a>
+        <a class="btn ghost" href={url('projects/')}>Projects</a>
+        <a class="btn ghost only-classic" href={url('contact/')}>Contact</a>
+      </div>
+    </div>
+    <a class="studio-card only-classic" href={url('?intro=1')} data-astro-reload>
+      <img src={url('studio-preview.jpg')} alt="" width="960" height="640" loading="lazy" decoding="async" />
+      <span class="studio-card-text"><b>Step into the studio <i aria-hidden="true">→</i></b><span>See this same portfolio as a recording studio you can walk around.</span></span>
+    </a>
   </div>
-  <p class="replay"><a href={url('?intro=1')} data-astro-reload>↺ Back to the front door</a></p>
-  <ul class="studio-map" aria-label="In this studio">
+  <section class="only-classic home-work" aria-labelledby="home-work-h">
+    <h2 id="home-work-h">Selected projects</h2>
+    <ul>
+      {featured.map((p) => (
+        <li><a href={url(`projects/${p.id}/`)}><Cover slug={p.id} alt={p.data.cover.alt} image={p.data.cover.image} /><b>{p.data.title}</b><span>{p.data.tagline}</span></a></li>
+      ))}
+    </ul>
+  </section>
+  <p class="replay only-studio"><a href={url('?intro=1')} data-astro-reload>↺ Back to the front door</a></p>
+  <ul class="studio-map only-studio" aria-label="In this studio">
     {map.map(([target, href, tag, label]) => <li><a href={url(href)} data-studio-target={target}><i>{tag}</i>{label}</a></li>)}
   </ul>
 </Base>

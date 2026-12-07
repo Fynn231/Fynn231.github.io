@@ -15,25 +15,28 @@ const nav = [['', 'Home'], ['about', 'About'], ['experience', 'Experience'], ['p
   <div class="ext">
     {profile.github ? <a href={profile.github} rel="me noopener">GitHub</a> : <span class="ext-link" title="GitHub URL not added yet">GitHub</span>}
     {profile.linkedin ? <a href={profile.linkedin} rel="me noopener">LinkedIn</a> : <span class="ext-link" title="LinkedIn URL not added yet">LinkedIn</span>}
-    <button class="view-toggle" type="button" aria-pressed="false" data-view-toggle><span>Classic view</span></button>
+    <button class="view-toggle" type="button" data-view-toggle data-door={url('?intro=1')}><span>Studio view</span></button>
   </div>
 </header>
 <script>
-  function sync() {
-    const on = document.documentElement.classList.contains('classic');
-    document.querySelectorAll<HTMLButtonElement>('[data-view-toggle]').forEach((b) => {
-      b.setAttribute('aria-pressed', String(on));
-      b.querySelector('span')!.textContent = on ? 'Studio view' : 'Classic view';
-    });
+  const html = document.documentElement;
+  const sync = () => document.querySelectorAll('[data-view-toggle] span').forEach((l) => (l.textContent = html.classList.contains('classic') ? 'Studio view' : 'Classic view'));
+  function setView(view: 'classic' | 'studio') {
+    (window as any).__viewChoice = view;
+    try { localStorage.setItem('studio-view', view); } catch {}
+    html.classList.toggle('classic', view === 'classic');
+    sync();
+    document.dispatchEvent(new CustomEvent('studio:view', { detail: { classic: view === 'classic' } }));
   }
   document.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest('[data-view-toggle]');
+    const b = (e.target as Element).closest<HTMLElement>('[data-view-toggle]');
     if (!b) return;
-    const on = !document.documentElement.classList.contains('classic');
-    document.documentElement.classList.toggle('classic', on);
-    try { localStorage.setItem('studio-view', on ? 'classic' : 'studio'); } catch {}
-    sync();
-    document.dispatchEvent(new CustomEvent('studio:view', { detail: { classic: on } }));
+    if (!html.classList.contains('classic')) return setView('classic');
+    // First time into the studio from the home page: walk in through the front door. Elsewhere, switch in place.
+    let seen: string | null = 'seen'; try { seen = localStorage.getItem('studio-intro'); } catch {}
+    if (html.hasAttribute('data-home') && !seen) location.assign(b.dataset.door!);
+    else setView('studio');
   });
+  document.addEventListener('studio:set-view', (e) => setView((e as CustomEvent<'classic' | 'studio'>).detail));
   document.addEventListener('astro:page-load', sync);
 </script>

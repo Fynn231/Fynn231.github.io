@@ -109,6 +109,7 @@ export function initStudio() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (document.documentElement.classList.contains('classic')) return; // Escape closes a panel; classic pages aren't panels
     if (document.querySelector('.dock.open')) return; // the dock handles its own Escape
     if (document.querySelector('dialog[open]')) return; // a modal handles its own Escape
     if (document.querySelector('main.page')) navigate(document.querySelector<HTMLAnchorElement>('.page-close')!.href);

@@ -110,3 +110,5 @@ a.lp-sleeve:focus-visible { outline: 2px solid var(--amber-glow); }
 .lp-sleeve { background: linear-gradient(transparent 25%, rgba(10,6,8,.82) 78%), radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--c) 70%, white) 0, var(--c) 35%, #120d10 100%); }
 .shelf-sub { margin: 18px 0 0; font-size: 15px; }
 .shelf-row.playlists .lp-sleeve { min-height: 120px; }
+/* Links on the cream idea cards keep their purple ink, not the page's pale amber. */
+.page .idea a:not(.btn):not(.album-tile):not(.back):not(.page-close) { color: #4a1f72; }

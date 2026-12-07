@@ -189,7 +189,7 @@ html[data-reality="dark"] .obj[data-id="desk"] .screen { --scr-core: #ffdfe0; --
 /* ---------- Avion's world: the page ---------- */
 html[data-reality="light"] main.page { --paper: #eef1fb; --paper-dim: #bcc5e4; --paper-faint: #8590b8; --amber: #e2b552; --amber-glow: #ffe08a;
   background: linear-gradient(180deg, rgba(22,28,66,.97), rgba(12,16,42,.98)); border-left-color: rgba(226,181,82,.5); }
-html[data-reality="dark"] main.page { --paper: #f6e3e4; --paper-dim: #c9a3a6; --paper-faint: #8c6266; --amber: #ff3b48; --amber-glow: #ff8a92;
+html[data-reality="dark"] main.page { --paper: #f6e3e4; --paper-dim: #c9a3a6; --paper-faint: #a87a7e; --amber: #ff3b48; --amber-glow: #ff8a92;
   background: linear-gradient(180deg, rgba(14,9,11,.97), rgba(6,4,5,.98)); border-left-color: rgba(255,43,58,.45); }
 html[data-reality="light"] main.page h1, html[data-reality="light"] .av-tour h2 { font-family: var(--av-serif); font-style: italic; font-weight: 400; color: #f3d77e; }
 html[data-reality="dark"] main.page h1, html[data-reality="dark"] .av-tour h2 { font-family: var(--av-cond); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #ff3b48; text-shadow: 0 0 18px rgba(255,30,50,.4); }

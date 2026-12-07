@@ -28,6 +28,7 @@ for (const [name, width, height] of SIZES) {
 
 test('short landscape uses the stacked layout (content not hidden behind the scene)', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
+  await ctx.addInitScript(SEEN);
   const page = await ctx.newPage();
   await page.goto('');
   expect(await page.locator('main').evaluate((el) => getComputedStyle(el).position)).not.toBe('fixed');

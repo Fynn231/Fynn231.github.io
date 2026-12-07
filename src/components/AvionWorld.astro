@@ -1,7 +1,8 @@
 ---
 /* Avion's world, on Avion's album page.
    No JS: the tour below is a plain, readable section of the case study.
-   With JS: entering the page opens the Light/Dark choice (once; the pick is remembered), then the persistent studio
+   Classic view (the default) shows the same plain section; "Enter Avion's world" switches to studio view first.
+   Studio view: entering the page opens the Light/Dark choice (once; the pick is remembered), then the persistent studio
    switches into Avion's alternate reality: <html data-reality="light|dark">.
    - Seven studio objects become the tour's stops and glow; every album sleeve points at the track record.
    - Everything else in the studio is locked (greyed, out of the tab order); clicking it explains why.
@@ -53,6 +54,7 @@ const all = [...stops.map((s) => ({ id: s.id, title: s.title })), { id: 'termina
   import type { Side } from '../data/avionWorld';
   const KEY = 'avion-side';
   const html = document.documentElement;
+  const classic = () => html.classList.contains('classic');
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const store = { get: (k: string, s = localStorage) => { try { return s.getItem(k); } catch { return null; } }, set: (k: string, v: string, s = localStorage) => { try { s.setItem(k, v); } catch {} } };
   const HINT = 'Avion\'s world · Click a numbered glowing object, or follow the tour.';
@@ -112,7 +114,7 @@ const all = [...stops.map((s) => ({ id: s.id, title: s.title })), { id: 'termina
     const side = html.dataset.reality as Side | undefined;
     const box = document.querySelector<HTMLElement>('.av-controls'); if (!box) return;
     box.hidden = false;
-    box.querySelector<HTMLElement>('[data-av-open]')!.hidden = !!side;
+    const open = box.querySelector<HTMLElement>('[data-av-open]')!; open.hidden = !!side; open.textContent = classic() ? "Enter Avion's world in studio view" : "Enter Avion's world";
     const sw = box.querySelector<HTMLElement>('[data-av-switch]')!; sw.hidden = !side; sw.textContent = side === 'light' ? 'Switch to the dark side' : 'Switch to the light side';
     box.querySelector<HTMLElement>('[data-av-leave]')!.hidden = !side;
   }
@@ -139,7 +141,7 @@ const all = [...stops.map((s) => ({ id: s.id, title: s.title })), { id: 'termina
   }
   function choose() {
     const dlg = document.querySelector<HTMLDialogElement>('dialog.av-choice');
-    if (!dlg || dlg.open) return;
+    if (!dlg || dlg.open || classic()) return;
     html.classList.add('av-choosing');
     dlg.showModal();
     dlg.querySelector<HTMLElement>('.av-side')?.focus();
@@ -158,16 +160,28 @@ const all = [...stops.map((s) => ({ id: s.id, title: s.title })), { id: 'termina
       if (t.closest('[data-av-skip]')) { close(dlg); store.set('avion-skip', '1', sessionStorage); controls(); }
     });
     dlg.addEventListener('cancel', () => { html.classList.remove('av-choosing'); store.set('avion-skip', '1', sessionStorage); controls(); });
-    document.querySelector('[data-av-open]')?.addEventListener('click', choose);
+    document.querySelector('[data-av-open]')?.addEventListener('click', () => {
+      if (!classic()) return choose();
+      try { sessionStorage.removeItem('avion-skip'); } catch {}
+      document.dispatchEvent(new CustomEvent('studio:set-view', { detail: 'studio' })); // → arrive()
+    });
     document.querySelector('[data-av-switch]')?.addEventListener('click', () => enter(html.dataset.reality === 'light' ? 'dark' : 'light'));
     document.querySelector('[data-av-leave]')?.addEventListener('click', leave);
-
+    arrive();
+  }
+  function arrive() {
+    if (classic()) return controls();
     const saved = store.get(KEY) as Side | null;
     if (saved === 'light' || saved === 'dark') { if (html.dataset.reality !== saved) html.dataset.reality = saved; relabel(true); controls(); document.dispatchEvent(new CustomEvent('studio:refocus')); }
     else if (!store.get('avion-skip', sessionStorage)) { controls(); setTimeout(choose, reduce() ? 0 : 450); }
     else controls();
   }
   document.addEventListener('astro:page-load', init);
+  document.addEventListener('studio:view', () => {
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.av-choice'); if (!dlg?.dataset.ready) return;
+    if (classic()) { close(dlg); delete html.dataset.reality; relabel(false); }
+    arrive();
+  });
 
   // Locked studio objects do nothing but explain themselves. Capture phase, so the camera and router never see the click.
   document.addEventListener('click', (e) => {

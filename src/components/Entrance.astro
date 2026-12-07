@@ -1,6 +1,6 @@
 ---
-/* First-visit entrance (home page only). Pure enhancement: it is hidden unless the inline script in Base adds
-   html.entering (JS on, home page, not seen before, not in classic view). No JS → straight to the site. */
+/* The studio's front door (home page only). Shown when a visitor chooses the studio: the inline script in Base adds
+   html.entering for ?intro=1. Going in (or skipping) remembers studio view; the professional link keeps classic. */
 import { url } from '../lib/content';
 import { profile } from '../data/profile';
 const slats = Array.from({ length: 18 }, (_, i) => i);
@@ -63,7 +63,8 @@ const slats = Array.from({ length: 18 }, (_, i) => i);
     function finish() {
       if (done) return; done = true;
       remember();
-      // Drop ?intro=1 (from /start/ or the front-door link) so a reload doesn't replay the door.
+      document.dispatchEvent(new CustomEvent('studio:set-view', { detail: 'studio' }));
+      // Drop ?intro=1 (the front-door link) so a reload doesn't replay the door.
       if (/[?&]intro=/.test(location.search)) { const u = new URL(location.href); u.searchParams.delete('intro'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); }
       others.forEach((c) => (c.inert = false));
       root.classList.remove('entering', 'ent-open', 'ent-push', 'ent-fade');
@@ -83,7 +84,7 @@ const slats = Array.from({ length: 18 }, (_, i) => i);
       at(2600, finish);
     });
     el.querySelector('.ent-skip')!.addEventListener('click', () => { stage?.classList.add('power-on'); finish(); });
-    el.querySelector('.ent-pro')!.addEventListener('click', () => { remember(); others.forEach((c) => (c.inert = false)); root.classList.remove('entering'); done = true; });
+    el.querySelector('.ent-pro')!.addEventListener('click', () => { remember(); others.forEach((c) => (c.inert = false)); root.classList.remove('entering'); done = true; document.dispatchEvent(new CustomEvent('studio:set-view', { detail: 'classic' })); });
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); finish(); } });
   }
   // Slight depth as the pointer moves (mouse/trackpad only; off with reduced motion).

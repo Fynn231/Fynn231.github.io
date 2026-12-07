@@ -33,7 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(url('og.png'), Astro.site).href;
 ---
 <!doctype html>
-<html lang="en" data-home={home ? '' : undefined}>
+<html lang="en" class="classic" data-home={home ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,12 +53,12 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <meta name="color-scheme" content="dark" />
     <script is:inline>
-      // Apply the classic-view preference before paint (and again after each client-side swap).
-      (function () { try { if (localStorage.getItem('studio-view') === 'classic') document.documentElement.classList.add('classic'); } catch (e) {} })();
-      // First visit to the home page: show the entrance (skipped for returning visitors, classic view, ?intro=0).
-      (function () { try { var d = document.documentElement, q = location.search;
-        if (d.hasAttribute('data-home') && !/[?&]intro=0/.test(q) && (/[?&]intro=1/.test(q) || (!localStorage.getItem('studio-intro') && localStorage.getItem('studio-view') !== 'classic'))) d.classList.add('entering');
-      } catch (e) {} })();
+      // Classic view is the default (it's in the HTML, so it also holds without JS). The studio appears only for visitors
+      // who chose it; the choice is remembered. ?intro=1 on the home page is that choice being made: it opens the front door.
+      window.__view = function () { var v = window.__viewChoice; try { v = localStorage.getItem('studio-view') || v; } catch (e) {}
+        document.documentElement.classList.toggle('classic', v !== 'studio'); };
+      window.__view();
+      if (document.documentElement.hasAttribute('data-home') && /[?&]intro=1/.test(location.search)) { document.documentElement.classList.remove('classic'); document.documentElement.classList.add('entering'); }
       // WebKit (Safari, and every iPhone browser) renders the 3D studio as a blank snapshot during native View
       // Transitions, so the room vanished for a moment on every page change. Measured in Safari 26 on 2026-12-02. On
       // WebKit, hide the API so the router uses its instant-swap fallback. Chromium keeps the cross-fade.
@@ -66,10 +66,11 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
       // Avion's world: on Avion's album page, re-enter the remembered side before paint; anywhere else, the normal studio.
       window.__reality = function () { var d = document.documentElement, side = null;
         try { side = localStorage.getItem('avion-side'); } catch (e) {}
-        if (/\/projects\/avion\/?$/.test(location.pathname) && (side === 'light' || side === 'dark')) d.dataset.reality = side; else delete d.dataset.reality; };
+        if (/\/projects\/avion\/?$/.test(location.pathname) && !d.classList.contains('classic') && (side === 'light' || side === 'dark')) d.dataset.reality = side; else delete d.dataset.reality; };
       window.__reality();
-      document.addEventListener('astro:after-swap', function () { try { document.documentElement.classList.toggle('classic', localStorage.getItem('studio-view') === 'classic'); } catch (e) {} window.__reality(); });
+      document.addEventListener('astro:after-swap', function () { window.__view(); window.__reality(); });
     </script>
+    <noscript><style>.view-toggle, .studio-card { display: none !important; }</style></noscript>
     <ClientRouter fallback="swap" />
   </head>
   <body>

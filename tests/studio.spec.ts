@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, SEEN } from './fixtures';
 
 test('scene objects are real, named links (A2, A11)', async ({ page }) => {
   await page.goto('');
@@ -50,18 +50,20 @@ test('classic view hides the scene and keeps the same content', async ({ page })
 
 test('reduced motion: camera moves are instant (A12)', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(SEEN);
   const page = await ctx.newPage();
   await page.goto('skills/');
   await expect(page.locator('.camera')).toHaveClass(/instant/);
   await ctx.close();
 });
 
-test('works without JavaScript: scene links and content still render', async ({ browser }) => {
+test('works without JavaScript: classic view with all content', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('projects/avion/');
   await expect(page.getByRole('heading', { level: 1, name: 'Avion' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Mixing desk — Skills' })).toHaveCount(1);
+  await expect(page.locator('#stage')).toBeHidden();
+  await expect(page.locator('.view-toggle')).toBeHidden(); // it would do nothing
   await ctx.close();
 });
 

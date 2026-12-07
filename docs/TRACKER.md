@@ -22,6 +22,19 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Classic view first, studio by choice (2026-12-06, published with Fynn's approval)
+- Fynn: start in classic view; the studio only if the visitor wants it, but highlight it.
+- `class="classic"` is in the HTML (also without JS). `studio-view=studio` in localStorage is the only way to get the
+  studio on load. Supersedes the 2026-12-04 behaviour where first visits and `/start/` opened at the front door.
+- **Home (classic):** headline, first sentence of the approved bio, Résumé/Projects/Contact, a "Step into the studio"
+  card (`public/studio-preview.jpg`, a render of the room) and the top three projects.
+- **Highlight:** amber "Studio view" button in the top bar on every page, pulsing three times (not with reduced motion).
+- **Front door:** only via `?intro=1` (the card, "Back to the front door", or the Studio view button on home the first
+  time). Entering remembers the studio; "Explore professional portfolio" keeps classic. Other pages switch in place.
+- **`/start/`** opens home, respecting an earlier choice. Avion's world waits for studio view. Missions hidden in classic.
+- Contrast fixes axe could only see in classic: `--paper-faint` lightened; idea-card links back to purple.
+- **Verified:** suite 118/118 (new `tests/classic.spec.ts`), real Safari 26 path, 390px home inspected, `check:public` OK.
+
 ## Entrance, Home and the recruiter link (2026-12-04, published with Fynn's approval)
 - Fynn checked the site on his real iPhone (Avion's world included) and liked it.
 - **Recruiter link:** `/start/` (e.g. https://fynn231.github.io/start/) always opens at the front door, even for

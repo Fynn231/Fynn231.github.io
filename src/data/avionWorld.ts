@@ -108,7 +108,8 @@ export const intents: Intent[] = [
   { id: 'avion', chip: 'What is Avion?', keys: ['avion', 'you', 'ai', 'agent', 'assistant', 'hermes', 'who are you'], say: "I'm Avion, Fynn's personal AI operating layer, built on Hermes Agent. On this site I'm only a scripted guide. Open my album to step into my side of the studio.", links: [['projects/avion/', "Enter Avion's world"]] },
   { id: 'about', keys: ['about', 'who', 'fynn', 'music', 'hobby', 'hobbies', 'listen'], say: "The vocal booth is Fynn's About page: who he is, what he listens to, and what he's building next.", links: [['about/', 'About Fynn']] },
   { id: 'contact', chip: 'Contact', keys: ['contact', 'email', 'reach', 'hire', 'hiring', 'linkedin', 'phone', 'talk'], say: 'Pick up the studio phone. His email, LinkedIn and GitHub are all there.', links: [['contact/', 'Contact Fynn']] },
-  { id: 'plain', keys: ['plain', 'classic', 'simple', 'text', 'accessible', 'skip'], say: "Prefer a plain page? Press Classic view in the top bar. Everything is still there, minus the studio.", links: [] },
+  { id: 'plain', keys: ['plain', 'classic', 'simple', 'text', 'accessible', 'skip'], say: "Prefer a plain page? That's Classic view, and it's how the site opens. If you're in the studio, press Classic view in the top bar to come back.", links: [] },
+  { id: 'studio', keys: ['studio', '3d', 'room', 'interactive', 'explore'], say: 'Press Studio view in the top bar and the whole portfolio becomes a recording studio you can walk around. Same content, more fun.', links: [] },
 ];
 
 export const FALLBACK = "I only know what's on this site, so I can't answer that one. Try one of these:";
