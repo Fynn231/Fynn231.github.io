@@ -22,6 +22,14 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Project screenshots (2026-12-07, published with Fynn's approval)
+- CareerOS: the four screenshots Fynn approved 2026-12-03 and a "Try the live demo" link. "What's next" now says the
+  demo's quest deck is an early look; XP and rewards are still unreleased.
+- encore: four screenshots captured from its live no-account demo (sample data).
+- New optional `screens` / `screensNote` project fields; images in `public/art/screens/` (1440 + 800 px WebP), lazy-loaded.
+- **Verified:** 118/119 on the full run, then 14/14 public tests after updating the one test that expected the code
+  link first; axe clean; checked at 1440 classic, 1440 studio and 390. StudyRoom still needs approved screenshots.
+
 ## Classic view first, studio by choice (2026-12-06, published with Fynn's approval)
 - Fynn: start in classic view; the studio only if the visitor wants it, but highlight it.
 - `class="classic"` is in the HTML (also without JS). `studio-view=studio` in localStorage is the only way to get the

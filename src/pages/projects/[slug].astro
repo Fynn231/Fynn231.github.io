@@ -32,6 +32,22 @@ const d = p.data;
     <p class="proj-links">{d.links.map((l) => <a class="btn ghost" href={l.href} rel="noopener" target="_blank">{l.label} ↗</a>)}</p>
   )}
   <DraftNote visibility={d.visibility} gates={d.openGates} evidence={d.evidence} />
+  {d.screens.length > 0 && (
+    <section class="screens" aria-labelledby="screens-h">
+      <h2 id="screens-h">See it</h2>
+      {d.screensNote && <p>{d.screensNote}</p>}
+      <ul>
+        {d.screens.map((s) => (
+          <li><figure>
+            <a href={url(`art/screens/${s.file}.webp`)} target="_blank" rel="noopener">
+              <img src={url(`art/screens/${s.file}-800.webp`)} alt={`${s.alt} (opens full size in a new tab)`} width="800" height="500" loading="lazy" decoding="async" />
+            </a>
+            <figcaption>{s.caption}</figcaption>
+          </figure></li>
+        ))}
+      </ul>
+    </section>
+  )}
   <div class="tracks"><Content /></div>
   {p.id === 'avion' && <AvionWorld />}
   {p.id === 'avion' && <AvionTerminal />}

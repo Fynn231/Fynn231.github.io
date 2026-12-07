@@ -39,6 +39,10 @@ const projects = defineCollection({
     /** Shown in Liner notes when there are no public links (e.g. "Private repository"). Without it, the row is hidden. */
     linksNote: z.string().optional(),
     links: z.array(z.object({ label: z.string(), href: z.url(), kind: z.enum(['repo', 'demo', 'doc', 'video']) })).default([]),
+    /** Approved screenshots, 1440×900: public/art/screens/<file>.webp plus a <file>-800.webp thumbnail. Demo or synthetic data only. */
+    screens: z.array(z.object({ file: z.string().regex(/^[a-z0-9-]+$/), alt: z.string(), caption: z.string() })).default([]),
+    /** One line saying what data the screenshots show. */
+    screensNote: z.string().optional(),
     openGates: z.array(z.string()).default([]),
     ...gate,
   }).refine(gated, gateMsg),

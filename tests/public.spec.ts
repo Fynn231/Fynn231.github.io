@@ -69,9 +69,24 @@ test('public: radio still works', async ({ page }) => {
 test('public: projects with public repositories link to their source', async ({ page }) => {
   for (const [slug, repo] of [['studyroom', 'StudyRoom'], ['careeros', 'CareerOS'], ['avion', 'Avion']]) {
     await page.goto(`projects/${slug}/`);
-    await expect(page.locator('.proj-links a').first()).toHaveAttribute('href', new RegExp(`^https://github\\.com/Fynn231/${repo}(/tree/production)?$`));
+    await expect(page.locator('.proj-links a', { hasText: 'Source code' })).toHaveAttribute('href', new RegExp(`^https://github\\.com/Fynn231/${repo}(/tree/production)?$`));
   }
   await expect(page.getByText('Not published yet')).toHaveCount(0);
   await page.goto('projects/encore/');
   await expect(page.locator('.proj-links').getByRole('link', { name: /Try the live demo/ })).toHaveAttribute('href', 'https://fynn231.github.io/encore/');
+});
+
+test('public: CareerOS and encore show screenshots that load, with a demo link', async ({ page }) => {
+  for (const [slug, demo] of [['careeros', 'https://fynn231.github.io/CareerOS/'], ['encore', 'https://fynn231.github.io/encore/']]) {
+    await page.goto(`projects/${slug}/`);
+    await expect(page.locator('.proj-links a', { hasText: 'Try the live demo' })).toHaveAttribute('href', demo);
+    const shots = page.locator('.screens img');
+    await expect(shots).toHaveCount(4);
+    for (const img of await shots.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(800);
+    }
+    for (const href of await page.locator('.screens a').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href)))
+      expect((await page.request.get(href)).status(), href).toBe(200);
+  }
 });

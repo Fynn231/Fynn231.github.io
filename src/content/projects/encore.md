@@ -16,6 +16,12 @@ visibility: public
 approvedBy: fynn
 approvedOn: 2026-12-03
 evidence: [encore-readme-2026-12-04, encore-live-2026-12-03]
+screensNote: From the no-account demo. It's sample data, not my own listening.
+screens:
+  - { file: encore-dashboard, alt: "encore dashboard with last played song, minutes listened, streams, streak and skip rate", caption: "Dashboard: any time range, compared with the one before" }
+  - { file: encore-heatmaps, alt: "encore heatmaps of listening by weekday and hour, and for every day of the past year", caption: "When you listen, by the hour and across the year" }
+  - { file: encore-play, alt: "encore Play mode, a crate of eight illustrated record sleeves", caption: "Play mode: your history as a crate of records" }
+  - { file: encore-listener-card, alt: "encore Listener Card titled Faithful Looper with a radar chart and trait scores", caption: "Listener Card: a collectible built from your habits" }
 links:
   - { label: 'Try the live demo', href: 'https://fynn231.github.io/encore/', kind: demo }
   - { label: 'Source code on GitHub', href: 'https://github.com/Fynn231/encore', kind: repo }
