@@ -142,8 +142,11 @@ export async function buildGuide(): Promise<Intent[]> {
     keys: ['contact', 'email', 'reach', 'hire', 'interview', 'get in touch', 'message', 'talk to'], links: [contact] });
   if (profile.linkedin) add({ id: 'linkedin', say: "Here's Fynn's LinkedIn.", names: ['linkedin'], links: [[profile.linkedin, 'LinkedIn']] });
   if (profile.github) add({ id: 'github', say: "Here's Fynn's GitHub.", keys: ['github', 'repo', 'repository', 'source code'], links: [[profile.github, 'GitHub']] });
+  // From the published résumé PDF; Fynn asked for the guide to say it (2026-12-08).
+  add({ id: 'citizenship', say: "Fynn's résumé lists U.S. Citizen.",
+    names: ['citizen', 'citizenship', 'us citizen', 'visa', 'sponsorship', 'sponsor', 'work authorization', 'authorized to work', 'work permit', 'green card'], links: [resume] });
   add({ id: 'ask-fynn', say: "That isn't on this site, and I won't guess. It's a good one to ask Fynn directly.",
-    names: ['salary', 'pay', 'compensation', 'visa', 'sponsorship', 'citizen', 'work authorization', 'authorized to work', 'relocate', 'relocation', 'remote', 'location', 'located', 'based', 'he live', 'she live', 'they live', 'fynn live', 'how old', 'age', 'birthday', 'phone number', 'available', 'availability', 'start date', 'notice period', 'looking for', 'open to', 'reference', 'married', 'single', 'weakness', 'interested in', 'what role', 'kind of role'],
+    names: ['salary', 'pay', 'compensation', 'relocate', 'relocation', 'remote', 'location', 'located', 'based', 'he live', 'she live', 'they live', 'fynn live', 'how old', 'age', 'birthday', 'phone number', 'available', 'availability', 'start date', 'notice period', 'looking for', 'open to', 'reference', 'married', 'single', 'weakness', 'interested in', 'what role', 'kind of role'],
     links: [contact, resume] });
 
   // — The person —

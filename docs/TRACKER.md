@@ -22,6 +22,9 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Citizenship answer in the guide (2026-12-08, published with Fynn's approval)
+- Fynn asked for the guide to say what the résumé PDF says (U.S. Citizen) for citizenship and visa questions.
+
 ## Certification dates (2026-12-08, published with Fynn's approval)
 - Read from Fynn's certificate PDFs at Fynn's request: Security+ Sep 2026, AWS Developer Associate Oct 2026 (both
   valid to 2029). Shown on the records wall, résumé page, timeline and guide. No IDs or codes copied.

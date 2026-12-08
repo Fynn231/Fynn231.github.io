@@ -28,6 +28,8 @@ const CASES: [string, RegExp][] = [
   ['how can I email him', /fynnanderson231@gmail\.com/],
   ['what is his salary expectation', /won't guess/],
   ['where does he live', /won't guess/],
+  ['is he a US citizen', /lists U\.S\. Citizen/],
+  ['will he need visa sponsorship?', /lists U\.S\. Citizen/],
   ['is he available to start', /won't guess/],
   ['what music does he like', /R&B/],
   ['did he use AI to build these', /AI-assisted/],
