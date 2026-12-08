@@ -83,6 +83,7 @@ html.entering .guide, html.av-choosing .guide { visibility: hidden; }
 /* ---------- Crossing over ---------- */
 .av-wipe { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .av-wipe-light { background: radial-gradient(circle at 50% 40%, #fffdf4 0%, #f6e6b0 30%, rgba(233,185,73,.35) 60%, transparent 80%); animation: av-wipe-l .9s ease-out forwards; }
+.av-wipe-base { background: radial-gradient(circle at 50% 40%, #ffe2b0 0%, #f2a74b 25%, rgba(58,36,22,.7) 60%, transparent 80%); animation: av-wipe-l .9s ease-out forwards; }
 .av-wipe-dark { background: repeating-linear-gradient(0deg, rgba(255,40,60,.22) 0 2px, transparent 2px 5px), radial-gradient(circle at 50% 50%, rgba(0,0,0,.95), #000); animation: av-wipe-d .8s steps(8) forwards; }
 @keyframes av-wipe-l { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(2.2); } }
 @keyframes av-wipe-d { 0% { opacity: 0; } 25% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0; clip-path: inset(48% 0 48% 0); } }

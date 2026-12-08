@@ -40,6 +40,9 @@ const CASES: [string, RegExp][] = [
   ['can he do data analysis', /Data analytics: yes/],
   ['has he used kubernetes', /don't see that one/],
   ['which project should I look at first? any you recommend?', /^Start with StudyRoom/],
+  ['how did he make the music', /^Fynn programmed it/],
+  ['did he compose the music on the website', /^Fynn programmed it/],
+  ['how are the songs generated?', /^Fynn programmed it/],
   ['what are avions abilities', /^My abilities/],
   ['what can Avion do?', /^My abilities/],
   ['what projects has Fynn done', /^6 projects here/],
@@ -102,4 +105,24 @@ test('Avion looks: Light and Dark keep readable contrast on every page', async (
       expect(violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))), `${look} /${r}`).toEqual([]);
     }
   }
+});
+
+test('switching looks plays the crossing-over wipe, and skips it with reduced motion', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('studio-view', 'classic');
+    new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => { const c = (n as Element).className; if (typeof c === 'string' && c.startsWith('av-wipe')) ((window as any).__wipes ||= []).push(c); }))).observe(document, { childList: true, subtree: true });
+  });
+  const ask = async (q: string) => { await page.locator('#guide-in').fill(q); await page.locator('#guide-in').press('Enter'); };
+  const wipes = () => page.evaluate(() => (window as any).__wipes || []);
+  await page.goto('');
+  await page.getByRole('button', { name: /Ask Avion/ }).click();
+  for (const [q, look] of [['light mode', 'light'], ['dark mode', 'dark']]) { await ask(q); await expect(page.locator('html')).toHaveAttribute('data-look', look); }
+  await ask('base form');
+  await expect(page.locator('html')).not.toHaveAttribute('data-look', /./);
+  expect(await wipes()).toEqual(['av-wipe av-wipe-light', 'av-wipe av-wipe-dark', 'av-wipe av-wipe-base']);
+  await expect(page.locator('.av-wipe')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ask('dark mode');
+  await expect(page.locator('html')).toHaveAttribute('data-look', 'dark');
+  expect(await wipes()).toHaveLength(3);
 });

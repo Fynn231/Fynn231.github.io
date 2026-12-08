@@ -175,8 +175,10 @@ export async function buildGuide(): Promise<Intent[]> {
     keys: ['plain', 'classic', 'simple', 'text only', 'accessible'], links: [] });
   add({ id: 'studio', say: 'Press Studio view in the top bar and the whole portfolio becomes a recording studio you can walk around. Same content, more fun.',
     keys: ['studio', '3d', 'room', 'interactive', 'explore'], links: [] });
-  add({ id: 'radio', say: 'The radio at the bottom plays original sketches made for this site. Press play when you want sound; nothing plays on its own.',
-    names: ['radio', 'studio fm'], keys: ['station', 'sound', 'play music'], links: [] });
+  // How the radio's sketches are made (src/scripts/radio/engine.ts). Revisit if recorded tracks ever go on air.
+  add({ id: 'radio', say: "Fynn programmed it. There are no recordings or samples: your browser builds each sketch live with the Web Audio API. Every station sets its own tempo, chords, scale and drum pattern, software synths play the parts, and a seeded random generator writes a short melody that repeats with small changes, so a sketch comes out the same each time. Nothing plays until you press play.",
+    names: ['radio', 'studio fm', 'make the music', 'made the music', 'make this music', 'make the song', 'make these song', 'made these song', 'compose', 'composed', 'composer', 'music on the website', 'music on the site', 'music on this website', 'music on this site', 'website music', 'site music', 'who made the music', 'how is the music', 'how was the music', 'music generated', 'song generated'],
+    keys: ['station', 'sound', 'play music'], links: [['https://github.com/Fynn231/Fynn231.github.io/blob/main/src/scripts/radio/engine.ts', 'Read the music code']] });
   add({ id: 'site', say: 'This site is built with Astro, TypeScript and CSS 3D, and its source is public on GitHub.',
     names: ['this website', 'this site', 'this portfolio'], links: [['https://github.com/Fynn231/Fynn231.github.io', 'Source code']] });
 

@@ -22,6 +22,10 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Look transitions + how the music is made (2026-12-08, published with Fynn's approval)
+- Light / Dark / Base switch with the Avion's-world wipe (skipped for reduced motion). The guide explains how the
+  radio sketches are generated (Fynn's wording request).
+
 ## Avion looks, abilities, StudyRoom live link (2026-12-08, published with Fynn's approval)
 - The guide can restyle Classic view (Light / Dark / Base, remembered; `src/styles/looks.css`), answers Avion's
   abilities and "how many". StudyRoom links to its live app (Fynn's request); résumé page lists live sites.

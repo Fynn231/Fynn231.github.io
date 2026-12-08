@@ -61,11 +61,22 @@ const data = { intents, fallback: FALLBACK };
       log.appendChild(m); log.scrollTop = log.scrollHeight;
     }
     // Avion's looks restyle Classic view, so a visitor in the studio is brought there first.
+    let swap = 0;
     function setLook(look: Look) {
+      const html = document.documentElement;
+      const changes = (html.dataset.look || 'base') !== look;
       try { localStorage.setItem('avion-look', look); } catch {}
       (window as any).__lookChoice = look;
-      if (look !== 'base' && !document.documentElement.classList.contains('classic')) document.dispatchEvent(new CustomEvent('studio:set-view', { detail: 'classic' }));
-      (window as any).__look();
+      const apply = () => {
+        if (look !== 'base' && !html.classList.contains('classic')) document.dispatchEvent(new CustomEvent('studio:set-view', { detail: 'classic' }));
+        (window as any).__look();
+      };
+      clearTimeout(swap);
+      if (!changes || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+      // The same crossing-over as Avion's world: the colours change while the wipe covers the page.
+      const w = el('div', `av-wipe av-wipe-${look}`); w.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(w); w.addEventListener('animationend', () => w.remove());
+      swap = window.setTimeout(apply, 230);
     }
     function answer(it: Intent) {
       if (it.look) setLook(it.look);
@@ -74,8 +85,8 @@ const data = { intents, fallback: FALLBACK };
       const row = el('p', 'g-looks');
       (['light', 'dark', 'base'] as Look[]).forEach((look) => {
         const b = el('button', '', look[0].toUpperCase() + look.slice(1)) as HTMLButtonElement; b.type = 'button'; b.dataset.look = look;
-        b.addEventListener('click', () => { setLook(look); row.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
-        b.setAttribute('aria-pressed', String((document.documentElement.dataset.look || 'base') === look));
+        b.addEventListener('click', () => { setLook(look); log.querySelectorAll<HTMLElement>('.g-looks button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.look === look))); });
+        b.setAttribute('aria-pressed', String((it.look || document.documentElement.dataset.look || 'base') === look));
         row.appendChild(b);
       });
       log.lastElementChild!.appendChild(row); log.scrollTop = log.scrollHeight;
