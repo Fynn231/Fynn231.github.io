@@ -70,7 +70,7 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
       window.__reality();
       document.addEventListener('astro:after-swap', function () { window.__view(); window.__reality(); });
     </script>
-    <noscript><style>.view-toggle, .studio-card { display: none !important; }</style></noscript>
+    <noscript><style>.view-toggle, .door-link, .studio-card { display: none !important; }</style></noscript>
     <ClientRouter fallback="swap" />
   </head>
   <body>

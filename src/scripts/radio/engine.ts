@@ -53,6 +53,8 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
     dog = setInterval(() => {
       if (S.state !== 'playing') { clearInterval(dog); return; }
       const now = performance.now();
+      // A hidden tab may be paused by the system on purpose; don't call that a broken speaker.
+      if (document.hidden) { dogT = ctx.currentTime; dogWall = now; return; }
       if (ctx.currentTime > dogT + 0.05) { dogT = ctx.currentTime; dogWall = now; return; }
       if (now - dogWall > 2500) { clearInterval(dog); stopSeq(); if (fileSrc) stopFile(0); try { ctx.suspend(); } catch {} S.state = 'error'; S.error = NO_OUTPUT; emit(); }
     }, 500);
@@ -237,18 +239,28 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
   }
   function tick() {
     const P = prog(), spb = 60 / P.bpm, six = spb / 4;
-    while (nextTime < ctx.currentTime + 0.12) {
+    // Hidden tabs run this about once a second, so queue further ahead there.
+    const ahead = document.hidden ? 1.6 : 0.12;
+    // If we fell behind (timers frozen), skip the missed steps: scheduling them would fire them all at once.
+    if (nextTime < ctx.currentTime) {
+      const missed = Math.ceil((ctx.currentTime + 0.02 - nextTime) / six);
+      nextTime += missed * six; S.step += missed;
+      if (S.step >= P.bars * 16) { advance(1); return; }
+    }
+    while (nextTime < ctx.currentTime + ahead) {
       const s = S.step % 16;
       const swingOff = s % 2 ? (P.swing - 0.5) * 2 * six : 0;
       scheduleStep(S.step, nextTime + swingOff);
       nextTime += six; S.step++;
-      if (S.step >= P.bars * 16) { advance(1); return; }
+      // The next sketch starts where the queued notes end, not on top of them.
+      if (S.step >= P.bars * 16) { carry = nextTime; advance(1); return; }
     }
   }
+  let carry = 0;
   function startSeq() {
     rand = rng(prog().sketches[S.sketch].seed);
     makeMotif(prog());
-    S.step = 0; nextTime = ctx.currentTime + 0.08;
+    S.step = 0; nextTime = Math.max(ctx.currentTime + 0.08, carry); carry = 0;
     clearInterval(timer); timer = setInterval(tick, 25);
   }
   function stopSeq() { clearInterval(timer); timer = 0; }
@@ -320,6 +332,19 @@ const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkit
     if (S.state === 'playing') startSeq();
     emit();
   }
+
+  // Leaving: queue enough notes to cover the slower timer. Coming back: wake the audio if the system suspended it
+  // (phones do when you switch apps); if it won't wake without a tap, show Paused rather than claim to be on air.
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', async () => {
+    if (S.state !== 'playing') return;
+    if (document.hidden) { if (timer) tick(); return; }
+    dogT = ctx.currentTime; dogWall = performance.now();
+    if (ctx.state !== 'running') {
+      await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
+      if (ctx.state !== 'running' && S.state === 'playing' && !document.hidden) { stopSeq(); S.state = 'paused'; emit(); return; }
+    }
+    if (timer) tick();
+  });
 
   const api = {
     stations: Object.keys(PROGRAMS),

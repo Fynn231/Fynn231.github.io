@@ -91,7 +91,7 @@ test('tablet widths: the name and the Studio view button stay fully on screen', 
   for (const width of [761, 800, 900, 1024, 1140, 1200]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('');
-    for (const el of [page.locator('.intro h1 span').last(), page.getByRole('button', { name: 'Studio view', exact: true })]) {
+    for (const el of [page.locator('.intro h1 span').last(), page.getByRole('button', { name: 'Studio view', exact: true }), page.getByRole('link', { name: 'Back to the start' })]) {
       const box = (await el.boundingBox())!;
       expect(box.x + box.width, `${width}`).toBeLessThanOrEqual(width);
     }

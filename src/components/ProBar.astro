@@ -15,6 +15,7 @@ const nav = [['', 'Home'], ['about', 'About'], ['experience', 'Experience'], ['p
   <div class="ext">
     {profile.github ? <a href={profile.github} rel="me noopener">GitHub</a> : <span class="ext-link" title="GitHub URL not added yet">GitHub</span>}
     {profile.linkedin ? <a href={profile.linkedin} rel="me noopener">LinkedIn</a> : <span class="ext-link" title="LinkedIn URL not added yet">LinkedIn</span>}
+    <a class="door-link" href={url('?intro=1')} data-astro-reload aria-label="Back to the start" title="Back to the studio's front door">↺ Start</a>
     <button class="view-toggle" type="button" data-view-toggle data-door={url('?intro=1')}><span>Studio view</span></button>
   </div>
 </header>

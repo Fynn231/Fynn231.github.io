@@ -22,9 +22,18 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Radio in a background tab (2026-12-08, published with Fynn's approval)
+- Bug: switching tabs broke the synth stations (gaps, then missed notes firing at once), because hidden tabs slow
+  timers to about once a second. Now queues further ahead while hidden, skips missed steps, and on return resumes
+  audio or shows Paused. Tests: `tests/radio-background.spec.ts` (simulated hidden tab; not checked on a real phone).
+
+## Start button (2026-12-08, published with Fynn's approval)
+- "↺ Start" in the top bar goes back to the studio's front door from any page. `/start/` still opens the home page
+  for recruiters (Fynn's choice). At 761–899 px the brand shows only its mark so the page links fit. 124 tests pass.
+
 ## StudyRoom screenshots + grad photo (2026-12-07, published with Fynn's approval)
 - Four screenshots from the live app in guest mode (sample goal only), added to the StudyRoom page. 120/120 tests pass.
-- Grad photo: Fynn picked it from his favorites; on the classic home beside his name (`public/art/fynn-grad.webp`,
+- Grad photo: Fynn picked it from their favorites; on the classic home beside the name (`public/art/fynn-grad.webp`,
   metadata stripped). The studio card moved below as a wide banner. Also: GitHub/LinkedIn leave the top bar at 761–1140 px so Studio view fits.
 - Open: whether to add a "Try the live app" link (https://studyroom-xbro.onrender.com).
 

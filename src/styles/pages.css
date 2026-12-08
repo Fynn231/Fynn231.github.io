@@ -164,7 +164,7 @@ body:has(main.page) .hint { display: none; }
    content starts sooner, and GitHub/LinkedIn left to the Contact page. */
 @media (max-width: 760px), (max-height: 520px) {
   .probar { padding: 8px 12px 6px; gap: 4px 10px; }
-  .ext > a { display: none; }
+  .ext > a:not(.door-link) { display: none; }
   .view-toggle { padding: 5px 10px; font-size: 12px; }
   .probar nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .probar nav::-webkit-scrollbar { display: none; }
@@ -274,6 +274,8 @@ html.classic .page:has(.showcase) h1 { font: 600 clamp(38px, 5vw, 56px)/1.05 var
   html.classic .intro h1 { font-size: clamp(40px, 6.2vw, 60px); }
   .studio-card { grid-template-columns: 280px minmax(0, 1fr); }
 }
-@media (min-width: 761px) and (max-width: 1140px) { .ext > a { display: none; } .probar nav a { white-space: nowrap; padding-inline: 7px; font-size: 13px; }
+@media (min-width: 761px) and (max-width: 1140px) { .ext > a:not(.door-link) { display: none; } .probar nav a { white-space: nowrap; padding-inline: 7px; font-size: 13px; }
   /* With wider system fonts the menu scrolls instead of pushing the button off screen. */
   .probar nav { min-width: 0; overflow-x: auto; scrollbar-width: none; } .probar .ext { flex: none; } }
+/* Narrow tablets: the brand shrinks to its mark so every page link fits beside Start and Studio view. */
+@media (min-width: 761px) and (max-width: 899px) { .brand > span:not(.mark) { display: none; } .probar { gap: 12px; padding-inline: 14px; } }

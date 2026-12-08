@@ -35,6 +35,8 @@ button { font: inherit; color: inherit; }
 .ext-link { cursor: help; }
 .view-toggle { background: none; border: 1px solid rgba(239,230,216,.18); border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; color: var(--paper-dim); }
 .view-toggle:hover { border-color: var(--amber); color: var(--paper); }
+.door-link { border: 1px solid rgba(239,230,216,.18); border-radius: 999px; padding: 5px 11px; font-size: 12px; color: var(--paper-dim); text-decoration: none; white-space: nowrap; }
+.door-link:hover { border-color: var(--amber); color: var(--paper); }
 
 /* ============ Stage & 3D world ============ */
 .stage { position: fixed; inset: var(--bar-h) 0 0 0; overflow: hidden; contain: paint; cursor: default;

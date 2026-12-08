@@ -86,3 +86,9 @@ test('Home in the top bar, and the front-door link on the home page', async ({ p
   await page.getByRole('link', { name: /Back to the front door/ }).click();
   await expect(page.getByRole('dialog', { name: 'Fynn Anderson' })).toBeVisible();
 });
+
+test('the Start button in the top bar goes back to the front door from any page', async ({ page }) => {
+  await page.goto('projects/');
+  await page.getByRole('link', { name: 'Back to the start' }).click();
+  await expect(page.getByRole('button', { name: 'Enter the studio' })).toBeVisible();
+});
