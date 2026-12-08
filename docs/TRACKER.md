@@ -22,6 +22,11 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Avion guide answers real questions (2026-12-08, published with Fynn's approval)
+- Fynn reported it missing basic questions. Answers are now built from site content (`src/lib/guide.ts`) with typo
+  tolerance (`src/scripts/guide/match.ts`); things the site doesn't say (salary, visa, GPA, cert dates) say so.
+  Tests: `tests/guide.spec.ts`. Open: certification dates, if Fynn wants them answered.
+
 ## Radio in a background tab (2026-12-08, published with Fynn's approval)
 - Bug: switching tabs broke the synth stations (gaps, then missed notes firing at once), because hidden tabs slow
   timers to about once a second. Now queues further ahead while hidden, skips missed steps, and on return resumes

@@ -1,11 +1,13 @@
 ---
 /* Avion as a quiet, scripted guide in the corner. Persisted across page changes. Hidden without JS (nothing to do then).
-   Answers are fixed text from src/data/avionWorld.ts; there is no model call and no connection to the real Avion. */
-import { intents, FALLBACK, GUIDE_NOTICE } from '../data/avionWorld';
+   Answers are built from the site's content by src/lib/guide.ts; there is no model call and no connection to the real Avion. */
+import { GUIDE_NOTICE } from '../data/avionWorld';
+import { buildGuide, FALLBACK } from '../lib/guide';
 import { url } from '../lib/content';
-const data = { intents: intents.map((i) => ({ ...i, links: i.links.map(([h, l]) => [url(h), l]) })), fallback: FALLBACK };
+const intents = await buildGuide();
+const data = { intents, fallback: FALLBACK };
 ---
-<div class="guide" id="avion-guide" transition:persist="avion-guide" hidden>
+<div class="guide" id="avion-guide" data-contact={url('contact/')} transition:persist="avion-guide" hidden>
   <svg width="0" height="0" class="av-defs" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="av-coreM"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9b949" stop-opacity=".55"/><stop offset=".72" stop-color="#ff2b3a" stop-opacity=".3"/><stop offset="1" stop-color="#ff2b3a" stop-opacity="0"/></radialGradient>
@@ -40,7 +42,7 @@ const data = { intents: intents.map((i) => ({ ...i, links: i.links.map(([h, l]) 
 </div>
 
 <script>
-  type Intent = { id: string; keys: string[]; say: string; links: [string, string][] };
+  import { createMatcher, type Intent } from '../scripts/guide/match';
   function init() {
     const root = document.getElementById('avion-guide');
     if (!root || root.dataset.ready) return;
@@ -49,6 +51,8 @@ const data = { intents: intents.map((i) => ({ ...i, links: i.links.map(([h, l]) 
     const { intents, fallback } = JSON.parse(root.querySelector('.guide-data')!.textContent!) as { intents: Intent[]; fallback: string };
     const orb = root.querySelector<HTMLButtonElement>('.guide-orb')!, panel = root.querySelector<HTMLElement>('.guide-panel')!;
     const log = root.querySelector<HTMLElement>('.guide-log')!, input = root.querySelector<HTMLInputElement>('#guide-in')!;
+    const match = createMatcher(intents);
+    let last: Intent | null = null;
     const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
 
     function say(text: string, links: [string, string][] = []) {
@@ -58,10 +62,8 @@ const data = { intents: intents.map((i) => ({ ...i, links: i.links.map(([h, l]) 
     }
     function ask(q: string) {
       log.appendChild(el('div', 'g-msg g-you', q));
-      const words = q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
-      let best: Intent | null = null, score = 0;
-      for (const it of intents) { const s = it.keys.reduce((n, k) => n + (k.includes(' ') ? +q.toLowerCase().includes(k) * 2 : +words.includes(k)), 0); if (s > score) { score = s; best = it; } }
-      if (best) say(best.say, best.links); else say(fallback);
+      last = match(q, last);
+      if (last) say(last.say, last.links); else say(fallback, [[root!.dataset.contact!, 'Contact Fynn']]);
     }
     function open(on: boolean) {
       panel.hidden = !on; orb.setAttribute('aria-expanded', String(on)); root!.classList.toggle('open', on);
@@ -71,6 +73,7 @@ const data = { intents: intents.map((i) => ({ ...i, links: i.links.map(([h, l]) 
     orb.addEventListener('click', () => open(!!panel.hidden));
     root.querySelectorAll<HTMLButtonElement>('[data-intent]').forEach((b) => b.addEventListener('click', () => {
       const it = intents.find((i) => i.id === b.dataset.intent)!;
+      last = it;
       log.appendChild(el('div', 'g-msg g-you', b.textContent!)); say(it.say, it.links);
     }));
     root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) { ask(q); input.value = ''; } });

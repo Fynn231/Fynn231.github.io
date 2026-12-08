@@ -54,7 +54,7 @@ test('avion guide: scripted answers with links, honest label', async ({ page }) 
   await expect(page.locator('.guide-log')).toContainText("I only know what's on this site");
   await page.locator('#guide-in').fill('how do I contact him?');
   await page.keyboard.press('Enter');
-  await page.locator('.guide-log a', { hasText: 'Contact Fynn' }).click();
+  await page.locator('.guide-log a', { hasText: 'Contact Fynn' }).last().click();
   await expect(page).toHaveURL(/contact\/$/);
   await expect(page.locator('.guide-panel')).toBeHidden();
 });
