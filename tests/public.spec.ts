@@ -23,8 +23,8 @@ test('public: only Fynn-approved entries ship (approved 2026-11-30)', async ({ p
   await expect(page.locator('.record-list li')).toHaveCount(8);
   await expect(page.getByText(/track & field/i)).toHaveCount(0);
   // Timeline: approved 2026-12-01 entries only; pending inventory items never ship.
-  await expect(page.locator('.lane .clip')).toHaveCount(12);
-  await expect(page.locator('.bin-clip')).toHaveCount(6);
+  await expect(page.locator('.lane .clip')).toHaveCount(14);
+  await expect(page.locator('.bin-clip')).toHaveCount(4);
   await expect(page.getByText(/Bloomberg[^.]*(employ|intern|job)/i)).toHaveCount(0);
   for (const pending of ['Gilead', 'Fountain Group', '240', '421-8130'])
     await expect(page.getByText(pending, { exact: false })).toHaveCount(0);

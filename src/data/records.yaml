@@ -1,5 +1,5 @@
 # Wall of Records. Sources: Avion handoff PROJECT_EVIDENCE.md (2026-11-30). All drafts until Fynn approves.
-# Credentials are user-reported (no issuer verification): no dates, IDs or badge links.
+# Certification months read from Fynn's own certificates (2026-12-08, at Fynn's request). No IDs or verification codes.
 - id: umd
   order: 1
   kind: education
@@ -21,26 +21,28 @@
   frame: vinyl
   label: "#f2a74b"
   title: AWS Certified Developer – Associate
-  summary: Earned AWS Certified Developer – Associate.
+  period: Oct 2026
+  summary: Earned AWS Certified Developer – Associate in October 2026, valid through October 2029.
   channels: [cloud, swe]
   visibility: public
   approvedBy: fynn
   approvedOn: 2026-11-30
-  evidence: [P1, P4]
-  caveat: User-reported; not issuer-verified. No badge link or date until Fynn supplies one.
+  evidence: [P1, P4, certificate-2026-12-08]
+  caveat: Dates from the certificate PDF. No validation number or badge link.
 - id: secplus
   order: 3
   kind: certification
   frame: vinyl
   label: "#c24ad9"
   title: CompTIA Security+
-  summary: Earned CompTIA Security+ (SY0-701).
+  period: Sep 2026
+  summary: Earned CompTIA Security+ (SY0-701) in September 2026, valid through September 2029.
   channels: [cloud]
   visibility: public
   approvedBy: fynn
   approvedOn: 2026-11-30
-  evidence: [P1, P4]
-  caveat: User-reported; not issuer-verified.
+  evidence: [P1, P4, certificate-2026-12-08]
+  caveat: Dates from the certificate PDF. No candidate ID or verification code.
 - id: ta
   order: 5
   kind: experience

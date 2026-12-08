@@ -13,7 +13,7 @@ const exp = records.filter((r) => ['experience', 'award'].includes(r.data.kind))
   <div class="cta-row">
     {profile.resumePdf ? <a class="btn" href={url(profile.resumePdf)} download>Download PDF</a> : <><button class="btn" type="button" disabled>Download PDF</button><span class="pill pending">PDF coming soon</span></>}
   </div>
-  {creds.length > 0 && <><h2>Education & certifications</h2><ul>{creds.map((r) => <li><strong>{r.data.title}</strong>{r.data.org && ` — ${r.data.org}`}</li>)}</ul></>}
+  {creds.length > 0 && <><h2>Education & certifications</h2><ul>{creds.map((r) => <li><strong>{r.data.title}</strong>{r.data.org && ` — ${r.data.org}`}{r.data.kind === 'certification' && r.data.period && ` · ${r.data.period}`}</li>)}</ul></>}
   {exp.length > 0 && <><h2>Experience & awards</h2><ul>{exp.map((r) => <li><strong>{r.data.title}</strong>{r.data.period && ` · ${r.data.period}`}<br />{r.data.summary}</li>)}</ul></>}
   {projects.length > 0 && <><h2>Selected projects</h2><ul>{projects.filter((p) => p.data.collection === 'discography').map((p) => <li><a href={url(`projects/${p.id}/`)}>{p.data.title}</a> — {p.data.tagline}</li>)}</ul></>}
   <p><a href={url('contact/')}>Contact →</a></p>

@@ -4,7 +4,7 @@ import { test, expect } from './fixtures';
 const CASES: [string, RegExp][] = [
   ['what year did Fynn graduate', /May 2026/],
   ['when did Fynn graudate', /May 2026/],
-  ['when did Fynn get his certifcations', /AWS Certified.*Security\+.*doesn't list the dates/],
+  ['when did Fynn get his certifcations', /AWS Certified.*earned Oct 2026.*Security\+ \(earned Sep 2026\)/],
   ['what is avion', /personal AI operating layer/],
   ['what is encore', /^encore: .*Spotify.*Built with/],
   ['what is study room', /^StudyRoom: .*study workspace/],
@@ -17,7 +17,8 @@ const CASES: [string, RegExp][] = [
   ['does he know python', /Python is listed/],
   ['experience with docker?', /Docker is listed/],
   ['does he know java', /don't see that one/],
-  ['is he AWS certified', /AWS Certified Developer/],
+  ['is he AWS certified', /AWS Certified Developer.*Oct 2026/],
+  ['when did he get security+', /September 2026.*September 2029/],
   ['any internships', /Syntracts.*Jasmine Energy/],
   ['work experience', /Roles so far/],
   ['has he won anything', /placed first/],

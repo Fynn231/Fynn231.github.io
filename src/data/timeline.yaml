@@ -129,6 +129,8 @@
   lane: certifications
   order: 13
   title: AWS Certified Developer – Associate
+  start: "2026-10"
+  end: "2026-10"
   link: experience/#rec-aws
   visibility: public
   approvedBy: fynn
@@ -138,6 +140,8 @@
   lane: certifications
   order: 14
   title: CompTIA Security+
+  start: "2026-09"
+  end: "2026-09"
   link: experience/#rec-secplus
   visibility: public
   approvedBy: fynn

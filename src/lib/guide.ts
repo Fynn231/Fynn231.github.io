@@ -57,11 +57,11 @@ export async function buildGuide(): Promise<Intent[]> {
   }
 
   const certs = records.filter((r) => r.data.kind === 'certification');
-  if (certs.length) add({ id: 'certs', say: `Fynn holds ${listed(certs.map((c) => c.data.title))}. The site doesn't list the dates they were earned, so ask Fynn if you need them.`,
-    names: ['certification', 'certificate', 'certified', 'cert', 'credential'], links: [wall, contact] });
-  if (record('aws')) add({ id: 'aws', chip: 'Cloud & AWS', say: 'Fynn holds the AWS Certified Developer – Associate certification (the site doesn’t list the date), and as a teaching assistant helped students troubleshoot AWS, Docker, Linux and networking.',
+  if (certs.length) add({ id: 'certs', say: `Fynn holds ${listed(certs.map((c) => c.data.title + (c.data.period ? ` (earned ${c.data.period})` : '')))}.`,
+    names: ['certification', 'certificate', 'certified', 'cert', 'credential'], links: [wall] });
+  if (record('aws')) add({ id: 'aws', chip: 'Cloud & AWS', say: `${record('aws')!.data.summary} As a teaching assistant, Fynn also helped students troubleshoot AWS, Docker, Linux and networking.`,
     names: ['aws', 'amazon web service'], keys: ['cloud', 'devops'], links: [['skills/#sky', 'Skills: the night window'], wall] });
-  if (record('secplus')) add({ id: 'secplus', say: 'Yes, Fynn holds CompTIA Security+ (SY0-701). The site doesn’t list the date it was earned.',
+  if (record('secplus')) add({ id: 'secplus', say: `Yes. ${record('secplus')!.data.summary}`,
     names: ['securityplus', 'comptia', 'cybersecurity'], links: [wall] });
 
   // — Work, leadership, awards —

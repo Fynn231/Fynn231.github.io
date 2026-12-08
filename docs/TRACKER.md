@@ -22,10 +22,14 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Certification dates (2026-12-08, published with Fynn's approval)
+- Read from Fynn's certificate PDFs at Fynn's request: Security+ Sep 2026, AWS Developer Associate Oct 2026 (both
+  valid to 2029). Shown on the records wall, résumé page, timeline and guide. No IDs or codes copied.
+
 ## Avion guide answers real questions (2026-12-08, published with Fynn's approval)
 - Fynn reported it missing basic questions. Answers are now built from site content (`src/lib/guide.ts`) with typo
   tolerance (`src/scripts/guide/match.ts`); things the site doesn't say (salary, visa, GPA, cert dates) say so.
-  Tests: `tests/guide.spec.ts`. Open: certification dates, if Fynn wants them answered.
+  Tests: `tests/guide.spec.ts`.
 
 ## Radio in a background tab (2026-12-08, published with Fynn's approval)
 - Bug: switching tabs broke the synth stations (gaps, then missed notes firing at once), because hidden tabs slow
