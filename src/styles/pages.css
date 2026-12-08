@@ -279,3 +279,6 @@ html.classic .page:has(.showcase) h1 { font: 600 clamp(38px, 5vw, 56px)/1.05 var
   .probar nav { min-width: 0; overflow-x: auto; scrollbar-width: none; } .probar .ext { flex: none; } }
 /* Narrow tablets: the brand shrinks to its mark so every page link fits beside Start and Studio view. */
 @media (min-width: 761px) and (max-width: 899px) { .brand > span:not(.mark) { display: none; } .probar { gap: 12px; padding-inline: 14px; } }
+/* Laptop widths with wider system fonts: tighten the bar, and let the page links give way before the buttons do. */
+@media (min-width: 761px) { .probar nav { min-width: 0; overflow-x: auto; scrollbar-width: none; } .probar .ext { flex: none; } }
+@media (min-width: 1141px) and (max-width: 1320px) { .probar { gap: 14px; padding-inline: 16px; } .probar nav a { white-space: nowrap; padding-inline: 7px; } .ext { gap: 9px; } }
