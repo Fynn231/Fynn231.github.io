@@ -57,7 +57,7 @@ export async function buildGuide(): Promise<Intent[]> {
   }
 
   const certs = records.filter((r) => r.data.kind === 'certification');
-  if (certs.length) add({ id: 'certs', say: `Fynn holds ${listed(certs.map((c) => c.data.title + (c.data.period ? ` (earned ${c.data.period})` : '')))}.`,
+  if (certs.length) add({ id: 'certs', say: `${certs.length} certifications: ${listed(certs.map((c) => c.data.title + (c.data.period ? ` (earned ${c.data.period})` : '')))}.`,
     names: ['certification', 'certificate', 'certified', 'cert', 'credential'], links: [wall] });
   if (record('aws')) add({ id: 'aws', chip: 'Cloud & AWS', say: `${record('aws')!.data.summary} As a teaching assistant, Fynn also helped students troubleshoot AWS, Docker, Linux and networking.`,
     names: ['aws', 'amazon web service'], keys: ['cloud', 'devops'], links: [['skills/#sky', 'Skills: the night window'], wall] });
@@ -66,17 +66,17 @@ export async function buildGuide(): Promise<Intent[]> {
 
   // — Work, leadership, awards —
   const work = lane('work');
-  if (work.length) add({ id: 'experience', chip: 'Experience', say: `Roles so far: ${[...work].reverse().map(at).join('; ')}.`,
+  if (work.length) add({ id: 'experience', chip: 'Experience', say: `${work.length} roles so far: ${[...work].reverse().map(at).join('; ')}.`,
     keys: ['experience', 'job', 'work history', 'worked', 'employment', 'employer', 'role', 'position', 'company'], links: [wall] });
   const latest = [...work].sort((a, b) => (b.data.end || '').localeCompare(a.data.end || ''))[0];
   if (latest) add({ id: 'current', say: `The site doesn't list a current job. The most recent role on it is ${at(latest)}.`,
     names: ['work now', 'current job', 'current role', 'current employer', 'currently employed', 'currently working at', 'employed'], links: [wall, contact] });
   const interns = work.filter((t) => /intern/i.test(t.data.title));
-  if (interns.length) add({ id: 'internships', say: `Fynn's internships: ${[...interns].reverse().map(at).join('; ')}.`, names: ['internship', 'intern', 'interned'], links: [wall] });
+  if (interns.length) add({ id: 'internships', say: `${interns.length} internships: ${[...interns].reverse().map(at).join('; ')}.`, names: ['internship', 'intern', 'interned'], links: [wall] });
   const lead = lane('leadership');
-  if (lead.length) add({ id: 'leadership', say: `Leadership: ${lead.map(at).join('; ')}.`, names: ['leadership', 'leader', 'club', 'extracurricular'], keys: ['organization'], links: [['experience/', 'Experience']] });
+  if (lead.length) add({ id: 'leadership', say: `${lead.length} leadership roles: ${lead.map(at).join('; ')}.`, names: ['leadership', 'leader', 'club', 'extracurricular'], keys: ['organization'], links: [['experience/', 'Experience']] });
   const awards = lane('awards');
-  if (awards.length) add({ id: 'awards', say: `Fynn's teams placed first in ${listed(awards.map((a) => a.data.title.replace(/ — 1st place$/, '')))}.`,
+  if (awards.length) add({ id: 'awards', say: `${awards.length} first places: Fynn's teams won ${listed(awards.map((a) => a.data.title.replace(/ — 1st place$/, '')))}.`,
     keys: ['award', 'competition', 'case competition', 'win', 'won', 'achievement', 'honor'], links: [wall] });
   for (const t of [...work, ...lead, ...lane('research'), ...awards]) {
     const r = record(t.id) || record(`${t.id}-case`);
@@ -86,9 +86,9 @@ export async function buildGuide(): Promise<Intent[]> {
 
   // — Projects —
   const disc = projects.filter((p) => p.data.collection === 'discography');
-  add({ id: 'start', chip: 'Best project to start with', say: "Short on time? Try encore, a live demo you can click straight away. For the biggest build, read StudyRoom. And I'm biased, but my own album shows how he thinks about systems.",
-    names: ['best project', 'start with', 'favorite project', 'recommend', 'biggest', 'impressive', 'proudest'], links: [['projects/encore/', 'encore'], ['projects/studyroom/', 'StudyRoom'], ['projects/', 'All projects']] });
-  add({ id: 'projects', say: `The projects here: ${listed(disc.map((p) => p.data.title))}. Ask me about any of them.`,
+  add({ id: 'start', chip: 'Best project to start with', say: "Start with StudyRoom: the biggest build, and you can open the live app without an account (give it a few seconds to wake). For something instant, try encore's demo. And I'm biased, but my own album shows how he thinks about systems.",
+    names: ['best project', 'start with', 'favorite project', 'recommend', 'biggest', 'impressive', 'proudest'], links: [['projects/studyroom/', 'StudyRoom'], ['https://studyroom-xbro.onrender.com', 'Open the live app'], ['projects/encore/', 'encore'], ['projects/', 'All projects']] });
+  add({ id: 'projects', say: `${disc.length} projects here: ${listed(disc.map((p) => p.data.title))}. Ask me about any of them.`,
     keys: ['project', 'portfolio', 'built', 'build', 'made', 'app', 'demo'], hints: ['work'], links: [['projects/', 'All projects']] });
   for (const p of projects) {
     if (p.id === 'avion') continue; // Avion answers for itself below
@@ -101,6 +101,19 @@ export async function buildGuide(): Promise<Intent[]> {
     names: ['work at bloomberg', 'work for bloomberg', 'intern at bloomberg', 'employed by bloomberg'], links: [['projects/esg-research/', 'Case study']] });
   add({ id: 'avion', chip: 'What is Avion?', say: "I'm Avion, Fynn's personal AI operating layer, built on Hermes Agent. On this site I'm only a scripted guide. Open my album to step into my side of the studio.",
     names: ['avion', 'hermes'], keys: ['who are you', 'are you real', 'are you ai', 'chatbot'], hints: ['you', 'ai', 'agent', 'assistant'], links: [['projects/avion/', "Enter Avion's world"]] });
+  add({ id: 'avion-abilities', say: "My abilities, from my case study: I keep project context between sessions, use tools, route harder tasks to a stronger model with a fallback if a provider fails, and verify work with real evidence. Voice worked locally in November 2026: dictation in, a spoken reply out. More is on the roadmap, and on this site I'm only a script.",
+    names: ['avion ability', 'avion abilities', 'avion do', 'avion feature', 'avion capability', 'avion capabilities', 'avion power', 'avion work', 'your ability', 'your abilities', 'can you do', 'you capable'],
+    keys: ['ability', 'abilities'], links: [['projects/avion/', 'Full case study']] });
+
+  // — Looks: Avion restyles Classic view —
+  add({ id: 'looks', chip: 'Light / dark mode', say: 'I can restyle Classic view my way: Light, Dark, or leave it in its base form.', looks: true,
+    names: ['theme', 'color scheme', 'colour', 'color', 'appearance', 'change the look', 'change look'] });
+  add({ id: 'look-light', say: 'Light side on: starlight, gold and open sky. Pick Base any time to put it back.', look: 'light', looks: true,
+    names: ['light mode', 'light theme', 'light side', 'light version', 'turn light', 'go light', 'celestial', 'lights on'], keys: ['light'] });
+  add({ id: 'look-dark', say: 'Dark side on: black glass and red signal. Pick Base any time to put it back.', look: 'dark', looks: true,
+    names: ['dark mode', 'dark theme', 'dark side', 'dark version', 'turn dark', 'go dark', 'obsidian', 'lights off'], keys: ['dark'] });
+  add({ id: 'look-base', say: 'Back to the base form.', look: 'base', looks: true,
+    names: ['base form', 'base mode', 'base look', 'base theme', 'normal mode', 'default theme', 'default look', 'original look', 'original theme', 'back to normal', 'reset theme'], keys: ['base', 'normal', 'original', 'reset'] });
   add({ id: 'ai-built', say: 'The project pages say it plainly: Fynn led the product direction, and engineering was AI-assisted. Each case study spells out what Fynn’s part was.',
     names: ['ai assisted', 'use ai', 'used ai', 'by himself', 'by themselves', 'build it alone', 'write the code', 'vibe code'], links: [['projects/', 'Case studies']] });
 

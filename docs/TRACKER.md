@@ -22,6 +22,11 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Avion looks, abilities, StudyRoom live link (2026-12-08, published with Fynn's approval)
+- The guide can restyle Classic view (Light / Dark / Base, remembered; `src/styles/looks.css`), answers Avion's
+  abilities and "how many". StudyRoom links to its live app (Fynn's request); résumé page lists live sites.
+- The guide now recommends StudyRoom first, encore as the instant demo (Fynn's choice).
+
 ## Citizenship answer in the guide (2026-12-08, published with Fynn's approval)
 - Fynn asked for the guide to say what the résumé PDF says (U.S. Citizen) for citizenship and visa questions.
 
@@ -47,7 +52,7 @@
 - Four screenshots from the live app in guest mode (sample goal only), added to the StudyRoom page. 120/120 tests pass.
 - Grad photo: Fynn picked it from their favorites; on the classic home beside the name (`public/art/fynn-grad.webp`,
   metadata stripped). The studio card moved below as a wide banner. Also: GitHub/LinkedIn leave the top bar at 761–1140 px so Studio view fits.
-- Open: whether to add a "Try the live app" link (https://studyroom-xbro.onrender.com).
+- Live app link added 2026-12-08.
 
 ## Classic view layout (2026-12-07, published with Fynn's approval)
 - Fynn asked to learn from parsasedghi.com (ideas, not a copy). Classic view only; the studio is unchanged.

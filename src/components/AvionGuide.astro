@@ -42,7 +42,7 @@ const data = { intents, fallback: FALLBACK };
 </div>
 
 <script>
-  import { createMatcher, type Intent } from '../scripts/guide/match';
+  import { createMatcher, type Intent, type Look } from '../scripts/guide/match';
   function init() {
     const root = document.getElementById('avion-guide');
     if (!root || root.dataset.ready) return;
@@ -60,10 +60,30 @@ const data = { intents, fallback: FALLBACK };
       if (links.length) { const l = el('p', 'g-links'); links.forEach(([h, t]) => { const a = document.createElement('a'); a.href = h; a.textContent = t + ' →'; l.appendChild(a); }); m.appendChild(l); }
       log.appendChild(m); log.scrollTop = log.scrollHeight;
     }
+    // Avion's looks restyle Classic view, so a visitor in the studio is brought there first.
+    function setLook(look: Look) {
+      try { localStorage.setItem('avion-look', look); } catch {}
+      (window as any).__lookChoice = look;
+      if (look !== 'base' && !document.documentElement.classList.contains('classic')) document.dispatchEvent(new CustomEvent('studio:set-view', { detail: 'classic' }));
+      (window as any).__look();
+    }
+    function answer(it: Intent) {
+      if (it.look) setLook(it.look);
+      say(it.say, it.links);
+      if (!it.looks) return;
+      const row = el('p', 'g-looks');
+      (['light', 'dark', 'base'] as Look[]).forEach((look) => {
+        const b = el('button', '', look[0].toUpperCase() + look.slice(1)) as HTMLButtonElement; b.type = 'button'; b.dataset.look = look;
+        b.addEventListener('click', () => { setLook(look); row.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
+        b.setAttribute('aria-pressed', String((document.documentElement.dataset.look || 'base') === look));
+        row.appendChild(b);
+      });
+      log.lastElementChild!.appendChild(row); log.scrollTop = log.scrollHeight;
+    }
     function ask(q: string) {
       log.appendChild(el('div', 'g-msg g-you', q));
       last = match(q, last);
-      if (last) say(last.say, last.links); else say(fallback, [[root!.dataset.contact!, 'Contact Fynn']]);
+      if (last) answer(last); else say(fallback, [[root!.dataset.contact!, 'Contact Fynn']]);
     }
     function open(on: boolean) {
       panel.hidden = !on; orb.setAttribute('aria-expanded', String(on)); root!.classList.toggle('open', on);
@@ -74,7 +94,7 @@ const data = { intents, fallback: FALLBACK };
     root.querySelectorAll<HTMLButtonElement>('[data-intent]').forEach((b) => b.addEventListener('click', () => {
       const it = intents.find((i) => i.id === b.dataset.intent)!;
       last = it;
-      log.appendChild(el('div', 'g-msg g-you', b.textContent!)); say(it.say, it.links);
+      log.appendChild(el('div', 'g-msg g-you', b.textContent!)); answer(it);
     }));
     root.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value.trim(); if (q) { ask(q); input.value = ''; } });
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); open(false); orb.focus(); } });

@@ -11,6 +11,7 @@ import '../styles/global.css';
 import '../styles/pages.css';
 import '../styles/fm.css';
 import '../styles/entrance.css';
+import '../styles/looks.css';
 import '../styles/daw.css';
 import '../styles/world.css';
 import '../styles/xp.css';
@@ -58,6 +59,10 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
       window.__view = function () { var v = window.__viewChoice; try { v = localStorage.getItem('studio-view') || v; } catch (e) {}
         document.documentElement.classList.toggle('classic', v !== 'studio'); };
       window.__view();
+      // Avion's Light / Dark looks for Classic view, chosen through the guide. No choice = the base look.
+      window.__look = function () { var l = window.__lookChoice; try { l = localStorage.getItem('avion-look') || l; } catch (e) {}
+        if (l === 'light' || l === 'dark') document.documentElement.dataset.look = l; else delete document.documentElement.dataset.look; };
+      window.__look();
       if (document.documentElement.hasAttribute('data-home') && /[?&]intro=1/.test(location.search)) { document.documentElement.classList.remove('classic'); document.documentElement.classList.add('entering'); }
       // WebKit (Safari, and every iPhone browser) renders the 3D studio as a blank snapshot during native View
       // Transitions, so the room vanished for a moment on every page change. Measured in Safari 26 on 2026-12-02. On
@@ -68,7 +73,7 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
         try { side = localStorage.getItem('avion-side'); } catch (e) {}
         if (/\/projects\/avion\/?$/.test(location.pathname) && !d.classList.contains('classic') && (side === 'light' || side === 'dark')) d.dataset.reality = side; else delete d.dataset.reality; };
       window.__reality();
-      document.addEventListener('astro:after-swap', function () { window.__view(); window.__reality(); });
+      document.addEventListener('astro:after-swap', function () { window.__view(); window.__look(); window.__reality(); });
     </script>
     <noscript><style>.view-toggle, .door-link, .studio-card { display: none !important; }</style></noscript>
     <ClientRouter fallback="swap" />

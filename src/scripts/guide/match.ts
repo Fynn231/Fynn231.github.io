@@ -1,7 +1,10 @@
 /* Question matching for the scripted guide. No model: it normalizes the question, forgives small typos and picks the
    answer whose keys fit best. Kept separate from the component so tests can run it directly. */
+export type Look = 'light' | 'dark' | 'base';
 export interface Intent {
   id: string; chip?: string; say: string; links: [string, string][];
+  look?: Look;        // restyles Classic view
+  looks?: boolean;    // offer the Light / Dark / Base buttons under the answer
   names?: string[];   // a specific thing (a project, an employer, a skill): beats everything general
   keys?: string[];    // a topic
   hints?: string[];   // only decides when nothing else does
@@ -63,6 +66,8 @@ export function createMatcher(intents: Intent[]) {
       const s = keys.reduce((n, k) => n + (contains(words, k.words) ? k.score : 0), 0);
       if (s > score) { score = s; best = it; }
     }
+    // "how many?" on its own is about the list just given (those answers start with the number).
+    if (score < 10 && last && contains(words, ['how', 'many'])) return last;
     if (score < 100 && last?.id.startsWith('project-') && words.some((w) => FOLLOW_UP.has(w))) return last;
     return best;
   };

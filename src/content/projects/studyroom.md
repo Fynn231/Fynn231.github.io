@@ -16,9 +16,10 @@ visibility: public
 approvedBy: fynn
 approvedOn: 2026-12-03
 links:
+  - { label: 'Try the live app', href: 'https://studyroom-xbro.onrender.com', kind: demo }
   - { label: 'Source code on GitHub', href: 'https://github.com/Fynn231/StudyRoom/tree/production', kind: repo }
 evidence: [S01, S02, S03, studyroom-handoff-2026-12-03, studyroom-guest-capture-2026-12-07]
-screensNote: From the live app in guest mode. The study goal shown is a sample.
+screensNote: From the live app in guest mode (no account needed; the free host can take a few seconds to wake). The study goal shown is a sample.
 screens:
   - { file: studyroom-focus, alt: "StudyRoom focus timer over an illustrated greenhouse at dusk, with study methods below", caption: "Focus: a timer inside an animated room, with eight study methods" }
   - { file: studyroom-plan, alt: "StudyRoom planning page with a study goal and a button to break it into steps", caption: "Plan: turn a goal into steps, tasks and deadlines" }
@@ -28,7 +29,6 @@ openGates:
   - Approve title and narrative
   - Confirm music rights
   - Decide whether to show historical test counts
-  - Repository and live URLs
 ---
 
 ## The concept
