@@ -64,10 +64,9 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
         if (l === 'light' || l === 'dark') document.documentElement.dataset.look = l; else delete document.documentElement.dataset.look; };
       window.__look();
       if (document.documentElement.hasAttribute('data-home') && /[?&]intro=1/.test(location.search)) { document.documentElement.classList.remove('classic'); document.documentElement.classList.add('entering'); }
-      // WebKit (Safari, and every iPhone browser) renders the 3D studio as a blank snapshot during native View
-      // Transitions, so the room vanished for a moment on every page change. Measured in Safari 26 on 2026-12-02. On
-      // WebKit, hide the API so the router uses its instant-swap fallback. Chromium keeps the cross-fade.
-      (function () { var ua = navigator.userAgent; if (/AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg)\//.test(ua)) { try { Object.defineProperty(document, 'startViewTransition', { value: undefined, configurable: true }); } catch (e) {} } })();
+      // Page changes use our own fade (below) in every browser, not native View Transitions: WebKit renders the 3D studio
+      // as a blank snapshot during those (Safari 26, 2026-12-02), and they freeze the camera glide elsewhere.
+      try { Object.defineProperty(document, 'startViewTransition', { value: undefined, configurable: true }); } catch (e) {}
       // Avion's world: on Avion's album page, re-enter the remembered side before paint; anywhere else, the normal studio.
       window.__reality = function () { var d = document.documentElement, side = null;
         try { side = localStorage.getItem('avion-side'); } catch (e) {}
@@ -90,5 +89,23 @@ const ogImage = new URL(url('og.png'), Astro.site).href;
     <RadioDock />
     <XpMissions />
     <AvionGuide />
+    <script>
+      // Tab to tab: the old page fades out while the next one loads, then the new one settles in. Same in both views.
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      let done = 0;
+      document.addEventListener('astro:before-preparation', (e) => {
+        if (calm.matches || e.to.pathname === e.from.pathname) return;
+        const load = e.loader;
+        document.documentElement.classList.add('leaving');
+        e.loader = async () => { await Promise.all([load(), new Promise((r) => setTimeout(r, 160))]); };
+      });
+      document.addEventListener('astro:after-swap', () => {
+        if (calm.matches) return;
+        const html = document.documentElement;
+        html.classList.add('arriving');
+        clearTimeout(done);
+        done = window.setTimeout(() => html.classList.remove('arriving'), 600);
+      });
+    </script>
   </body>
 </html>

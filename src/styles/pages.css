@@ -14,7 +14,7 @@ a.obj { display: block; color: inherit; text-decoration: none; }
 /* ---------- page shell ---------- */
 .page { position: fixed; top: var(--bar-h); right: 0; bottom: 0; z-index: 20; width: min(540px, 44vw); overflow-y: auto; overscroll-behavior: contain;
   background: linear-gradient(180deg, rgba(28,21,18,.97), rgba(18,13,12,.98)); border-left: 1px solid rgba(242,167,75,.14); box-shadow: -30px 0 60px rgba(0,0,0,.5);
-  padding: 36px 36px 140px; view-transition-name: page; }
+  padding: 36px 36px 140px; }
 .page:focus { outline: none; }
 .page-close { position: sticky; top: 0; float: right; margin: -16px -16px 0 0; z-index: 2; background: rgba(0,0,0,.45); border: 1px solid rgba(239,230,216,.15); border-radius: 8px; padding: 4px 10px; font: 600 11px/1.4 var(--mono); color: var(--paper-dim); text-decoration: none; }
 .page-close:hover { color: var(--paper); border-color: var(--amber); }
@@ -141,13 +141,18 @@ html.classic .page-close { display: none; }
 .studio-map a:hover, .studio-map a:focus-visible { color: var(--paper); border-color: rgba(242,167,75,.45); background: rgba(242,167,75,.06); }
 .studio-map i { font-style: normal; font: 600 10px/1 var(--mono); color: var(--amber); letter-spacing: .08em; }
 
-/* Page transitions (the scene itself persists and never re-renders). */
-@media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
-  ::view-transition-old(page) { animation: 160ms ease-out both pageOut; }
-  ::view-transition-new(page) { animation: 420ms cubic-bezier(.2,.8,.2,1) both pageIn; }
-  @keyframes pageIn { from { transform: translateX(28px); opacity: 0; } }
-  @keyframes pageOut { to { opacity: 0; } }
+/* Page changes (script in Base): the scene, radio and guide stay put; only the page content moves. In the studio the
+   panel slides in from the side it lives on, in Classic view the page rises into place. */
+main#content { transition: opacity .16s ease, transform .16s ease; }
+html.leaving main#content { opacity: 0; transform: translateY(-8px); }
+html.arriving main#content { animation: page-rise .45s cubic-bezier(.2,.8,.2,1) backwards; }
+@media (min-width: 761px) {
+  html:not(.classic).leaving main#content { transform: translateX(18px); }
+  html:not(.classic).arriving main#content { animation-name: page-slide; }
 }
+@keyframes page-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes page-slide { from { opacity: 0; transform: translateX(34px); } }
+@media (prefers-reduced-motion: reduce) { main#content { transition: none; } }
 
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 

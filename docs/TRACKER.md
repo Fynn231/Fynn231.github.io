@@ -22,6 +22,10 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Smoother tab changes (2026-12-08, published with Fynn's approval)
+- Own fade/slide on page changes in every browser, replacing native View Transitions. Tests: `tests/transitions.spec.ts`.
+  Not run in Safari's engine (Playwright WebKit segfaults on this Mac); check on a real iPhone/Safari.
+
 ## Look transitions + how the music is made (2026-12-08, published with Fynn's approval)
 - Light / Dark / Base switch with the Avion's-world wipe (skipped for reduced motion). The guide explains how the
   radio sketches are generated (Fynn's wording request).
