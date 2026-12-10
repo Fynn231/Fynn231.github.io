@@ -23,4 +23,19 @@ GitHub Pages via GitHub Actions (`actions/upload-pages-artifact` + `actions/depl
 - Record in `docs/TRACKER.md`: deployed URL, commit SHA, workflow run URL, date, known limitations.
 
 ## Rollback
-Re-run the deploy workflow on the previous good commit (`gh workflow run deploy.yml --ref <sha>`).
+The deploy lives in `.github/workflows/ci.yml` and only runs for `refs/heads/main`, so a dispatch on an
+older SHA or branch tests but never deploys. To roll back, revert on main and push; CI tests then redeploys:
+
+    git revert --no-edit <bad-sha> && git push origin main
+
+Then run the After-deploy smoke test. Find the last known-good release with
+`gh api repos/Fynn231/Fynn231.github.io/deployments -q '.[0:5][]|"\(.sha[0:7]) \(.created_at)"'`
+and check its CI run passed.
+
+## Known deploy failures
+- **"No artifacts named github-pages were found"** right after a successful upload (2026-12-08, e6bc49b,
+  run 48038257042 attempt 1). GitHub's artifact API had not caught up. A transient on GitHub's side, not the build.
+- **"Multiple artifacts named github-pages"** after "Re-run failed jobs" on that run (attempt 2): the
+  re-run uploaded a second artifact under the same name. Fixed 2026-12-09: the artifact name now carries
+  `github.run_attempt`, so re-running failed jobs is safe. Before that fix, the way out was a fresh
+  `gh workflow run ci.yml --ref main`.
