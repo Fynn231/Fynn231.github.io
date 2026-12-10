@@ -28,7 +28,8 @@ older SHA or branch tests but never deploys. main is protected (PR required, `te
 included), so roll back with a revert PR; merging it redeploys:
 
     git switch -c revert-<bad-sha> origin/main && git revert --no-edit <bad-sha>
-    git push -u origin HEAD && gh pr create --fill && gh pr merge --squash --auto
+    git push -u origin HEAD && gh pr create --fill
+    gh pr checks --watch && gh pr merge --squash
 
 Then run the After-deploy smoke test. Find the last known-good release with
 `gh api repos/Fynn231/Fynn231.github.io/deployments -q '.[0:5][]|"\(.sha[0:7]) \(.created_at)"'`
