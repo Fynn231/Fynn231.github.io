@@ -24,9 +24,11 @@ GitHub Pages via GitHub Actions (`actions/upload-pages-artifact` + `actions/depl
 
 ## Rollback
 The deploy lives in `.github/workflows/ci.yml` and only runs for `refs/heads/main`, so a dispatch on an
-older SHA or branch tests but never deploys. To roll back, revert on main and push; CI tests then redeploys:
+older SHA or branch tests but never deploys. main is protected (PR required, `test` must pass, admins
+included), so roll back with a revert PR; merging it redeploys:
 
-    git revert --no-edit <bad-sha> && git push origin main
+    git switch -c revert-<bad-sha> origin/main && git revert --no-edit <bad-sha>
+    git push -u origin HEAD && gh pr create --fill && gh pr merge --squash --auto
 
 Then run the After-deploy smoke test. Find the last known-good release with
 `gh api repos/Fynn231/Fynn231.github.io/deployments -q '.[0:5][]|"\(.sha[0:7]) \(.created_at)"'`
