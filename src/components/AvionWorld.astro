@@ -133,6 +133,18 @@ const all = [...stops.map((s) => ({ id: s.id, title: s.title })), { id: 'termina
     // First time in: bring the tour into view so the next step is obvious.
     if (first) document.getElementById('avion-world')?.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' });
   }
+  // The guide's Light/Dark/Base, asked for on this page: Avion's side follows, or the request would do nothing here.
+  document.addEventListener('avion:look', (e) => {
+    const dlg = document.querySelector<HTMLDialogElement>('dialog.av-choice'); if (!dlg) return;
+    const look = (e as CustomEvent<'light' | 'dark' | 'base'>).detail;
+    close(dlg);
+    if (look === 'base') { if (html.dataset.reality) leave(); return; }
+    store.set(KEY, look);
+    if (classic()) return; // picked up by arrive() when the view changes to the studio
+    html.dataset.reality = look; relabel(true); controls();
+    document.dispatchEvent(new CustomEvent('studio:refocus'));
+    document.dispatchEvent(new CustomEvent('avion:side', { detail: look }));
+  });
   function leave() {
     try { localStorage.removeItem(KEY); } catch {}
     store.set('avion-skip', '1', sessionStorage);

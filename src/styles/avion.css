@@ -129,63 +129,63 @@ html[data-reality] .av-intro-world { display: inline; }
 .av-next { display: inline-block; margin-top: 10px; font: 600 13px/1.3 var(--ui); color: var(--amber-glow); text-decoration: none; }
 .av-next:hover { text-decoration: underline; }
 .av-stops li:focus { outline: none; border-color: var(--amber); }
-html[data-reality] .stage { transition: background .6s; }
-html[data-reality="light"] .stage { background: radial-gradient(ellipse at 50% 30%, #f7f3e8, #d9def2 70%, #b9c3e6); }
-html[data-reality="dark"] .stage { background: radial-gradient(ellipse at 50% 60%, #1a0709, #060405 70%); }
-html[data-reality="light"] .glow-vignette { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 60%, rgba(40,52,110,.28) 100%); }
-html[data-reality="dark"] .glow-vignette { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, rgba(0,0,0,.85) 100%); }
+html:is([data-reality], [data-look]:not(.entering)) .stage { transition: background .6s; }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .stage { background: radial-gradient(ellipse at 50% 30%, #f7f3e8, #d9def2 70%, #b9c3e6); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .stage { background: radial-gradient(ellipse at 50% 60%, #1a0709, #060405 70%); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .glow-vignette { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 60%, rgba(40,52,110,.28) 100%); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .glow-vignette { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 50%, rgba(0,0,0,.85) 100%); }
 
 /* Light: ivory marble, starry azure walls, gold trim. */
-html[data-reality="light"] .floor { background: radial-gradient(ellipse at 45% 35%, rgba(233,185,73,.28), transparent 55%), repeating-linear-gradient(90deg, rgba(60,74,138,.08) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(60,74,138,.08) 0 1px, transparent 1px 60px), linear-gradient(135deg, #f7f4ec, #e5e2ef); }
-html[data-reality="light"] .slab { background: #cfd3e6; }
-html[data-reality="light"] .cap { background: linear-gradient(90deg, #e9c45a, #b8892a); }
-html[data-reality="light"] .cut { background: #c9cfe6; }
-html[data-reality="light"] .wall { background:
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .floor { background: radial-gradient(ellipse at 45% 35%, rgba(233,185,73,.28), transparent 55%), repeating-linear-gradient(90deg, rgba(60,74,138,.08) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(60,74,138,.08) 0 1px, transparent 1px 60px), linear-gradient(135deg, #f7f4ec, #e5e2ef); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .slab { background: #cfd3e6; }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .cap { background: linear-gradient(90deg, #e9c45a, #b8892a); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .cut { background: #c9cfe6; }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .wall { background:
     radial-gradient(1.6px 1.6px at 12% 20%, #d4a12a 50%, transparent 51%), radial-gradient(1.2px 1.2px at 34% 42%, #3c4a8a 50%, transparent 51%),
     radial-gradient(1.6px 1.6px at 58% 14%, #8a72d8 50%, transparent 51%), radial-gradient(1.2px 1.2px at 76% 36%, #d4a12a 50%, transparent 51%),
     radial-gradient(1.2px 1.2px at 90% 12%, #3aa9c9 50%, transparent 51%), radial-gradient(1.6px 1.6px at 22% 68%, #3c4a8a 50%, transparent 51%),
     radial-gradient(1.2px 1.2px at 66% 60%, #d4a12a 50%, transparent 51%),
     linear-gradient(#c3cdef, #ece8f4 70%, #f6efdc); background-size: 260px 220px, 260px 220px, 260px 220px, 260px 220px, 260px 220px, 260px 220px, 260px 220px, 100% 100%; }
-html[data-reality="light"] .foam { background: repeating-linear-gradient(90deg, #dfe3f3 0 14px, #cfd5ec 14px 28px); }
-html[data-reality="light"] .baseboard { background: linear-gradient(#e9c45a, #a87c22); }
-html[data-reality="light"] .led-strip { background: #fff3c4; box-shadow: 0 0 10px 3px rgba(233,185,73,.9), 0 0 40px 10px rgba(233,185,73,.35); }
-html[data-reality="light"] .wash { background: radial-gradient(ellipse 55% 60% at 50% 4%, rgba(255,236,170,.6), rgba(233,185,73,.15) 50%, transparent 74%); }
-html[data-reality="light"] .pool { background: radial-gradient(ellipse at 50% 50%, rgba(233,185,73,.3), transparent 68%); }
-html[data-reality="light"] .pool.violet { background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(120,140,230,.35), transparent 70%); }
-html[data-reality="light"] .rug { background: radial-gradient(circle, transparent 38%, rgba(212,161,42,.7) 39% 40%, transparent 41% 54%, rgba(60,74,138,.45) 55% 55.6%, transparent 56.6%), rgba(255,255,255,.35); }
-html[data-reality="light"] .walnut { background: linear-gradient(#f6f1e4, #e2d8c0); }
-html[data-reality="light"] .walnut-dark { background: linear-gradient(#d9cfb6, #c4b897); }
-html[data-reality="light"] .walnut-lit { background: linear-gradient(#f0d57e, #c99b33); }
-html[data-reality="light"] .metal { background: linear-gradient(135deg, #e6e8f0, #aeb4c8); }
-html[data-reality="light"] .leather { background: linear-gradient(#2c3770, #1b2140); }
-html[data-reality="light"] .records-panel, html[data-reality="light"] .album-wall { background: rgba(255,255,255,.28); border-top: 1px solid rgba(212,161,42,.5); }
-html[data-reality="light"] .wall-label span { color: #8a6416; }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .foam { background: repeating-linear-gradient(90deg, #dfe3f3 0 14px, #cfd5ec 14px 28px); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .baseboard { background: linear-gradient(#e9c45a, #a87c22); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .led-strip { background: #fff3c4; box-shadow: 0 0 10px 3px rgba(233,185,73,.9), 0 0 40px 10px rgba(233,185,73,.35); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .wash { background: radial-gradient(ellipse 55% 60% at 50% 4%, rgba(255,236,170,.6), rgba(233,185,73,.15) 50%, transparent 74%); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .pool { background: radial-gradient(ellipse at 50% 50%, rgba(233,185,73,.3), transparent 68%); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .pool.violet { background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(120,140,230,.35), transparent 70%); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .rug { background: radial-gradient(circle, transparent 38%, rgba(212,161,42,.7) 39% 40%, transparent 41% 54%, rgba(60,74,138,.45) 55% 55.6%, transparent 56.6%), rgba(255,255,255,.35); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .walnut { background: linear-gradient(#f6f1e4, #e2d8c0); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .walnut-dark { background: linear-gradient(#d9cfb6, #c4b897); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .walnut-lit { background: linear-gradient(#f0d57e, #c99b33); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .metal { background: linear-gradient(135deg, #e6e8f0, #aeb4c8); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .leather { background: linear-gradient(#2c3770, #1b2140); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .records-panel, html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .album-wall { background: rgba(255,255,255,.28); border-top: 1px solid rgba(212,161,42,.5); }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .wall-label span { color: #8a6416; }
 
 /* Dark: obsidian glass, red signal light. */
-html[data-reality="dark"] .floor { background: radial-gradient(ellipse at 45% 35%, rgba(196,18,31,.32), transparent 55%), linear-gradient(135deg, #17111a 0%, #0b080a 50%, #120c0e 100%); }
-html[data-reality="dark"] .slab { background: #070506; }
-html[data-reality="dark"] .cap { background: linear-gradient(90deg, #3a0c11, #1a0709); }
-html[data-reality="dark"] .cut { background: #0b0708; }
-html[data-reality="dark"] .wall { background: linear-gradient(115deg, transparent 40%, rgba(255,60,70,.06) 48%, transparent 56%), linear-gradient(#141013, #0a0708); }
-html[data-reality="dark"] .foam { background: repeating-linear-gradient(90deg, #120d0f 0 14px, #1b1215 14px 28px); }
-html[data-reality="dark"] .baseboard { background: linear-gradient(#5a0d14, #1a0507); }
-html[data-reality="dark"] .led-strip { background: #ff5a64; box-shadow: 0 0 10px 3px rgba(255,30,50,.9), 0 0 40px 10px rgba(196,18,31,.45); }
-html[data-reality="dark"] .wash { background: radial-gradient(ellipse 55% 60% at 50% 4%, rgba(255,40,60,.32), rgba(196,18,31,.1) 50%, transparent 74%); }
-html[data-reality="dark"] .pool, html[data-reality="dark"] .pool-booth { background: radial-gradient(ellipse at 50% 50%, rgba(220,30,45,.3), transparent 68%); }
-html[data-reality="dark"] .pool.violet { background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(120,10,30,.4), transparent 70%); }
-html[data-reality="dark"] .rug { background: radial-gradient(circle, transparent 38%, rgba(255,43,58,.75) 39% 40%, transparent 41% 54%, rgba(255,43,58,.3) 55% 55.6%, transparent 56.6%), rgba(0,0,0,.3); }
-html[data-reality="dark"] .walnut { background: linear-gradient(#1d1719, #110d0f); }
-html[data-reality="dark"] .walnut-dark { background: linear-gradient(#141012, #0a0809); }
-html[data-reality="dark"] .walnut-lit { background: linear-gradient(#5a1118, #2a070b); }
-html[data-reality="dark"] .metal { background: linear-gradient(135deg, #2a2427, #141012); }
-html[data-reality="dark"] .leather { background: linear-gradient(#3a0d12, #1a0507); }
-html[data-reality="dark"] .records-panel, html[data-reality="dark"] .album-wall { background: rgba(0,0,0,.35); border-top: 1px solid rgba(255,43,58,.35); }
-html[data-reality="dark"] .wall-label span { color: rgba(255,90,100,.7); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .floor { background: radial-gradient(ellipse at 45% 35%, rgba(196,18,31,.32), transparent 55%), linear-gradient(135deg, #17111a 0%, #0b080a 50%, #120c0e 100%); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .slab { background: #070506; }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .cap { background: linear-gradient(90deg, #3a0c11, #1a0709); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .cut { background: #0b0708; }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .wall { background: linear-gradient(115deg, transparent 40%, rgba(255,60,70,.06) 48%, transparent 56%), linear-gradient(#141013, #0a0708); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .foam { background: repeating-linear-gradient(90deg, #120d0f 0 14px, #1b1215 14px 28px); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .baseboard { background: linear-gradient(#5a0d14, #1a0507); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .led-strip { background: #ff5a64; box-shadow: 0 0 10px 3px rgba(255,30,50,.9), 0 0 40px 10px rgba(196,18,31,.45); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .wash { background: radial-gradient(ellipse 55% 60% at 50% 4%, rgba(255,40,60,.32), rgba(196,18,31,.1) 50%, transparent 74%); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .pool, html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .pool-booth { background: radial-gradient(ellipse at 50% 50%, rgba(220,30,45,.3), transparent 68%); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .pool.violet { background: radial-gradient(ellipse 50% 50% at 50% 30%, rgba(120,10,30,.4), transparent 70%); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .rug { background: radial-gradient(circle, transparent 38%, rgba(255,43,58,.75) 39% 40%, transparent 41% 54%, rgba(255,43,58,.3) 55% 55.6%, transparent 56.6%), rgba(0,0,0,.3); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .walnut { background: linear-gradient(#1d1719, #110d0f); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .walnut-dark { background: linear-gradient(#141012, #0a0809); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .walnut-lit { background: linear-gradient(#5a1118, #2a070b); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .metal { background: linear-gradient(135deg, #2a2427, #141012); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .leather { background: linear-gradient(#3a0d12, #1a0507); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .records-panel, html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .album-wall { background: rgba(0,0,0,.35); border-top: 1px solid rgba(255,43,58,.35); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .wall-label span { color: rgba(255,90,100,.7); }
 
 /* The desk screen becomes Avion's eclipse. */
-html[data-reality] .obj[data-id="desk"] .screen { background: radial-gradient(circle at 50% 50%, var(--scr-core) 0 17%, transparent 18%), radial-gradient(circle at 50% 50%, transparent 21%, var(--scr-ring) 22% 24%, transparent 25%), radial-gradient(circle at 50% 50%, var(--scr-glow), transparent 60%), #05040a; }
-html[data-reality="light"] .obj[data-id="desk"] .screen { --scr-core: #fff6d6; --scr-ring: #d4a12a; --scr-glow: rgba(233,185,73,.4); }
-html[data-reality="dark"] .obj[data-id="desk"] .screen { --scr-core: #ffdfe0; --scr-ring: #ff3040; --scr-glow: rgba(196,18,31,.5); }
+html:is([data-reality], [data-look]:not(.classic, .entering)) .obj[data-id="desk"] .screen { background: radial-gradient(circle at 50% 50%, var(--scr-core) 0 17%, transparent 18%), radial-gradient(circle at 50% 50%, transparent 21%, var(--scr-ring) 22% 24%, transparent 25%), radial-gradient(circle at 50% 50%, var(--scr-glow), transparent 60%), #05040a; }
+html:is([data-reality="light"], [data-look="light"]:not(.classic, [data-reality], .entering)) .obj[data-id="desk"] .screen { --scr-core: #fff6d6; --scr-ring: #d4a12a; --scr-glow: rgba(233,185,73,.4); }
+html:is([data-reality="dark"], [data-look="dark"]:not(.classic, [data-reality], .entering)) .obj[data-id="desk"] .screen { --scr-core: #ffdfe0; --scr-ring: #ff3040; --scr-glow: rgba(196,18,31,.5); }
 
 /* ---------- Avion's world: the page ---------- */
 html[data-reality="light"] main.page { --paper: #eef1fb; --paper-dim: #bcc5e4; --paper-faint: #8590b8; --amber: #e2b552; --amber-glow: #ffe08a;

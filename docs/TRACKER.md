@@ -22,6 +22,11 @@
 | `main` | Claude Code | Live site; work on short-lived branches |
 | `feat/studio-world` | Claude Code | Night window, synth keys, idea board, listening shelf, Avion terminal, résumé drafts. **Not merged = not live.** |
 
+## Looks restyle the studio too (2026-12-12, publishing with Fynn's approval)
+- Avion's Light/Dark now dress the studio room and panels, not only Classic view; asking for "the studio" or "classic"
+  switches to that view. Inside Avion's world its own side still wins.
+- Playwright's bundled browsers are gone from this Mac; checked locally with installed Chrome (CI installs its own).
+
 ## Smoother tab changes (2026-12-08, published with Fynn's approval)
 - Own fade/slide on page changes in every browser, replacing native View Transitions. Tests: `tests/transitions.spec.ts`.
   Not run in Safari's engine (Playwright WebKit segfaults on this Mac); check on a real iPhone/Safari.
