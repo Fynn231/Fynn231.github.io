@@ -68,7 +68,7 @@ test('the guide answers recruiter questions, typos included', async ({ page }) =
   await expect(page.locator('.guide-log .g-avion').last()).toContainText('SQLite');
 });
 
-test('Avion restyles Classic view: Light and Dark stick across pages, Base puts it back', async ({ page }) => {
+test('Avion restyles whichever view you are in: Light and Dark stick across pages, Base puts it back', async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.getItem('studio-view')) localStorage.setItem('studio-view', 'studio'); });
   await page.goto('about/');
   const html = page.locator('html');
@@ -77,8 +77,9 @@ test('Avion restyles Classic view: Light and Dark stick across pages, Base puts 
   await page.locator('#guide-in').fill('can you turn light mode');
   await page.locator('#guide-in').press('Enter');
   await expect(html).toHaveAttribute('data-look', 'light');
-  await expect(html).toHaveClass(/classic/); // asked from the studio: brought to Classic view
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 243, 234)');
+  await expect(html).not.toHaveClass(/classic/); // stays in the studio
+  await expect(page.locator('main.page')).toHaveCSS('background-color', 'rgba(255, 253, 247, 0.97)');
+  await expect(page.locator('.floor').first()).toHaveCSS('background-image', /rgb\(247, 244, 236\)/);
   await page.locator('.g-looks button[data-look="dark"]').last().click();
   await expect(html).toHaveAttribute('data-look', 'dark');
   await page.locator('.probar nav a', { hasText: 'Skills' }).click();
@@ -87,24 +88,51 @@ test('Avion restyles Classic view: Light and Dark stick across pages, Base puts 
   await page.reload();
   await expect(html).toHaveAttribute('data-look', 'dark');
   await page.getByRole('button', { name: /Ask Avion/ }).click();
-  await page.locator('#guide-in').fill('base form');
-  await page.locator('#guide-in').press('Enter');
+  const ask = async (q: string) => { await page.locator('#guide-in').fill(q); await page.locator('#guide-in').press('Enter'); };
+  await ask('base form');
   await expect(html).not.toHaveAttribute('data-look', /./);
+  // Naming a view goes there.
+  await ask('turn classic view dark');
+  await expect(html).toHaveClass(/classic/);
+  await ask('turn the studio mode dark');
+  await expect(html).not.toHaveClass(/classic/);
+  await expect(html).toHaveAttribute('data-look', 'dark');
+  await expect(page.locator('.floor').first()).toHaveCSS('background-image', /rgb\(23, 17, 26\)/);
 });
 
 test('Avion looks: Light and Dark keep readable contrast on every page', async ({ page }) => {
-  test.setTimeout(180_000);
-  await page.addInitScript(() => localStorage.setItem('studio-view', 'classic'));
-  for (const look of ['light', 'dark']) {
+  test.setTimeout(360_000);
+  for (const [view, look] of [['classic', 'light'], ['classic', 'dark'], ['studio', 'light'], ['studio', 'dark']]) {
     await page.goto('');
-    await page.evaluate((l) => localStorage.setItem('avion-look', l), look);
+    await page.evaluate(([v, l]) => { localStorage.setItem('studio-view', v); localStorage.setItem('avion-look', l); }, [view, look]);
     for (const r of ['', 'about/', 'experience/', 'projects/', 'projects/studyroom/', 'skills/', 'resume/', 'contact/']) {
       await page.goto(r);
       await page.waitForTimeout(400);
       const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-      expect(violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))), `${look} /${r}`).toEqual([]);
+      expect(violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))), `${view} ${look} /${r}`).toEqual([]);
     }
   }
+});
+
+test('Avion\'s Light/Dark choice stays readable when a look is already on', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('studio-view', 'studio'); localStorage.setItem('avion-look', 'light'); });
+  await page.goto('projects/avion/');
+  await expect(page.locator('.av-ask')).toBeVisible();
+  await expect(page.locator('.av-ask')).toHaveCSS('color', 'rgb(184, 169, 148)');
+});
+
+test('on the Avion page, asking for a side changes it too, and the front door keeps its own colours', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('studio-view', 'classic'); if (!localStorage.getItem('avion-side')) localStorage.setItem('avion-side', 'light'); });
+  await page.goto('projects/avion/');
+  await page.getByRole('button', { name: /Ask Avion/ }).click();
+  await page.locator('#guide-in').fill('turn the studio mode dark');
+  await page.locator('#guide-in').press('Enter');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-reality', 'dark');
+  await expect(page.locator('dialog.av-choice')).not.toBeVisible();
+  await page.goto('?intro=1');
+  await expect(html).toHaveClass(/entering/);
+  await expect(html).toHaveCSS('--paper', '#efe6d8');
 });
 
 test('switching looks plays the crossing-over wipe, and skips it with reduced motion', async ({ page }) => {

@@ -60,15 +60,17 @@ const data = { intents, fallback: FALLBACK };
       if (links.length) { const l = el('p', 'g-links'); links.forEach(([h, t]) => { const a = document.createElement('a'); a.href = h; a.textContent = t + ' →'; l.appendChild(a); }); m.appendChild(l); }
       log.appendChild(m); log.scrollTop = log.scrollHeight;
     }
-    // Avion's looks restyle Classic view, so a visitor in the studio is brought there first.
+    // Avion's looks restyle whichever view you're in. Naming a view ("turn the studio dark") goes there.
     let swap = 0;
-    function setLook(look: Look) {
+    function setLook(look: Look, view?: 'studio' | 'classic') {
       const html = document.documentElement;
-      const changes = (html.dataset.look || 'base') !== look;
+      const moves = !!view && html.classList.contains('classic') !== (view === 'classic');
+      const changes = moves || (html.dataset.look || 'base') !== look || (html.dataset.reality || look) !== look;
       try { localStorage.setItem('avion-look', look); } catch {}
       (window as any).__lookChoice = look;
       const apply = () => {
-        if (look !== 'base' && !html.classList.contains('classic')) document.dispatchEvent(new CustomEvent('studio:set-view', { detail: 'classic' }));
+        document.dispatchEvent(new CustomEvent('avion:look', { detail: look }));
+        if (moves) document.dispatchEvent(new CustomEvent('studio:set-view', { detail: view }));
         (window as any).__look();
       };
       clearTimeout(swap);
@@ -78,8 +80,8 @@ const data = { intents, fallback: FALLBACK };
       document.body.appendChild(w); w.addEventListener('animationend', () => w.remove());
       swap = window.setTimeout(apply, 230);
     }
-    function answer(it: Intent) {
-      if (it.look) setLook(it.look);
+    function answer(it: Intent, q = '') {
+      if (it.look) setLook(it.look, /\bstudio\b/i.test(q) ? 'studio' : /\bclassic\b/i.test(q) ? 'classic' : undefined);
       say(it.say, it.links);
       if (!it.looks) return;
       const row = el('p', 'g-looks');
@@ -94,7 +96,7 @@ const data = { intents, fallback: FALLBACK };
     function ask(q: string) {
       log.appendChild(el('div', 'g-msg g-you', q));
       last = match(q, last);
-      if (last) answer(last); else say(fallback, [[root!.dataset.contact!, 'Contact Fynn']]);
+      if (last) answer(last, q); else say(fallback, [[root!.dataset.contact!, 'Contact Fynn']]);
     }
     function open(on: boolean) {
       panel.hidden = !on; orb.setAttribute('aria-expanded', String(on)); root!.classList.toggle('open', on);

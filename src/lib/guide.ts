@@ -106,7 +106,7 @@ export async function buildGuide(): Promise<Intent[]> {
     keys: ['ability', 'abilities'], links: [['projects/avion/', 'Full case study']] });
 
   // — Looks: Avion restyles Classic view —
-  add({ id: 'looks', chip: 'Light / dark mode', say: 'I can restyle Classic view my way: Light, Dark, or leave it in its base form.', looks: true,
+  add({ id: 'looks', chip: 'Light / dark mode', say: 'I can restyle the site my way, in Classic view or the studio: Light, Dark, or leave it in its base form.', looks: true,
     names: ['theme', 'color scheme', 'colour', 'color', 'appearance', 'change the look', 'change look'] });
   add({ id: 'look-light', say: 'Light side on: starlight, gold and open sky. Pick Base any time to put it back.', look: 'light', looks: true,
     names: ['light mode', 'light theme', 'light side', 'light version', 'turn light', 'go light', 'celestial', 'lights on'], keys: ['light'] });
